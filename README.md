@@ -54,6 +54,10 @@ subgraphs labeled by typology). Raw files are gitignored — see
 `docs/data_catalog.yml` for source, license, and checksums, and
 `docs/data_dictionary.md` for the confirmed schema.
 
+See `docs/dataset_landscape.md` for every other AML dataset considered
+during planning (Tide, AMLGentex, TransXion, SAML-D, AMLNet, Elliptic2),
+with verified sources and why each was or wasn't selected.
+
 ## Quickstart
 
 ```bash

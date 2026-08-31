@@ -136,6 +136,14 @@ this section as work progresses — most recent at the bottom).
    TransXion is captured as a strictly timeboxed (1 working day) spike,
    earliest Week 5-6, with explicit pass/fail exit criteria and a note
    that the team lead kills it if it pulls focus from the core pipeline.
+9. **`docs/dataset_landscape.md` created**: verified (via actual paper/
+   repo lookups, not just recalled summaries) sources for every dataset
+   discussed — IBM AMLworld, Tide (arXiv:2603.01863, adds temporal
+   dynamics), AMLGentex (arXiv:2506.13989, adds label noise/partial
+   observability), TransXion (github.com/chaos-max/TransXion,
+   profile-deviation labeling), plus SAML-D, AMLNet, and Elliptic2 which
+   were surveyed but have no planned role. Linked from `README.md` and
+   `PLAN.md` Section 3.
 
 ## Next steps (as of this writing)
 

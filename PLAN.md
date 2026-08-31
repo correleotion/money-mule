@@ -42,6 +42,10 @@ determination.
 Tide/AMLGentex may otherwise be used for external validation/robustness,
 not necessarily merged into the primary training set.
 
+See `docs/dataset_landscape.md` for verified sources/citations on every
+dataset considered (IBM, Tide, AMLGentex, TransXion, and others surveyed
+but not planned for use).
+
 **Status (2026-08-31): HI-Small and LI-Small variants of IBM AMLworld
 downloaded** from Kaggle (`ealtman2019/ibm-transactions-for-anti-money-laundering-aml`,
 CDLA-Sharing-1.0 license) into `data/raw/`. Schema, typology labels (8
