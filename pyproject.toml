@@ -1,0 +1,25 @@
+[project]
+name = "money-mule-intelligence"
+version = "0.1.0"
+description = "Risk-based detection and investigation prioritization of money-mule / intermediary accounts."
+requires-python = ">=3.10"
+dependencies = [
+    "pandas",
+    "numpy",
+    "scikit-learn",
+    "lightgbm",
+    "networkx",
+    "shap",
+    "streamlit",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["src*"]
