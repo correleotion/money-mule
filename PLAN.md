@@ -291,3 +291,50 @@ See the scaffold created in this repo (`configs/`, `data/`, `docs/`,
 `pyproject.toml`). Layout mirrors this plan's module responsibilities
 1:1 (e.g. `src/labels/build_proxy.py` implements Section 5,
 `src/evaluation/capacity.py` implements Section 10's capacity simulation).
+
+---
+
+## 17. Team & Ownership (4-person team)
+
+Roles are split along the pipeline stages in this plan, not by sprint,
+since the stages have real dependencies (labels must exist before most
+feature work can be validated; features must exist before modeling).
+
+| Person | Role | Owns |
+|--------|------|------|
+| **A — Data & Labeling Lead** | Runs the Week 1 validation gate; builds the proxy label from laundering-subgraph typologies | `src/data/`, `src/labels/`, `docs/labeling_protocol.md`, `reports/dataset_gate.md` |
+| **B — Feature Engineer** | Builds the 4 feature sets (transaction, temporal, behavioral, network) | `src/features/`, `docs/feature_dictionary.md` |
+| **C — Modeling & Evaluation** | Trains models, runs the E0-E9 ablation matrix, computes metrics | `src/models/`, `src/evaluation/` |
+| **D — Explainability & Product** | SHAP explanations, dashboard, robustness suite, final report | `src/visualization/`, `app/streamlit_app.py`, `docs/model_card.md`, `reports/final_report.md` |
+| **Team lead** | Owns `PLAN.md` and `reports/dataset_gate.md` as source of truth; unblocks the team; enforces Section 5/7 (no label-feature circularity) | cross-cutting |
+
+### Week-by-week critical path
+
+```text
+Week 1  A: dataset validation gate (BLOCKING — everyone else waits on this)
+        B, C, D: env setup, paper/dataset read-up, dashboard mockup
+Week 2  A: proxy label + >=5 annotated subgraph diagrams
+        B: start transaction + temporal features (does not need the label)
+Week 3  B: finish all 4 feature sets -> docs/feature_dictionary.md complete
+        C: start baselines E0-E2 (needs label from A + first features from B)
+Week 4  C: E3-E4 (core model comparison)
+        D: dashboard skeleton (can start in parallel, doesn't need final model)
+Week 5  C: E5 (circularity check) + E6 (label robustness)
+        D: SHAP explanations, case studies
+Week 6  D: full robustness suite (Section 11)
+        A: supports label-sensitivity checks D needs for E6/robustness
+Week 7  All: assemble dashboard, final report, slide deck
+```
+
+### Risks the team lead should actively watch
+
+1. **Week 1 is a hard bottleneck.** If A doesn't clear the gate in Week 1,
+   the whole team slips — the fallback rule (Tide, capped at 2 working
+   days, per Section 3) exists precisely so this doesn't cascade
+   uncontrolled.
+2. **A and B must sync weekly** on which behavioral signals are
+   label-defining vs. predictive (Section 5.2 / Section 7's E5). This is
+   the most likely place circular labeling creeps in silently.
+3. **C freezes the test set exactly once**, at the end (Section 8). No
+   one — including the team lead — should look at test-set scores before
+   that freeze point.

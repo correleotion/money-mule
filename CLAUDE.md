@@ -123,6 +123,11 @@ this section as work progresses — most recent at the bottom).
 6. **README.md rewritten** with a per-area status table (done / TODO) and
    dataset/quickstart sections; **`CLAUDE.md` created** (this file) to
    carry forward context between sessions.
+7. **`PLAN.md` Section 17 (Team & Ownership) added**: 4-person role split
+   (Data & Labeling Lead, Feature Engineer, Modeling & Evaluation,
+   Explainability & Product) mapped to the modules each person owns, a
+   week-by-week critical path, and the team-lead risk-watch list (Week 1
+   bottleneck, label/feature circularity sync, single test-set freeze).
 
 ## Next steps (as of this writing)
 
