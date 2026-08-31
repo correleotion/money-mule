@@ -128,6 +128,14 @@ this section as work progresses — most recent at the bottom).
    Explainability & Product) mapped to the modules each person owns, a
    week-by-week critical path, and the team-lead risk-watch list (Week 1
    bottleneck, label/feature circularity sync, single test-set freeze).
+8. **`PLAN.md` Section 18 (Stretch Goal: TransXion) added**: newer AML
+   benchmarks were surveyed (TransXion, AMLNet, Elliptic2, SAML-D);
+   decided IBM AMLworld stays the sole dataset for the core deliverable
+   because TransXion (Apr 2026, no tutorials/community yet) is too risky
+   for a 4-person/7-week team where Week 1 is already the bottleneck.
+   TransXion is captured as a strictly timeboxed (1 working day) spike,
+   earliest Week 5-6, with explicit pass/fail exit criteria and a note
+   that the team lead kills it if it pulls focus from the core pipeline.
 
 ## Next steps (as of this writing)
 

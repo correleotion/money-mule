@@ -338,3 +338,79 @@ Week 7  All: assemble dashboard, final report, slide deck
 3. **C freezes the test set exactly once**, at the end (Section 8). No
    one — including the team lead — should look at test-set scores before
    that freeze point.
+
+---
+
+## 18. Stretch Goal: Cross-Benchmark Evaluation (TransXion)
+
+**Not part of the core 7-week deliverable.** Evaluated and explicitly
+deferred to a timeboxed spike so it cannot silently consume the team's
+schedule buffer.
+
+### Why it was considered
+
+TransXion (KDD '26, `github.com/chaos-max/TransXion`, ~3M transactions /
+50K entities, profile-conditioned anomalies) is positioned by its authors
+as a harder benchmark than template-driven generators like IBM AMLworld —
+useful as a generalization test ("does the model learn real mule behavior
+or just overfit IBM's injection templates?"). Other newer options
+considered and also deferred: AMLNet (2025), Elliptic2 (2024), SAML-D
+(2023).
+
+### Why it is not the primary dataset
+
+Released April 2026 with no tutorials, baseline code, Kaggle notebooks, or
+community Q&A — every integration problem must be debugged from the paper
+and source alone. For a 4-person, 7-week team where Week 1 is already the
+critical-path bottleneck (Section 17), that risk profile is incompatible
+with the core deliverable. IBM AMLworld remains the sole dataset for all
+of Sections 1-17.
+
+### Timeboxed spike — run only after core baselines exist (Week 5-6 earliest)
+
+1. Assign to whichever team member is **not** on the Week 1-4 critical
+   path (not A, since A owns the blocking gate).
+2. **Hard timebox: 1 working day.** Clone the repo, determine whether it
+   ships pre-generated data or requires running its 3-stage generator
+   (normal backbone -> anomaly synthesis -> profile embedding), and
+   attempt to produce a usable transaction file.
+3. **Exit criteria — decide within that 1 day, no extension:**
+   - **Pass** (data obtained, schema readable): proceed to the adaptation
+     work below, on top of whatever schedule slack exists after core
+     deliverables.
+   - **Fail** (generator broken, dependency/CUDA issues, or unclear after
+     1 day): stop immediately. Document the attempt and outcome in
+     `reports/final_report.md` as a "future work" note. Do not spend
+     further time on it.
+
+### If the spike passes: adaptation work required (do not shortcut this)
+
+- **Schema adapter**: unify to `tx_id, sender_id, receiver_id, amount,
+  timestamp, label, dataset_source` before any feature code sees either
+  dataset. Every feature in `docs/feature_dictionary.md` must be
+  computable identically on both sources.
+- **Label redefinition**: IBM's ground truth is pattern-injection
+  ("this transaction is in a fan-out pattern"); TransXion's is
+  profile-deviation ("this transaction is out-of-character for this
+  entity's demographic/behavioral profile"). The proxy-label rule in
+  `docs/labeling_protocol.md` does **not** transfer as-is — treat this as
+  a genuinely different labeling protocol, not a reformatting exercise.
+- **Profile features decision**: TransXion's demographic/socioeconomic
+  features have no IBM equivalent. Using them breaks apples-to-apples
+  comparison; excluding them discards TransXion's main point of
+  difference. Decide explicitly and document the choice.
+- **Cross-benchmark evaluation** (the actual payoff): train on IBM, test
+  on TransXion, and vice versa. Expect a performance drop on TransXion —
+  that drop, if it appears, is the novelty result: evidence that a model
+  overfit to template-injected patterns fails to generalize to
+  profile-conditioned anomalies. Write this up regardless of outcome —
+  a null result here is still a defensible finding.
+- **Class imbalance mismatch**: TransXion's positive rate will differ from
+  IBM HI/LI (~0.1%) — do not assume the same thresholds/class weights
+  transfer.
+
+### Hard constraint
+
+If at any point this spike is pulling focus from Sections 1-16's core
+deliverables, the team lead stops it — the core pipeline, dashboard, and
+report are the deliverable; this is not.
