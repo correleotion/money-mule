@@ -15,10 +15,17 @@ those principles.
 ## Source of truth for planning
 
 - `CONCEPT.md` — high-level concept explainer (original).
-- `PLAN.md` — the authoritative, execution-level plan: dataset strategy,
-  Week 1 validation gate, proxy-label typology, feature dictionary
-  pointers, E0-E9 ablation matrix, metrics, deliverables, 7-week schedule.
-  When in doubt about scope or methodology, defer to `PLAN.md`.
+- `PLAN.md` — the authoritative, execution-level plan: dataset strategy
+  (Section 3), Week 1 validation gate (Section 4), proxy-label typology
+  (Section 5), feature dictionary pointers (Section 6), E0-E9 ablation
+  matrix (Section 7), metrics (Section 10), deliverables (Section 13),
+  7-week schedule (Section 15), **4-person team ownership + critical path
+  (Section 17)**, **TransXion stretch-goal spike rules (Section 18)**.
+  When in doubt about scope, methodology, or who owns what, defer to
+  `PLAN.md`.
+- `docs/dataset_landscape.md` — verified sources for every AML dataset
+  considered (not just IBM AMLworld), with citations and why each was or
+  wasn't selected. Check here before re-researching a dataset question.
 
 ## Repo structure (see README.md for the short version)
 
@@ -28,18 +35,25 @@ those principles.
   tracked. Provenance for whatever is currently in `data/raw/` lives in
   `docs/data_catalog.yml`.
 - `docs/` — data dictionary, feature dictionary, labeling protocol, leakage
-  controls, model card. Some are filled in with real content already (see
-  Progress Log below); others are still templates with `TODO` markers.
+  controls, model card, dataset landscape. Some are filled in with real
+  content already (see Progress Log below); others are still templates
+  with `TODO` markers.
 - `src/` — pipeline code, one module per `PLAN.md` responsibility
-  (data / labels / features / models / evaluation / visualization). As of
-  now these are **stubs only** (docstring + `# TODO`), no logic implemented.
+  (data / labels / features / models / evaluation / visualization).
+  **`src/data/parse_patterns.py` and `src/data/validate.py` are
+  implemented and tested** (Week 1 gate). Everything else (labels,
+  features, models, evaluation, visualization) is still **stub only**
+  (docstring + `# TODO`), no logic implemented.
 - `app/streamlit_app.py` — dashboard stub, already carries the required
   limitations disclaimer text (`PLAN.md` Section 14) — keep that text
   verbatim wherever the dashboard surfaces a risk score.
-- `tests/` — leakage/split/label test stubs, to be filled in alongside
-  their corresponding `src/` modules.
-- `reports/` — `dataset_gate.md` (Week 1 checklist, not yet scored),
-  `eda_decisions.md`, `final_report.md`, `experiment_results.csv`.
+- `tests/` — `tests/test_data_validation.py` is implemented (4 passing
+  tests, auto-skip if `data/raw/` isn't populated). The other three
+  (leakage/split/label) are still stubs, to be filled in alongside their
+  corresponding `src/` modules.
+- `reports/` — `dataset_gate.md` (Week 1 checklist — **scored, PASS 10/10**
+  on HI-Small and LI-Small), `eda_decisions.md`, `final_report.md`,
+  `experiment_results.csv` (still templates/empty).
 
 ## Dataset
 
@@ -162,8 +176,23 @@ this section as work progresses — most recent at the bottom).
 
 ## Next steps (as of this writing)
 
-- Run the Week 1 dataset validation gate (`PLAN.md` Section 4) against
-  HI-Small/LI-Small and score `reports/dataset_gate.md`.
-- Start EDA (`notebooks/02_eda.ipynb`) — currently an empty notebook.
-- Finalize the exact proxy-label rule in `docs/labeling_protocol.md`
-  Sections 2-3 before writing `src/labels/build_proxy.py`.
+Week 1 is done (gate passed). Moving into Week 2 per `PLAN.md` Section 15
+and the team plan in Section 17:
+
+- **A (Data & Labeling Lead)**: have a human team member independently
+  expand the manual sanity-audit sample in `reports/dataset_gate.md`
+  (currently n=5, reviewed by the assistant; target n=20+) before leaning
+  on it further. Then finalize the exact proxy-label rule in
+  `docs/labeling_protocol.md` Sections 2-3, and implement
+  `src/labels/build_proxy.py` using `src/data/parse_patterns.py`'s
+  `LaunderingAttempt` output as input.
+- **B (Feature Engineer)**: can start now, doesn't need to wait on the
+  label — begin `src/features/transaction.py` (Section 11.1 feature set).
+- **C (Modeling & Evaluation)**: can start `src/evaluation/metrics.py`
+  (PR-AUC, Precision/Recall/Lift@K) independent of data/features.
+- **D (Explainability & Product)**: can start the `app/streamlit_app.py`
+  layout/skeleton without real data yet.
+- Start EDA (`notebooks/02_eda.ipynb`) — currently an empty notebook, but
+  `src/data/validate.py`'s output already gives a lot of the numbers an
+  EDA notebook would otherwise compute from scratch (node/edge counts,
+  typology counts, negative-account ratio, time range).
