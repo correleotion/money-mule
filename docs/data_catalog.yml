@@ -1,0 +1,71 @@
+# Immutable metadata for each raw dataset snapshot used in this project.
+# See PLAN.md Section 4 (Week 1 dataset validation gate).
+
+datasets:
+  - name: ibm_amlworld_hi_small
+    variant: HI-Small
+    source: kaggle
+    kaggle_ref: ealtman2019/ibm-transactions-for-anti-money-laundering-aml
+    source_paper: "Realistic Synthetic Financial Transactions for Anti-Money Laundering Models (NeurIPS 2023 Datasets & Benchmarks), arXiv:2306.16424"
+    license: CDLA-Sharing-1.0
+    download_date: "2026-08-31"
+    files:
+      - path: data/raw/HI-Small_Trans.csv
+        size_bytes: 475664283
+        md5: 9667f3a6323e6ad88e699acf42db9157
+        row_count: 5078345
+      - path: data/raw/HI-Small_accounts.csv
+        size_bytes: 34053187
+        md5: 96f67c1d734441050fd2ba960bb5aeef
+      - path: data/raw/HI-Small_Patterns.txt
+        size_bytes: 323844
+        md5: 0a26e1834ffb9c11de238f97059ff44b
+        note: >
+          Ground-truth laundering subgraphs, each block delimited by
+          "BEGIN/END LAUNDERING ATTEMPT - <TYPOLOGY>" containing the exact
+          transaction rows belonging to that pattern instance.
+    laundering_rate: "5177 / 5078345 (~1 in 981)"
+    typologies_present:
+      counts_hi_small:
+        CYCLE: 54
+        GATHER-SCATTER: 51
+        BIPARTITE: 49
+        FAN-OUT: 48
+        SCATTER-GATHER: 44
+        STACK: 43
+        RANDOM: 41
+        FAN-IN: 40
+
+  - name: ibm_amlworld_li_small
+    variant: LI-Small
+    source: kaggle
+    kaggle_ref: ealtman2019/ibm-transactions-for-anti-money-laundering-aml
+    source_paper: "Realistic Synthetic Financial Transactions for Anti-Money Laundering Models (NeurIPS 2023 Datasets & Benchmarks), arXiv:2306.16424"
+    license: CDLA-Sharing-1.0
+    download_date: "2026-08-31"
+    files:
+      - path: data/raw/LI-Small_Trans.csv
+        size_bytes: 650422357
+        md5: c4f75074f5456972fc66859ddbe58fda
+      - path: data/raw/LI-Small_accounts.csv
+        size_bytes: 47248016
+        md5: 47c0b0a5094ef483563d1418518ae50f
+      - path: data/raw/LI-Small_Patterns.txt
+        size_bytes: 99156
+        md5: d11028b5ee3c5a887f4f6d7033da8cb8
+    laundering_rate: "~1 in 1942 (per source paper)"
+    typologies_present:
+      counts_li_small:
+        FAN-OUT: 19
+        STACK: 18
+        BIPARTITE: 16
+        RANDOM: 15
+        SCATTER-GATHER: 13
+        GATHER-SCATTER: 12
+        FAN-IN: 12
+        CYCLE: 12
+
+# Not yet downloaded (available on Kaggle, larger scale):
+# HI-Medium (32M txns), HI-Large (180M txns),
+# LI-Medium (31M txns), LI-Large (176M txns)
+# Download on demand once Small-variant modeling/EDA validates the approach.

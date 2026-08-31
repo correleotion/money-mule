@@ -1,0 +1,13 @@
+# Dataset configuration
+# Decision order: IBM AMLworld (primary) -> Tide -> AMLGentex -> reframe.
+# See PLAN.md Section 3-4.
+
+primary_dataset: ibm_amlworld
+fallback_datasets:
+  - tide
+  - amlgentex
+
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed

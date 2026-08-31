@@ -1,0 +1,21 @@
+# Ablation matrix E0-E9 (see PLAN.md Section 7).
+
+experiments:
+  E0: {features: prevalence_random, purpose: floor_baseline, status: core}
+  E1: {features: single_transparent_rule, purpose: operational_baseline, status: core}
+  E2: {features: transaction_aggregates, purpose: tabular_baseline, status: core}
+  E3: {features: transaction_temporal_behavioral, purpose: test_h1_temporal_value, status: core}
+  E4: {features: transaction_temporal_behavioral_network, purpose: test_h2_network_value, status: core}
+  E5: {features: e4_excluding_label_rule_adjacent, purpose: circularity_check, status: core}
+  E6: {features: e4_alternative_proxy_label, purpose: label_robustness, status: core}
+  E7: {features: pu_bagging, purpose: contaminated_negative_sensitivity, status: optional}
+  E8: {features: anomaly_ranking, purpose: label_free_comparison, status: optional}
+  E9: {features: gnn, purpose: learned_graph_representation, status: stretch}
+
+models:
+  - logistic_regression
+  - random_forest
+  - lightgbm
+
+primary_metric: pr_auc
+capacity_k_values: [25, 50, 100]

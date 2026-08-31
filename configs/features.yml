@@ -1,0 +1,9 @@
+# Feature-set toggles for ablation experiments (see PLAN.md Section 6-7).
+
+feature_sets:
+  transaction: true
+  temporal_behavioral: true
+  network: true
+
+# Set to true only for ablation E5 (circularity check).
+exclude_label_rule_adjacent_features: false
