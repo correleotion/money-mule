@@ -144,6 +144,21 @@ this section as work progresses — most recent at the bottom).
    profile-deviation labeling), plus SAML-D, AMLNet, and Elliptic2 which
    were surveyed but have no planned role. Linked from `README.md` and
    `PLAN.md` Section 3.
+10. **Week 1 dataset validation gate implemented and PASSED.**
+    `src/data/parse_patterns.py` parses `*_Patterns.txt` into structured
+    `LaunderingAttempt` records (typology, params, transactions,
+    accounts). `src/data/validate.py` implements 9/10 gate checklist
+    items as automated checks (graph/time/pattern/role recoverability,
+    negative semantics, scale, leakage feasibility, schema, access) plus
+    a supported-but-manual item 10 (sanity audit). Ran against both
+    HI-Small and LI-Small: **10/10 pass on both**. Real results recorded
+    in `reports/dataset_gate.md`, including the caveat that the manual
+    sanity-audit sample (n=5, reviewed by the assistant) should be
+    expanded by an actual human team member (target n=20+) before Week 2
+    label construction leans on it. Tests added in
+    `tests/test_data_validation.py` (4 tests, all passing, skipped
+    automatically if `data/raw/` isn't populated). Installed project deps
+    into `.venv` via `pip install -e .` to make this runnable.
 
 ## Next steps (as of this writing)
 

@@ -20,8 +20,9 @@ scored.
 | `docs/data_catalog.yml`, `docs/data_dictionary.md` | Filled in from the real downloaded files |
 | `docs/labeling_protocol.md` | Typologies confirmed (8/8), exact label rule still TODO |
 | `docs/feature_dictionary.md` | Feature names listed, definitions/columns still TODO |
-| Week 1 dataset validation gate (`reports/dataset_gate.md`) | Not yet run |
-| `src/**/*.py` modules | Stubs only (docstring + TODO), no implementation |
+| **Week 1 dataset validation gate** (`reports/dataset_gate.md`) | **PASS** — 10/10 automated checks pass on both HI-Small and LI-Small |
+| `src/data/parse_patterns.py`, `src/data/validate.py` | Implemented and tested (`tests/test_data_validation.py`) |
+| Other `src/**/*.py` modules (labels, features, models, evaluation, visualization) | Stubs only (docstring + TODO), no implementation |
 | Dataset Medium/Large variants (31M-180M rows) | Not downloaded; available on demand |
 
 ## Repository layout

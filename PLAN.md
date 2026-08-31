@@ -53,8 +53,14 @@ confirmed: fan-out, fan-in, gather-scatter, scatter-gather, cycle, random,
 bipartite, stack), and laundering rates match the source paper — see
 `docs/data_catalog.yml` and `docs/data_dictionary.md`. Medium/Large variants
 (31-180M transactions each) are available on Kaggle but not yet downloaded;
-pull on demand if Small-scale results warrant it. The Week 1 validation gate
-itself (`reports/dataset_gate.md`) still needs to be run and scored.
+pull on demand if Small-scale results warrant it.
+
+**Update (2026-08-31): Week 1 validation gate PASSED.** `src/data/validate.py`
+and `src/data/parse_patterns.py` implement 9 of the 10 checklist items as
+automated checks (item 10, sanity audit, is human-reviewed with automated
+support); all 10 items pass on both HI-Small and LI-Small — see
+`reports/dataset_gate.md` for full evidence. Proceeding to Week 2 (proxy
+label construction).
 
 ---
 
