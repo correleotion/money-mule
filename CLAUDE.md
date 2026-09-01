@@ -174,6 +174,17 @@ this section as work progresses — most recent at the bottom).
     automatically if `data/raw/` isn't populated). Installed project deps
     into `.venv` via `pip install -e .` to make this runnable.
 
+11. **Drafted 3 candidate proxy-label rules** in
+    `docs/labeling_protocol.md` Section 2, for the team to choose from
+    (not decided by the assistant): Option A (loose, structural
+    inflow-before-outflow, any typology), Option B (typology-differentiated
+    — recommended starting point, excludes FAN-IN/FAN-OUT endpoints and
+    RANDOM by default), Option C (B + quantitative pass-through
+    threshold, closest to the true mule definition but highest risk of
+    Section 7 label/feature circularity since it reuses
+    pass_through_ratio-style features). Explicitly flagged: this is a
+    domain/business decision for the team, not something to default on.
+
 ## Next steps (as of this writing)
 
 Week 1 is done (gate passed). Moving into Week 2 per `PLAN.md` Section 15
