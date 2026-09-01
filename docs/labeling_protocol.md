@@ -119,8 +119,19 @@ attempt it appears in is proxy-positive overall.
    typology roles (e.g. intermediary in one CYCLE attempt, mere FAN-OUT
    recipient with no forward in another) — proxy-positive if *any*
    attempt qualifies it, as stated above, or something stricter?
-4. Sign-off recorded here (who decided, when) before `build_proxy.py` is
-   written.
+
+### Sign-off (fill in before writing `src/labels/build_proxy.py`)
+
+| Field | Value |
+|-------|-------|
+| Option chosen (A/B/C) | _not yet decided_ |
+| Δt / threshold (if C) | _n/a_ |
+| Multi-attempt conflict rule | _not yet decided_ |
+| Decided by | _unassigned_ |
+| Date | _unassigned_ |
+
+**`src/labels/build_proxy.py` must not be written until this table is
+filled in.**
 
 ## 3. Negative-label rule
 

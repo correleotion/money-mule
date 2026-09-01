@@ -22,12 +22,16 @@ Per `PLAN.md` Section 4. Automated checks ran via:
 | 7 | Negative semantics | ☑ Pass | ☑ Pass | HI: 511,910/515,080 accounts (99.4%) never appear in any laundering attempt -> usable as negatives. LI: 704,735/705,903 (99.8%). |
 | 8 | Scale | ☑ Pass | ☑ Pass | HI: 5.08M rows / 476MB. LI: 6.92M rows / 650MB. Both load and process comfortably with pandas on a single machine (no Spark needed — see team discussion). |
 | 9 | Leakage feasibility | ☑ Pass | ☑ Pass | Timestamp present and parseable on 100% of rows in both variants -> cutoff-based feature windows and embargoed splits are constructible. |
-| 10 | Sanity audit (manual, 20+ patterns) | ☑ Pass | ☑ Pass | 370 labeled attempts available in HI-Small, 117 in LI-Small (both ≥ 20). Manually reviewed a random sample of 5 HI-Small attempts (seed=42): STACK, FAN-IN, and GATHER-SCATTER blocks all matched their typology name on inspection (e.g. a GATHER-SCATTER block showed two accounts alternately forwarding funds back and forth, consistent with a scatter-gather role). No anomalies found in the sample. |
+| 10 | Sanity audit (manual, 20+ patterns) | ⚠ Pass (provisional — see note) | ⚠ Pass (provisional) | 370/117 labeled attempts available (≥20 target met on availability). **But only 5 attempts were actually eyeballed so far, by the assistant, not a human team member** — the 20+ human-reviewed target itself is NOT yet met. See "Notes" below before treating this row as fully satisfied. |
 
 ## Overall gate result
 
-☑ **PASS** — IBM AMLworld (HI-Small primary, LI-Small for robustness) approved
-as the primary dataset. Proceed to Week 2 (proxy label construction).
+☑ **PASS (9/10 fully, 1/10 provisional)** — IBM AMLworld (HI-Small
+primary, LI-Small for robustness) approved as the primary dataset.
+Proceeding to Week 2 (proxy label construction) is unblocked, but item 10
+(sanity audit) needs a human to review 20+ attempts (not just the
+assistant's 5) before the proxy-label rule chosen in
+`docs/labeling_protocol.md` is treated as fully validated.
 
 ## Notes
 

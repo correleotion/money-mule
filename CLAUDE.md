@@ -185,6 +185,25 @@ this section as work progresses — most recent at the bottom).
     pass_through_ratio-style features). Explicitly flagged: this is a
     domain/business decision for the team, not something to default on.
 
+12. **Fresh-eyes documentation audit** (an Explore agent read all docs as
+    a zero-context newcomer would) found 3 real gaps, now fixed:
+    - `reports/dataset_gate.md` item 10 showed a plain "☑ Pass" in the
+      table even though only 5/20+ target attempts were actually
+      human-reviewed — the caveat was only in the Notes section, easy to
+      miss on a skim. Now the table cell itself reads "⚠ Pass
+      (provisional)" and the overall result line says "9/10 fully, 1/10
+      provisional."
+    - `docs/labeling_protocol.md`'s proxy-label decision had no visible
+      sign-off slot — added an explicit fill-in-before-coding table
+      (option chosen, Δt/threshold, conflict rule, decided-by, date).
+    - `CONCEPT.md` Section 21 (old suggested repo structure) still named
+      `dashboard/` and `models/`, which don't match the actual layout
+      (`app/streamlit_app.py`, no top-level `models/`) — marked
+      "Superseded" with a pointer to `README.md`'s accurate layout.
+    No contradictions or broken cross-references were found otherwise;
+    the audit's verdict was "mostly correctly orients a newcomer," these
+    fixes close the gap to "yes."
+
 ## Next steps (as of this writing)
 
 Week 1 is done (gate passed). Moving into Week 2 per `PLAN.md` Section 15

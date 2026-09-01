@@ -821,6 +821,13 @@ Reproducible Repository
 
 # 21. Suggested Repository Structure
 
+> **Superseded.** The structure below was the original suggestion; the
+> repo actually implements `PLAN.md` Section 16's layout instead (see
+> `README.md` "Repository layout" for the accurate, current structure —
+> e.g. the dashboard lives at `app/streamlit_app.py`, not `dashboard/`,
+> and there is no top-level `models/` directory). Kept here only for
+> historical context.
+
 ```text
 money-mule-intelligence/
 │
