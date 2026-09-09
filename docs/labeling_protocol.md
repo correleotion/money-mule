@@ -33,14 +33,13 @@ Each pattern occurrence in the file is delimited by
 <TYPOLOGY>` and lists the exact transaction rows (in `Trans.csv` column
 order) belonging to that laundering attempt, in temporal order.
 
-## 2. Positive-label rule — CANDIDATE OPTIONS (team decision needed)
+## 2. Positive-label rule — OPTION B SELECTED
 
-**Not yet decided.** This is a domain/business judgment call for the team,
-not something to default on. Three candidates are drafted below, from
-loosest to strictest. Whichever is chosen must be written down here
-*before* `src/labels/build_proxy.py` is implemented, and not revised
-afterward based on model performance (Section 5.2 — that's what
-ablation E6 is for, not ad-hoc tuning).
+**Primary definition selected: Option B (typology-differentiated roles),
+on 2026-09-09.** Option A and Option C remain documented below as candidate
+alternative definitions for sensitivity analysis (ablation E6). The primary
+definition must not be revised afterward based on model performance
+(Section 5.2 — that is what ablation E6 is for, not ad-hoc tuning).
 
 An account is evaluated per laundering attempt (one `BEGIN/END LAUNDERING
 ATTEMPT` block from `*_Patterns.txt`); an account proxy-positive in *any*
@@ -111,36 +110,50 @@ attempt it appears in is proxy-positive overall.
   / `pass_through_ratio` / `forwarded_within_*` features must be flagged
   in Section 4's table below and tested via ablation E5.
 
-### Decision needed from the team
+### Cross-attempt aggregation — selected rule
 
-1. Which option (A / B / C)?
-2. If C: exact Δt and threshold values.
-3. How to treat accounts appearing in multiple attempts with conflicting
-   typology roles (e.g. intermediary in one CYCLE attempt, mere FAN-OUT
-   recipient with no forward in another) — proxy-positive if *any*
-   attempt qualifies it, as stated above, or something stricter?
+An account is proxy-positive if **any one attempt** qualifies it under
+Option B. A non-intermediary role in another attempt does not cancel positive
+evidence. For auditability, the label output records the number of qualifying
+attempts and their typologies. These ground-truth-derived fields are label
+metadata and must never be predictive features.
 
 ### Sign-off (fill in before writing `src/labels/build_proxy.py`)
 
 | Field | Value |
 |-------|-------|
-| Option chosen (A/B/C) | _not yet decided_ |
+| Option chosen (A/B/C) | **B — typology-differentiated roles (primary)** |
 | Δt / threshold (if C) | _n/a_ |
-| Multi-attempt conflict rule | _not yet decided_ |
-| Decided by | _unassigned_ |
-| Date | _unassigned_ |
+| Multi-attempt conflict rule | **Positive if any attempt qualifies** |
+| Decided by | Project team (user-confirmed) |
+| Date | 2026-09-09 |
 
 **`src/labels/build_proxy.py` must not be written until this table is
 filled in.**
 
-## 3. Negative-label rule
+## 3. Negative/unknown-label rule — selected
 
-TODO (depends on which option above is chosen): accounts that never
-appear in any `*_Patterns.txt` attempt are the base negative pool (per
-the Week 1 gate's Item 7 evidence: ~99.4-99.8% of accounts qualify). Team
-should still decide whether to exclude any of them (e.g. accounts with
-too few total transactions to be a meaningful negative) rather than
-treating the full ~99% as negatives uncritically.
+An account receives label 0 (`negative_unknown`) only when both conditions
+hold:
+
+1. It never appears in any supplied `*_Patterns.txt` laundering attempt.
+2. At or before the prediction cutoff, it has at least one inbound and at
+   least one outbound transaction.
+
+The observability rule gives positive and negative/unknown accounts the same
+minimum opportunity to act as an intermediary, reducing the risk that a model
+learns the shortcut "has both directions = positive." Accounts in a laundering
+attempt that do not qualify as Option-B intermediaries are **unlabeled**, not
+negative. Accounts without both transaction directions are also excluded from
+model training. Because absence from the synthetic ground truth does not prove
+legitimacy, label 0 is always described as negative/unknown, never confirmed
+negative.
+
+Robustness analysis will compare this primary pool with (a) non-attempt
+accounts having at least two transactions in either direction and (b) a
+minimum-five-transaction pool if EDA shows enough support. Negative
+downsampling or class weighting may be used only in training; validation and
+test sets must preserve the evaluation population's prevalence.
 
 ## 4. Label-only vs. feature-pipeline separation
 
@@ -149,8 +162,19 @@ feature, and the ablation (E5) used to test it:
 
 | Label-rule component | Overlapping feature? | Tested via |
 |-----------------------|------------------------|------------|
-| | | E5 |
+| Inbound-before-outbound structural role | Temporal sequencing features | E5 |
+| At least one inbound and one outbound for negative eligibility | Transaction counts/degrees | Apply to both classes; verify via E5 |
+| Laundering-attempt membership and qualifying typology metadata | Forbidden as predictive inputs | Feature-lineage check + E5 |
 
 ## 5. Sensitivity / robustness
 
-Alternative label definition used for ablation E6: TODO.
+The pre-registered E6 alternative is **Option A (structural role only)**:
+within any of the eight typologies, an account is positive when it has both an
+inbound and outbound laundering transaction in the same attempt and its first
+inbound strictly precedes its first outbound. E6 retains the primary
+negative/unknown observability rule from Section 3 so the ablation changes the
+positive definition rather than the evaluation population at the same time.
+
+Option C is deferred to a secondary robustness check because its quantitative
+pass-through threshold directly overlaps planned behavioral features. If it is
+run, all threshold-adjacent features must be excluded and reported under E5.
