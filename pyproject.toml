@@ -12,6 +12,7 @@ dependencies = [
     "shap",
     "streamlit",
     "pyyaml",
+    "matplotlib",
 ]
 
 [project.optional-dependencies]

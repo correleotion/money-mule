@@ -1,0 +1,12 @@
+column,dtype,missing_count,missing_share,unique_count
+Timestamp,datetime64[ns],0,0.0,15018
+From Bank,int64,0,0.0,30470
+From Account,object,0,0.0,496995
+To Bank,int64,0,0.0,15811
+To Account,object,0,0.0,420636
+Amount Received,float64,0,0.0,915161
+Receiving Currency,object,0,0.0,15
+Amount Paid,float64,0,0.0,923873
+Payment Currency,object,0,0.0,15
+Payment Format,object,0,0.0,7
+Is Laundering,int64,0,0.0,2

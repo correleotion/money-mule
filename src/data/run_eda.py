@@ -1,0 +1,446 @@
+"""Generate the reproducible Week-2 EDA and human-audit artifacts.
+
+The script reads the verified IBM AMLworld HI-Small snapshot, joins the
+account-level proxy labels, writes summary tables, renders exploratory plots,
+and prepares a stratified 20-attempt review pack. It never fills the human
+review fields or signs off the manual audit.
+"""
+from __future__ import annotations
+
+import argparse
+from collections import defaultdict
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import networkx as nx
+import numpy as np
+import pandas as pd
+
+from src.data.parse_patterns import TRANS_COLUMNS, LaunderingAttempt, parse_patterns
+from src.labels.build_proxy import _qualifying_accounts, qualifying_events
+
+CORE_TYPOLOGIES = {"STACK", "CYCLE", "GATHER-SCATTER", "SCATTER-GATHER"}
+
+
+def load_transactions(path: Path) -> pd.DataFrame:
+    transactions = pd.read_csv(path)
+    if len(transactions.columns) != len(TRANS_COLUMNS):
+        raise ValueError(
+            f"Expected {len(TRANS_COLUMNS)} transaction columns, "
+            f"found {len(transactions.columns)}"
+        )
+    transactions.columns = TRANS_COLUMNS
+    transactions["Timestamp"] = pd.to_datetime(
+        transactions["Timestamp"], format="%Y/%m/%d %H:%M"
+    )
+    return transactions
+
+
+def save_data_quality(transactions: pd.DataFrame, output_dir: Path) -> None:
+    rows = []
+    for column in transactions.columns:
+        rows.append(
+            {
+                "column": column,
+                "dtype": str(transactions[column].dtype),
+                "missing_count": int(transactions[column].isna().sum()),
+                "missing_share": float(transactions[column].isna().mean()),
+                "unique_count": int(transactions[column].nunique(dropna=True)),
+            }
+        )
+    pd.DataFrame(rows).to_csv(output_dir / "data_quality.csv", index=False)
+
+
+def account_features(transactions: pd.DataFrame) -> pd.DataFrame:
+    outbound = transactions.groupby("From Account").agg(
+        outbound_txn_count=("To Account", "size"),
+        outbound_total=("Amount Paid", "sum"),
+        unique_outbound_counterparties=("To Account", "nunique"),
+    )
+    inbound = transactions.groupby("To Account").agg(
+        inbound_txn_count=("From Account", "size"),
+        inbound_total=("Amount Received", "sum"),
+        unique_inbound_counterparties=("From Account", "nunique"),
+    )
+    features = inbound.join(outbound, how="outer").fillna(0)
+    count_columns = [
+        "inbound_txn_count",
+        "outbound_txn_count",
+        "unique_inbound_counterparties",
+        "unique_outbound_counterparties",
+    ]
+    features[count_columns] = features[count_columns].astype("int64")
+    features["total_txn_count"] = (
+        features["inbound_txn_count"] + features["outbound_txn_count"]
+    )
+    features["unique_counterparty_degree"] = (
+        features["unique_inbound_counterparties"]
+        + features["unique_outbound_counterparties"]
+    )
+    features.index.name = "account_id"
+    return features.reset_index()
+
+
+def plot_daily_activity(transactions: pd.DataFrame, output_dir: Path) -> None:
+    daily = (
+        transactions.assign(date=transactions["Timestamp"].dt.floor("D"))
+        .groupby("date")
+        .agg(transactions=("Timestamp", "size"), laundering_transactions=("Is Laundering", "sum"))
+        .reset_index()
+    )
+    daily.to_csv(output_dir / "daily_activity.csv", index=False)
+
+    fig, left = plt.subplots(figsize=(10, 5))
+    left.plot(daily["date"], daily["transactions"], marker="o", label="All transactions")
+    left.set_ylabel("Transactions")
+    left.set_xlabel("Date")
+    left.tick_params(axis="x", rotation=45)
+    right = left.twinx()
+    right.plot(
+        daily["date"],
+        daily["laundering_transactions"],
+        color="#c43c39",
+        marker="o",
+        label="Laundering transactions",
+    )
+    right.set_ylabel("Laundering transactions")
+    left.set_title("HI-Small daily transaction activity")
+    fig.tight_layout()
+    fig.savefig(output_dir / "daily_activity.png", dpi=180)
+    plt.close(fig)
+
+
+def plot_amount_distribution(transactions: pd.DataFrame, output_dir: Path) -> None:
+    sample = transactions["Amount Paid"].dropna()
+    if len(sample) > 200_000:
+        sample = sample.sample(200_000, random_state=42)
+    positive = sample[sample > 0]
+
+    fig, axis = plt.subplots(figsize=(8, 5))
+    axis.hist(np.log10(positive), bins=60, color="#4c78a8", alpha=0.85)
+    axis.set_xlabel("log10(amount paid)")
+    axis.set_ylabel("Sampled transactions")
+    axis.set_title("Transaction amount distribution (deterministic sample)")
+    fig.tight_layout()
+    fig.savefig(output_dir / "amount_distribution.png", dpi=180)
+    plt.close(fig)
+
+
+def plot_account_distributions(
+    labeled_features: pd.DataFrame, output_dir: Path
+) -> None:
+    eligible = labeled_features.loc[
+        labeled_features["label_status"].isin(["positive", "negative_unknown"])
+    ].copy()
+    eligible["class"] = eligible["proxy_intermediary_label"].map(
+        {0.0: "Negative/unknown", 1.0: "Proxy-positive"}
+    )
+
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+    for label, color in [("Negative/unknown", "#4c78a8"), ("Proxy-positive", "#e45756")]:
+        subset = eligible.loc[eligible["class"].eq(label)]
+        axes[0].hist(
+            np.log1p(subset["total_txn_count"]),
+            bins=50,
+            density=True,
+            alpha=0.55,
+            label=label,
+            color=color,
+        )
+        axes[1].hist(
+            np.log1p(subset["unique_counterparty_degree"]),
+            bins=50,
+            density=True,
+            alpha=0.55,
+            label=label,
+            color=color,
+        )
+    axes[0].set_title("Account transaction-count distribution")
+    axes[0].set_xlabel("log1p(inbound + outbound transactions)")
+    axes[1].set_title("Counterparty-degree distribution")
+    axes[1].set_xlabel("log1p(unique inbound + outbound counterparties)")
+    for axis in axes:
+        axis.set_ylabel("Density")
+        axis.legend()
+    fig.tight_layout()
+    fig.savefig(output_dir / "account_activity_by_label.png", dpi=180)
+    plt.close(fig)
+
+
+def save_label_comparisons(
+    transactions: pd.DataFrame,
+    labels: pd.DataFrame,
+    labeled_features: pd.DataFrame,
+    output_dir: Path,
+) -> None:
+    eligible = labeled_features.loc[
+        labeled_features["label_status"].isin(["positive", "negative_unknown"])
+    ].copy()
+    feature_columns = [
+        "inbound_txn_count",
+        "outbound_txn_count",
+        "inbound_total",
+        "outbound_total",
+        "unique_inbound_counterparties",
+        "unique_outbound_counterparties",
+        "total_txn_count",
+        "unique_counterparty_degree",
+    ]
+    comparison = eligible.groupby("label_status")[feature_columns].agg(
+        ["median", "mean", "max"]
+    )
+    comparison.to_csv(output_dir / "account_feature_comparison.csv")
+
+    positive_typologies = (
+        labels.loc[labels["label_status"].eq("positive"), "qualifying_typologies"]
+        .str.split("|")
+        .explode()
+        .value_counts()
+        .rename_axis("typology")
+        .reset_index(name="positive_accounts")
+    )
+    positive_typologies.to_csv(output_dir / "positive_accounts_by_typology.csv", index=False)
+
+    fig, axis = plt.subplots(figsize=(9, 5))
+    ordered = positive_typologies.sort_values("positive_accounts")
+    axis.barh(ordered["typology"], ordered["positive_accounts"], color="#e45756")
+    axis.set_xlabel("Proxy-positive accounts (multi-typology attribution)")
+    axis.set_title("Option-B positive composition by qualifying typology")
+    fig.tight_layout()
+    fig.savefig(output_dir / "positive_accounts_by_typology.png", dpi=180)
+    plt.close(fig)
+
+    account_days = pd.concat(
+        [
+            transactions[["Timestamp", "From Account"]].rename(columns={"From Account": "account_id"}),
+            transactions[["Timestamp", "To Account"]].rename(columns={"To Account": "account_id"}),
+        ],
+        ignore_index=True,
+    )
+    account_days["date"] = account_days["Timestamp"].dt.floor("D")
+    account_days = account_days[["date", "account_id"]].drop_duplicates()
+    account_days = account_days.merge(
+        labels[["account_id", "proxy_intermediary_label", "label_status"]],
+        on="account_id",
+        how="left",
+    )
+    active = account_days.loc[
+        account_days["label_status"].isin(["positive", "negative_unknown"])
+    ]
+    daily_prevalence = (
+        active.groupby("date")
+        .agg(
+            labeled_active_accounts=("account_id", "nunique"),
+            active_proxy_positives=("proxy_intermediary_label", "sum"),
+        )
+        .reset_index()
+    )
+    daily_prevalence["active_proxy_positive_prevalence"] = (
+        daily_prevalence["active_proxy_positives"]
+        / daily_prevalence["labeled_active_accounts"]
+    )
+    daily_prevalence.to_csv(output_dir / "daily_active_account_prevalence.csv", index=False)
+
+    fig, axis = plt.subplots(figsize=(10, 5))
+    axis.plot(
+        daily_prevalence["date"],
+        daily_prevalence["active_proxy_positive_prevalence"] * 100,
+        marker="o",
+        color="#e45756",
+    )
+    axis.set_ylabel("Active proxy-positive prevalence (%)")
+    axis.set_xlabel("Date")
+    axis.tick_params(axis="x", rotation=45)
+    axis.set_title("Proxy-positive prevalence among active labeled accounts")
+    fig.tight_layout()
+    fig.savefig(output_dir / "daily_active_account_prevalence.png", dpi=180)
+    plt.close(fig)
+
+
+def _review_sample(attempts: list[LaunderingAttempt]) -> list[tuple[int, LaunderingAttempt]]:
+    grouped: dict[str, list[tuple[int, LaunderingAttempt]]] = defaultdict(list)
+    for attempt_id, attempt in enumerate(attempts):
+        grouped[attempt.typology.upper()].append((attempt_id, attempt))
+
+    selected: list[tuple[int, LaunderingAttempt]] = []
+    for typology in sorted(grouped):
+        target = 3 if typology in CORE_TYPOLOGIES else 2
+        candidates = sorted(
+            grouped[typology], key=lambda item: (item[1].n_transactions, item[0])
+        )
+        # Select across the attempt-size distribution instead of auditing only
+        # the easiest/smallest patterns.
+        positions = np.linspace(0, len(candidates) - 1, target + 2)[1:-1]
+        selected.extend(candidates[int(round(position))] for position in positions)
+    return sorted(selected, key=lambda item: (item[1].typology, item[0]))
+
+
+def _render_attempt(
+    attempt_id: int,
+    attempt: LaunderingAttempt,
+    suggested_positive: set[str],
+    output_path: Path,
+) -> None:
+    graph = nx.DiGraph()
+    for source, destination in attempt.transactions[
+        ["From Account", "To Account"]
+    ].itertuples(index=False, name=None):
+        graph.add_edge(source, destination)
+
+    figure, axis = plt.subplots(figsize=(10, 7))
+    positions = nx.spring_layout(graph, seed=42)
+    colors = ["#e45756" if node in suggested_positive else "#f2b134" for node in graph]
+    labels = {node: str(node)[-8:] for node in graph}
+    nx.draw_networkx(
+        graph,
+        positions,
+        labels=labels,
+        node_color=colors,
+        node_size=650,
+        font_size=6,
+        arrows=True,
+        arrowsize=13,
+        width=1.0,
+        alpha=0.9,
+        ax=axis,
+    )
+    axis.set_title(
+        f"Audit attempt {attempt_id}: {attempt.typology} "
+        f"({attempt.n_transactions} transactions)\n"
+        "Red = Option-B intermediary for this attempt"
+    )
+    axis.axis("off")
+    figure.tight_layout()
+    figure.savefig(output_path, dpi=180)
+    plt.close(figure)
+
+
+def prepare_human_audit(
+    attempts: list[LaunderingAttempt], output_dir: Path
+) -> None:
+    qualifying_by_account, _ = _qualifying_accounts(attempts, cutoff=None)
+    qualifying_by_attempt: dict[int, set[str]] = defaultdict(set)
+    for account, attempt_ids in qualifying_by_account.items():
+        for attempt_id in attempt_ids:
+            qualifying_by_attempt[attempt_id].add(account)
+
+    audit_dir = output_dir / "human_audit"
+    audit_dir.mkdir(parents=True, exist_ok=True)
+    records = []
+    for sequence, (attempt_id, attempt) in enumerate(_review_sample(attempts), start=1):
+        suggested = qualifying_by_attempt.get(attempt_id, set())
+        filename = f"audit_{sequence:02d}_{attempt.typology.lower()}_{attempt_id}.png"
+        _render_attempt(attempt_id, attempt, suggested, audit_dir / filename)
+        records.append(
+            {
+                "sample_number": sequence,
+                "attempt_id": attempt_id,
+                "typology": attempt.typology,
+                "transaction_count": attempt.n_transactions,
+                "account_count": len(attempt.accounts),
+                "option_b_intermediary_accounts": "|".join(sorted(suggested)),
+                "diagram": f"reports/figures/human_audit/{filename}",
+                "reviewer_agrees_yes_no": "",
+                "reviewer_corrected_intermediaries": "",
+                "reviewer_name": "",
+                "review_date": "",
+                "notes": "",
+            }
+        )
+    pd.DataFrame(records).to_csv(
+        output_dir.parent / "human_audit_sample.csv", index=False
+    )
+
+
+def write_run_summary(
+    transactions: pd.DataFrame,
+    labels: pd.DataFrame,
+    attempts: list[LaunderingAttempt],
+    output_dir: Path,
+) -> None:
+    status_counts = labels["label_status"].value_counts()
+    summary = pd.DataFrame(
+        [
+            {"metric": "transaction_rows", "value": len(transactions)},
+            {"metric": "accounts", "value": len(labels)},
+            {"metric": "start_timestamp", "value": transactions["Timestamp"].min()},
+            {"metric": "end_timestamp", "value": transactions["Timestamp"].max()},
+            {"metric": "laundering_transactions", "value": int(transactions["Is Laundering"].sum())},
+            {"metric": "laundering_attempts", "value": len(attempts)},
+            *[
+                {"metric": f"label_status_{status}", "value": int(count)}
+                for status, count in status_counts.items()
+            ],
+        ]
+    )
+    summary.to_csv(output_dir / "eda_summary.csv", index=False)
+
+
+def save_qualification_timeline(
+    attempts: list[LaunderingAttempt], output_dir: Path
+) -> None:
+    events = qualifying_events(attempts)
+    events["date"] = events["qualified_at"].dt.floor("D")
+    daily = (
+        events.groupby("date")
+        .agg(
+            qualification_events=("account_id", "size"),
+            unique_proxy_positive_accounts=("account_id", "nunique"),
+        )
+        .reset_index()
+    )
+    daily.to_csv(output_dir / "daily_label_qualifications.csv", index=False)
+
+    figure, axis = plt.subplots(figsize=(10, 5))
+    axis.bar(daily["date"], daily["unique_proxy_positive_accounts"], color="#e45756")
+    axis.set_xlabel("Qualification date")
+    axis.set_ylabel("Unique proxy-positive accounts")
+    axis.tick_params(axis="x", rotation=45)
+    axis.set_title("Option-B intermediary qualifications by date")
+    figure.tight_layout()
+    figure.savefig(output_dir / "daily_label_qualifications.png", dpi=180)
+    plt.close(figure)
+
+
+def run_eda(
+    transactions_path: Path,
+    patterns_path: Path,
+    labels_path: Path,
+    output_dir: Path,
+) -> None:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    transactions = load_transactions(transactions_path)
+    labels = pd.read_csv(labels_path, dtype={"account_id": str})
+    attempts = parse_patterns(str(patterns_path))
+
+    save_data_quality(transactions, output_dir)
+    features = account_features(transactions)
+    labeled_features = features.merge(
+        labels[["account_id", "proxy_intermediary_label", "label_status"]],
+        on="account_id",
+        how="left",
+    )
+    write_run_summary(transactions, labels, attempts, output_dir)
+    save_qualification_timeline(attempts, output_dir)
+    plot_daily_activity(transactions, output_dir)
+    plot_amount_distribution(transactions, output_dir)
+    plot_account_distributions(labeled_features, output_dir)
+    save_label_comparisons(transactions, labels, labeled_features, output_dir)
+    prepare_human_audit(attempts, output_dir)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Generate Week-2 EDA artifacts")
+    parser.add_argument("--transactions", type=Path, required=True)
+    parser.add_argument("--patterns", type=Path, required=True)
+    parser.add_argument("--labels", type=Path, required=True)
+    parser.add_argument("--output-dir", type=Path, default=Path("reports/figures"))
+    args = parser.parse_args()
+    run_eda(args.transactions, args.patterns, args.labels, args.output_dir)
+
+
+if __name__ == "__main__":
+    main()
