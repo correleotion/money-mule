@@ -46,5 +46,9 @@ assistant's 5) before the proxy-label rule chosen in
   construction proceeds, a human team member should independently review
   a larger sample (20+, per the original checklist target) and record
   disagreements here.
+- A stratified 20-attempt review pack has now been prepared in
+  `reports/human_audit_sample.csv`, with one diagram per attempt under
+  `reports/figures/human_audit/`. The reviewer fields remain blank; Item 10
+  stays provisional until a human team member completes and signs them.
 - No fallback to Tide/AMLGentex needed — IBM AMLworld cleared all 10 items
   on both downloaded variants.

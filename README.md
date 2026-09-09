@@ -10,19 +10,20 @@ money-mule / intermediary accounts in transaction networks.
 
 ## Status
 
-Scaffold + Week 1 data-acquisition stage. Dataset validation gate not yet
-scored.
+Week 1 validation is complete. Week 2 proxy-label construction is in progress.
 
 | Area | Status |
 |------|--------|
 | Repo scaffold (`configs/`, `docs/`, `src/`, `app/`, `tests/`, `reports/`) | Done |
 | Dataset acquired (IBM AMLworld HI-Small, LI-Small) | Done — see `docs/data_catalog.yml` |
 | `docs/data_catalog.yml`, `docs/data_dictionary.md` | Filled in from the real downloaded files |
-| `docs/labeling_protocol.md` | Typologies confirmed (8/8), exact label rule still TODO |
+| `docs/labeling_protocol.md` | Option B primary rule and negative/unknown eligibility finalized |
 | `docs/feature_dictionary.md` | Feature names listed, definitions/columns still TODO |
 | **Week 1 dataset validation gate** (`reports/dataset_gate.md`) | **PASS** — 10/10 automated checks pass on both HI-Small and LI-Small |
 | `src/data/parse_patterns.py`, `src/data/validate.py` | Implemented and tested (`tests/test_data_validation.py`) |
-| Other `src/**/*.py` modules (labels, features, models, evaluation, visualization) | Stubs only (docstring + TODO), no implementation |
+| `src/labels/build_proxy.py` | Option B implemented and tested on HI-Small; 735 proxy-positive accounts |
+| Week 2 EDA | Reproducible tables/plots generated; 20-attempt human review pack awaiting sign-off |
+| Feature, model, evaluation, visualization modules | Stubs only (docstring + TODO), no implementation |
 | Dataset Medium/Large variants (31M-180M rows) | Not downloaded; available on demand |
 
 ## Repository layout
@@ -73,5 +74,5 @@ Dataset re-download (requires a Kaggle account + `~/.kaggle/kaggle.json`):
   -f HI-Small_Trans.csv -p data/raw
 ```
 
-Next step: run the Week 1 dataset validation gate and fill in
-`reports/dataset_gate.md`.
+Next step: run proxy-label construction on HI-Small, review its prevalence and
+typology breakdown, and complete the Week 2 EDA artifacts.

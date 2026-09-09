@@ -40,9 +40,9 @@ those principles.
   with `TODO` markers.
 - `src/` — pipeline code, one module per `PLAN.md` responsibility
   (data / labels / features / models / evaluation / visualization).
-  **`src/data/parse_patterns.py` and `src/data/validate.py` are
-  implemented and tested** (Week 1 gate). Everything else (labels,
-  features, models, evaluation, visualization) is still **stub only**
+  **`src/data/parse_patterns.py`, `src/data/validate.py`, and
+  `src/labels/build_proxy.py` are implemented and tested on HI-Small.** Feature,
+  model, evaluation, and visualization modules are still **stub only**
   (docstring + `# TODO`), no logic implemented.
 - `app/streamlit_app.py` — dashboard stub, already carries the required
   limitations disclaimer text (`PLAN.md` Section 14) — keep that text
@@ -204,6 +204,32 @@ this section as work progresses — most recent at the bottom).
     the audit's verdict was "mostly correctly orients a newcomer," these
     fixes close the gap to "yes."
 
+13. **Primary proxy-label rule finalized and implemented.** The team selected
+    Option B (typology-differentiated roles), with account-level positive if
+    any attempt qualifies. Negative/unknown accounts must never occur in a
+    laundering attempt and must have at least one inbound and one outbound
+    transaction before the cutoff. Laundering endpoints and insufficiently
+    observed accounts remain unlabeled. `src/labels/build_proxy.py` implements
+    the rule with auditable status/evidence columns and a CSV command-line
+    entry point. Synthetic test data was removed at the user's request;
+    `tests/test_labels.py` now tests against the real HI-Small pattern file.
+
+14. **First real-data proxy-label run completed.** The verified HI-Small
+    snapshot produced 735 positives, 399,454 negative/unknown accounts,
+    112,456 accounts excluded for insufficient observability, and 2,435
+    laundering non-intermediaries left unlabeled. Results and the output MD5
+    are recorded in `reports/proxy_label_summary.md`; the generated CSV is
+    gitignored at `data/processed/HI-Small_proxy_labels.csv`.
+
+15. **Week-2 automated EDA completed.** `src/data/run_eda.py` generates data
+    quality, activity, amount, account-degree, label-composition, and temporal
+    qualification artifacts plus a stratified 20-attempt human-review pack.
+    EDA exposed a severe synthetic tail after Sep 10, so model evaluation is
+    capped at that date. `configs/data.yml` freezes four-day observations,
+    one embargo day, and one-day label horizons for train/validation/test;
+    `tests/test_splits.py` checks those boundaries. E6 is pre-registered as
+    Option A. Human audit fields remain unsigned.
+
 ## Next steps (as of this writing)
 
 Week 1 is done (gate passed). Moving into Week 2 per `PLAN.md` Section 15
@@ -211,11 +237,9 @@ and the team plan in Section 17:
 
 - **A (Data & Labeling Lead)**: have a human team member independently
   expand the manual sanity-audit sample in `reports/dataset_gate.md`
-  (currently n=5, reviewed by the assistant; target n=20+) before leaning
-  on it further. Then finalize the exact proxy-label rule in
-  `docs/labeling_protocol.md` Sections 2-3, and implement
-  `src/labels/build_proxy.py` using `src/data/parse_patterns.py`'s
-  `LaunderingAttempt` output as input.
+  (currently n=5, reviewed by the assistant; target n=20+). Then run the
+  implemented proxy-label builder on HI-Small and audit prevalence, typology
+  composition, and excluded-account counts.
 - **B (Feature Engineer)**: can start now, doesn't need to wait on the
   label — begin `src/features/transaction.py` (Section 11.1 feature set).
 - **C (Modeling & Evaluation)**: can start `src/evaluation/metrics.py`
