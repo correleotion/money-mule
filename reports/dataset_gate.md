@@ -22,14 +22,14 @@ Per `PLAN.md` Section 4. Automated checks ran via:
 | 7 | Negative semantics | ☑ Pass | ☑ Pass | HI: 511,910/515,080 accounts (99.4%) never appear in any laundering attempt -> usable as negatives. LI: 704,735/705,903 (99.8%). |
 | 8 | Scale | ☑ Pass | ☑ Pass | HI: 5.08M rows / 476MB. LI: 6.92M rows / 650MB. Both load and process comfortably with pandas on a single machine (no Spark needed — see team discussion). |
 | 9 | Leakage feasibility | ☑ Pass | ☑ Pass | Timestamp present and parseable on 100% of rows in both variants -> cutoff-based feature windows and embargoed splits are constructible. |
-| 10 | Sanity audit (manual, 20+ patterns) | ⚠ Pass (provisional — see note) | ⚠ Pass (provisional) | 370/117 labeled attempts available (≥20 target met on availability). **But only 5 attempts were actually eyeballed so far, by the assistant, not a human team member** — the 20+ human-reviewed target itself is NOT yet met. See "Notes" below before treating this row as fully satisfied. |
+| 10 | Sanity audit (manual, 40 patterns) | ⚠ Pass (provisional — see note) | ⚠ Pass (provisional) | 370/117 labeled attempts available (≥40 target met on availability). **But only 5 attempts were actually eyeballed so far, by the assistant, not a human team member** — the 40-row human-reviewed target itself is NOT yet met. See "Notes" below before treating this row as fully satisfied. |
 
 ## Overall gate result
 
 ☑ **PASS (9/10 fully, 1/10 provisional)** — IBM AMLworld (HI-Small
 primary, LI-Small for robustness) approved as the primary dataset.
 Proceeding to Week 2 (proxy label construction) is unblocked, but item 10
-(sanity audit) needs a human to review 20+ attempts (not just the
+(sanity audit) needs a human to review all 40 sampled attempts (not just the
 assistant's 5) before the proxy-label rule chosen in
 `docs/labeling_protocol.md` is treated as fully validated.
 
@@ -44,9 +44,9 @@ assistant's 5) before the proxy-label rule chosen in
 - Item 10's manual sample was small (n=5) and reviewed by one person
   (the assistant, on the team lead's behalf). Before Week 2 label
   construction proceeds, a human team member should independently review
-  a larger sample (20+, per the original checklist target) and record
+  the current stratified sample (40, five per typology) and record
   disagreements here.
-- A stratified 20-attempt review pack has now been prepared in
+- A stratified 40-attempt review pack has now been prepared in
   `reports/human_audit_sample.csv`, with one diagram per attempt under
   `reports/figures/human_audit/`. The reviewer fields remain blank; Item 10
   stays provisional until a human team member completes and signs them.

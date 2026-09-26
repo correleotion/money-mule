@@ -41,7 +41,8 @@ Section 13.
 
 ## Open questions carried into Week 3
 
-- A human team member must complete and sign the prepared 20-attempt review in
+- A human team member must complete and sign the prepared 40-attempt review
+  (five attempts per typology) in
   `reports/human_audit_sample.csv`; automated preparation is not sign-off.
 - E6 is frozen as Option A (structural role in any typology) while retaining
   the primary negative/unknown eligibility rule. Option C is secondary only
