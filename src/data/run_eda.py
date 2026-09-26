@@ -23,6 +23,7 @@ from src.data.parse_patterns import TRANS_COLUMNS, LaunderingAttempt, parse_patt
 from src.labels.build_proxy import _qualifying_accounts, qualifying_events
 
 CORE_TYPOLOGIES = {"STACK", "CYCLE", "GATHER-SCATTER", "SCATTER-GATHER"}
+MODELING_CUTOFF = pd.Timestamp("2022-09-10 23:59:59")
 
 
 def load_transactions(path: Path) -> pd.DataFrame:
@@ -110,6 +111,41 @@ def plot_daily_activity(transactions: pd.DataFrame, output_dir: Path) -> None:
     left.set_title("HI-Small daily transaction activity")
     fig.tight_layout()
     fig.savefig(output_dir / "daily_activity.png", dpi=180)
+    plt.close(fig)
+
+
+def plot_daily_laundering_share(transactions: pd.DataFrame, output_dir: Path) -> None:
+    """Single-line alternative to plot_daily_activity: laundering share (%)
+    of all transactions per day, with the modeling cutoff marked. Avoids the
+    dual-axis readability problem of the two-line version.
+    """
+    daily = (
+        transactions.assign(date=transactions["Timestamp"].dt.floor("D"))
+        .groupby("date")
+        .agg(transactions=("Timestamp", "size"), laundering_transactions=("Is Laundering", "sum"))
+        .reset_index()
+    )
+    daily["laundering_share_pct"] = (
+        daily["laundering_transactions"] / daily["transactions"] * 100
+    )
+    daily.to_csv(output_dir / "daily_laundering_share.csv", index=False)
+
+    fig, axis = plt.subplots(figsize=(10, 5))
+    axis.plot(daily["date"], daily["laundering_share_pct"], marker="o", color="#e45756")
+    axis.axvline(MODELING_CUTOFF, color="#666666", linestyle="--", linewidth=1.2)
+    axis.text(
+        MODELING_CUTOFF,
+        axis.get_ylim()[1] * 0.95,
+        " Cutoff (10 Sep)",
+        color="#666666",
+        va="top",
+    )
+    axis.set_ylabel("Laundering transactions (% of all transactions that day)")
+    axis.set_xlabel("Date")
+    axis.tick_params(axis="x", rotation=45)
+    axis.set_title("Daily laundering share, single-metric view")
+    fig.tight_layout()
+    fig.savefig(output_dir / "daily_laundering_share.png", dpi=180)
     plt.close(fig)
 
 
@@ -426,6 +462,7 @@ def run_eda(
     write_run_summary(transactions, labels, attempts, output_dir)
     save_qualification_timeline(attempts, output_dir)
     plot_daily_activity(transactions, output_dir)
+    plot_daily_laundering_share(transactions, output_dir)
     plot_amount_distribution(transactions, output_dir)
     plot_account_distributions(labeled_features, output_dir)
     save_label_comparisons(transactions, labels, labeled_features, output_dir)
