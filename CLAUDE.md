@@ -12,13 +12,23 @@ prioritization system, not a money-mule identification system. See
 metrics over raw accuracy). Any code or writing in this repo must follow
 those principles.
 
+The prediction target remains account-level proxy-positive risk ranking.
+The project includes a lightweight Knowledge Graph feature layer
+(`Entity -> Account -> Bank` plus temporal Account-to-Account transfers) to
+test whether typed relational context adds value beyond ordinary transaction
+and network features. This extends feature engineering; it is not a new
+target, an unsupervised-only project, or a requirement to use a GNN or graph
+database.
+
 ## Source of truth for planning
 
 - `CONCEPT.md` — high-level concept explainer (original).
 - `PLAN.md` — the authoritative, execution-level plan: dataset strategy
   (Section 3), Week 1 validation gate (Section 4), proxy-label typology
-  (Section 5), feature dictionary pointers (Section 6), E0-E9 ablation
-  matrix (Section 7), metrics (Section 10), deliverables (Section 13),
+  (Section 5), feature dictionary pointers and Knowledge Graph schema
+  (Section 6), E0-E9 ablation matrix including E4a transaction-network
+  versus E4b Entity/Bank KG features (Section 7), metrics (Section 10),
+  deliverables (Section 13),
   7-week schedule (Section 15), **4-person team ownership + critical path
   (Section 17)**, **TransXion stretch-goal spike rules (Section 18)**.
   When in doubt about scope, methodology, or who owns what, defer to
@@ -44,6 +54,9 @@ those principles.
   `src/labels/build_proxy.py` are implemented and tested on HI-Small.** Feature,
   model, evaluation, and visualization modules are still **stub only**
   (docstring + `# TODO`), no logic implemented.
+  `src/features/network.py` owns both Account-to-Account network features
+  and typed Entity/Bank Knowledge Graph features, with cutoff-safe graph
+  construction.
 - `app/streamlit_app.py` — dashboard stub, already carries the required
   limitations disclaimer text (`PLAN.md` Section 14) — keep that text
   verbatim wherever the dashboard surfaces a risk score.
@@ -80,6 +93,11 @@ Schema (confirmed against the actual downloaded files, documented in
   SCATTER-GATHER, CYCLE, RANDOM, BIPARTITE, STACK. This file is the
   primary input for `src/labels/build_proxy.py` (proxy-label
   construction) — see `docs/labeling_protocol.md`.
+
+The available schema supports Account, Entity, Bank, and Transaction
+relationships. It does **not** include bank-branch identifiers, devices, IP
+addresses, phone numbers, or physical addresses; do not infer or fabricate
+those nodes or relationships.
 
 Re-download instructions and a Kaggle CLI setup note are in `README.md`
 Quickstart.
@@ -244,7 +262,7 @@ this section as work progresses — most recent at the bottom).
        Week 3 feature work leans on the label.
     4. The human-audit diagrams (`src/data/run_eda.py::_render_attempt`)
        label nodes with only the raw account ID — advisor wants richer node
-       context (e.g. Bank ID / branch code) and edge context (typology) so
+       context (e.g. Bank ID; branch is unavailable in this dataset) and edge context (typology) so
        reviewers can read *why* a pattern looks the way it does, not just
        *that* it does.
     5. Before writing `src/features/network.py` (still an empty stub),
@@ -261,6 +279,20 @@ this section as work progresses — most recent at the bottom).
        table and should be added there and tested via E5 before use, since
        it depends on other accounts' labels the same way the primary rule
        does.
+
+17. **Knowledge Graph feature extension documented (2026-09-26).** The
+    project objective and supervised account-level proxy label remain
+    unchanged. `PLAN.md` Section 6.1 defines the core typed graph as
+    `Entity-OWNS-Account`, `Account-HELD_AT-Bank`, and temporal
+    `Account-TRANSFERRED_TO-Account` relationships. The network ablation is
+    split into E4a (Account transaction graph) and E4b (additional
+    Entity/Bank KG relations), so the project must demonstrate incremental
+    value rather than assume it. HI-Small has bank-level but no branch-level
+    identifiers. Label-derived fields (`Is Laundering`, attempt/typology,
+    Option-B/human-audit status) are forbidden feature-graph inputs, and all
+    graph relationships must respect the prediction cutoff. NetworkX remains
+    the core implementation; graph databases, embeddings, and GNNs remain
+    optional/stretch work.
 
 ## Next steps (as of this writing)
 
@@ -279,9 +311,13 @@ and the team plan in Section 17:
 - Consider enriching `src/data/run_eda.py::_render_attempt`'s human-audit
   diagrams with Bank ID and per-edge typology labels (advisor feedback
   #16.4) so the review is easier to reason about.
-- Before starting `src/features/network.py`, write an explicit node/edge
-  schema (advisor feedback #16.5) and add `neighborhood_risk_score` to the
-  `docs/labeling_protocol.md` Section 4 leakage-check table.
+- Implement the documented Knowledge Graph schema in
+  `src/features/network.py`: cutoff-safe Account transaction edges plus
+  Entity ownership and Bank membership relationships. Add
+  `neighborhood_risk_score` to the `docs/labeling_protocol.md` Section 4
+  leakage-check table before using it.
+- Extend `docs/feature_dictionary.md` with Entity/Bank KG feature definitions
+  and lineage, then run E3 -> E4a -> E4b to measure incremental value.
 - **B (Feature Engineer)**: can start now, doesn't need to wait on the
   label — begin `src/features/transaction.py` (Section 11.1 feature set).
 - **C (Modeling & Evaluation)**: can start `src/evaluation/metrics.py`

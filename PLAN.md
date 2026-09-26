@@ -9,8 +9,9 @@
 ## 1. Objective
 
 Rank accounts resembling money-mule intermediaries using transaction
-behavior, temporal patterns, and network structure, to support (not
-replace) investigator decision-making. The system produces a
+behavior, temporal patterns, transaction-network structure, and typed
+Knowledge Graph relationships among accounts, entities, and banks, to
+support (not replace) investigator decision-making. The system produces a
 **proxy-positive** risk ranking, never a confirmed money-mule
 determination.
 
@@ -21,8 +22,10 @@ determination.
    predictive features)?
 2. Do temporal/behavioral features improve rare-event ranking beyond
    transaction aggregates alone?
-3. Do network features add incremental predictive value?
-4. Which model best balances performance and interpretability under a
+3. Do transaction-network features add incremental predictive value?
+4. Do Entity/Bank Knowledge Graph relationships add value beyond an
+   Account-to-Account transaction graph?
+5. Which model best balances performance and interpretability under a
    fixed investigator review capacity?
 
 ---
@@ -148,16 +151,50 @@ Four feature sets, each documented in full in `docs/feature_dictionary.md`
    inflow-outflow, fan-in-to-fan-out sequencing, balance-proxy volatility,
    new-counterparty rate/churn, dormancy-to-burst indicator, near-equal
    split/consolidation behavior.
-4. **Network features** — in/out degree (weighted + unweighted), unique
+4. **Network and Knowledge Graph features** — in/out degree (weighted + unweighted), unique
    counterparties, degree ratio/fan imbalance, reciprocal-edge share,
    two-hop neighborhood size, clustering coefficient, PageRank,
    betweenness (or approximation), closeness, component size, community
    ID + within/cross-community edge share, community-bridge score,
-   ego-network density, neighborhood risk (share of neighbors linked to
-   past laundering activity).
+   ego-network density, ownership concentration, bank diversity,
+   cross-bank transfer share, Entity/Bank two-hop relationships, and
+   neighborhood risk based only on labels genuinely available before the
+   prediction cutoff.
 
 All feature windows must end at or before the account's prediction cutoff
 (Section 8).
+
+### 6.1 Knowledge Graph schema and scope
+
+Knowledge Graph is an extension of the existing network-feature plan, not
+a new prediction target or a replacement for supervised ML. The core graph
+is a temporal, directed, heterogeneous property graph:
+
+```text
+(Entity)-[:OWNS]->(Account)
+(Account)-[:HELD_AT]->(Bank)
+(Account)-[:TRANSFERRED_TO {
+  timestamp, amount_paid, payment_currency,
+  amount_received, receiving_currency, payment_format
+}]->(Account)
+```
+
+- **Node types:** `Account`, `Entity`, `Bank`.
+- **Relationship types:** `OWNS`, `HELD_AT`, `TRANSFERRED_TO`.
+- Repeated transfers remain separate temporal edges (for example, a
+  `networkx.MultiDiGraph`) rather than being collapsed before temporal
+  features are computed. Aggregated graph projections may then be derived
+  for PageRank, centrality, community, and account-level ML features.
+- `Transaction` may be reified as a node for visualization or query
+  provenance, but doing so must preserve the same observable information
+  and must not change the account-level prediction target.
+- HI-Small contains Bank IDs/names but **does not contain bank-branch
+  identifiers**. Branch nodes or branch-level claims are out of scope unless
+  a separately documented, joinable source is acquired; branch values must
+  never be inferred or fabricated.
+- The initial implementation uses NetworkX and materialized account-level
+  features. A graph database is optional and is not required for the core
+  deliverable. GNN/graph embeddings remain E9 stretch work.
 
 ---
 
@@ -169,16 +206,21 @@ All feature windows must end at or before the account's prediction cutoff
 | E1 | One transparent rule | Operational baseline | Core |
 | E2 | Transaction aggregates | Tabular baseline | Core |
 | E3 | Transaction + temporal/behavioral | Test H1 (temporal adds value) | Core |
-| E4 | Transaction + temporal/behavioral + network | Test H2 (network adds value) | Core |
-| E5 | E4 excluding label-rule-adjacent features | Circularity check | Core |
-| E6 | E4 with alternative proxy-label definition | Label robustness | Core |
+| E4a | E3 + Account-to-Account transaction-network features | Test whether transaction topology adds value | Core |
+| E4b | E4a + Entity/Bank Knowledge Graph features | Test whether heterogeneous relations add value beyond the transaction graph | Core |
+| E5 | E4b excluding label-rule-adjacent features | Circularity check | Core |
+| E6 | E4b with alternative proxy-label definition | Label robustness | Core |
 | E7 | PU bagging | Contaminated-negative sensitivity | Optional |
 | E8 | Anomaly ranking (unsupervised) | Label-free comparison | Optional |
 | E9 | GNN | Learned graph representation | Stretch |
 
 Run E2–E5 for Logistic Regression and the best tree model. Random Forest
-may be evaluated on E4 plus one smaller ablation if compute is
+may be evaluated on E4b plus one smaller ablation if compute is
 constrained.
+
+The key Knowledge Graph comparison is `E3 -> E4a -> E4b`. Report the
+incremental change with confidence intervals; do not claim that Knowledge
+Graph helps unless E4b improves the frozen evaluation metrics consistently.
 
 ---
 
@@ -186,6 +228,16 @@ constrained.
 
 - **Cutoff discipline**: every feature for an account at prediction time
   `t` must satisfy `max(feature_transaction_time) <= t`.
+- **Graph cutoff discipline**: every edge and node property used by a
+  prediction must have been observable by `t`; never construct a full-period
+  graph and then split its derived features afterward.
+- **Forbidden graph inputs**: `Is Laundering`, laundering-attempt ID,
+  typology, Option-B status, human-audit color/status, and any future label
+  must not appear as graph properties, relationships, embeddings, or model
+  features. They remain label/evaluation metadata only.
+- **Neighborhood-risk discipline**: neighbor labels may be used only when
+  they represent prior, historically available outcomes. Evaluate this
+  feature separately in E5; otherwise exclude it from the deployable set.
 - **Embargo/gap** between train/validation/test partitions when
   observation windows could overlap.
 - **Label-shuffle test**: shuffling labels must collapse model
@@ -230,7 +282,8 @@ weights, top-K sensitivity, and the label-shuffle test.
 
 - **SHAP** — summary plots + per-account waterfall explanations.
 - Reason codes per alert (top risk drivers in plain language).
-- Ego-network visualization per flagged account (upstream/downstream).
+- Ego-network visualization per flagged account (upstream/downstream),
+  including relevant Entity/Bank paths when they are observable.
 - Counterexample analysis: high-scoring negatives, missed positives.
 
 ---
@@ -243,7 +296,8 @@ weights, top-K sensitivity, and the label-shuffle test.
   amount/count distributions, degree/counterparty distributions, positive
   prevalence by time and typology, ≥5 annotated laundering-subgraph
   diagrams, one-page EDA decision memo (`reports/eda_decisions.md`).
-- `docs/feature_dictionary.md`, `docs/labeling_protocol.md`,
+- Documented Knowledge Graph schema plus graph-feature lineage;
+  `docs/feature_dictionary.md`, `docs/labeling_protocol.md`,
   `docs/leakage_controls.md`, `docs/model_card.md`.
 - Feature-lineage table; documented train/validation/test splits with
   embargo; experiment log with seeds + confidence intervals
@@ -283,9 +337,9 @@ Framing that is **not** defensible without real operational validation:
 |------|-------|-------------------|
 | 1 | Dataset validation gate + EDA start | `reports/dataset_gate.md`, initial graph stats |
 | 2 | EDA completion + target/label construction | `docs/labeling_protocol.md`, proxy label dataset, subgraph diagrams |
-| 3 | Feature engineering | `docs/feature_dictionary.md` filled in, `account_features.parquet` |
+| 3 | Feature engineering + Knowledge Graph construction | documented graph schema, `docs/feature_dictionary.md` filled in, `account_features.parquet` |
 | 4 | Modeling (Logistic Regression, Random Forest, start LightGBM) | trained baselines, E0–E3 results |
-| 5 | Modeling completion + network intelligence + explainability | E4–E6 results, SHAP analysis, case studies |
+| 5 | Modeling completion + network/KG intelligence + explainability | E4a/E4b–E6 results, SHAP analysis, relational case studies |
 | 6 | Robustness & validation | E7–E9 (as feasible), robustness-check report, dataset comparison |
 | 7 | Productization & presentation | dashboard, final report, slide deck, repo cleanup |
 
@@ -313,7 +367,7 @@ feature work can be validated; features must exist before modeling).
 | Person | Role | Owns |
 |--------|------|------|
 | **A — Data & Labeling Lead** | Runs the Week 1 validation gate; builds the proxy label from laundering-subgraph typologies | `src/data/`, `src/labels/`, `docs/labeling_protocol.md`, `reports/dataset_gate.md` |
-| **B — Feature Engineer** | Builds the 4 feature sets (transaction, temporal, behavioral, network) | `src/features/`, `docs/feature_dictionary.md` |
+| **B — Feature Engineer** | Builds transaction, temporal, behavioral, transaction-network, and Entity/Bank Knowledge Graph features | `src/features/`, `docs/feature_dictionary.md` |
 | **C — Modeling & Evaluation** | Trains models, runs the E0-E9 ablation matrix, computes metrics | `src/models/`, `src/evaluation/` |
 | **D — Explainability & Product** | SHAP explanations, dashboard, robustness suite, final report | `src/visualization/`, `app/streamlit_app.py`, `docs/model_card.md`, `reports/final_report.md` |
 | **Team lead** | Owns `PLAN.md` and `reports/dataset_gate.md` as source of truth; unblocks the team; enforces Section 5/7 (no label-feature circularity) | cross-cutting |
@@ -325,9 +379,9 @@ Week 1  A: dataset validation gate (BLOCKING — everyone else waits on this)
         B, C, D: env setup, paper/dataset read-up, dashboard mockup
 Week 2  A: proxy label + >=5 annotated subgraph diagrams
         B: start transaction + temporal features (does not need the label)
-Week 3  B: finish all 4 feature sets -> docs/feature_dictionary.md complete
+Week 3  B: finish feature sets + Knowledge Graph schema -> docs/feature_dictionary.md complete
         C: start baselines E0-E2 (needs label from A + first features from B)
-Week 4  C: E3-E4 (core model comparison)
+Week 4  C: E3-E4a/E4b (core model and Knowledge Graph comparison)
         D: dashboard skeleton (can start in parallel, doesn't need final model)
 Week 5  C: E5 (circularity check) + E6 (label robustness)
         D: SHAP explanations, case studies
@@ -348,6 +402,9 @@ Week 7  All: assemble dashboard, final report, slide deck
 3. **C freezes the test set exactly once**, at the end (Section 8). No
    one — including the team lead — should look at test-set scores before
    that freeze point.
+4. **B and C must prevent graph leakage.** Graph construction is performed
+   independently inside each time cutoff. Ground-truth pattern, typology,
+   human-audit, and future-neighbor labels never enter the feature graph.
 
 ---
 

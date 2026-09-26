@@ -22,6 +22,8 @@ The core idea is to combine:
 - Temporal behavior
 - Fund-flow patterns
 - Network structure
+- Typed Knowledge Graph relationships among accounts, owning entities,
+  banks, and transactions
 - Machine-learning risk scoring
 - Explainability
 
@@ -71,6 +73,8 @@ Secondary questions include:
 
 - Which behavioral features best distinguish intermediary-like accounts?
 - Do network features improve detection compared with transaction features alone?
+- Do Entity/Bank Knowledge Graph relationships add useful signal beyond a
+  simple Account-to-Account transaction graph?
 - Can machine-learning models outperform simple rule-based approaches?
 - Can the system produce explanations useful for AML investigators?
 - How much more efficiently can investigators discover relevant accounts using model-based ranking?
@@ -356,7 +360,7 @@ Examples:
 
 ---
 
-## 11.5 Network Features
+## 11.5 Network and Knowledge Graph Features
 
 Represent transactions as a directed graph:
 
@@ -378,6 +382,32 @@ Potential network features include:
 
 Network features are particularly important because intermediary accounts may be identifiable by their **position within the transaction network**, rather than transaction statistics alone.
 
+The project extends the transaction graph into a lightweight, typed
+Knowledge Graph:
+
+```text
+(Entity)-[:OWNS]->(Account)
+(Account)-[:HELD_AT]->(Bank)
+(Account)-[:TRANSFERRED_TO {timestamp, amount, currency, method}]->(Account)
+```
+
+This does not change the prediction unit: the model still ranks accounts.
+It adds relational context that can produce features such as:
+
+- number of accounts owned by the same entity,
+- number and diversity of connected banks,
+- cross-bank transaction share,
+- two-hop Entity/Bank neighborhood size,
+- community-bridge score,
+- cross-community edge share,
+- relational paths supporting an investigator explanation.
+
+IBM AMLworld provides Bank and Entity identifiers but no bank-branch
+identifier. Branch-level nodes and conclusions are therefore outside the
+core project unless a separately documented and reliably joinable source is
+added. The core implementation uses NetworkX-derived features; Neo4j, graph
+embeddings, and GNNs are optional rather than required.
+
 ---
 
 # 12. Leakage Prevention
@@ -391,6 +421,12 @@ Potential leakage sources include:
 - proxy-label rules appearing directly as features,
 - the same network structures appearing across train and test sets,
 - aggregation over periods extending beyond prediction time.
+- adding `Is Laundering`, pattern typology, laundering-attempt membership,
+  proxy-label status, or human-audit results to the feature graph.
+
+For every prediction cutoff, the Knowledge Graph must be rebuilt or filtered
+to contain only relationships and properties observable by that time. A graph
+built from the full dataset must not be used to derive earlier features.
 
 Where possible, evaluation should use:
 
@@ -606,7 +642,8 @@ Account Aggregation
 Transaction Features
 Temporal Features
 Flow Features
-Network Features
+Transaction-Network Features
+Entity/Bank Knowledge Graph Features
        ↓
 ML Risk Model
        ↓
@@ -651,6 +688,10 @@ target account
         ↓
 downstream accounts
 ```
+
+Where available before the prediction cutoff, the view may also show typed
+`OWNS`, `HELD_AT`, and `TRANSFERRED_TO` paths so investigators can understand
+how the target account relates to entities, banks, and counterparties.
 
 ## Explanation Panel
 
@@ -717,6 +758,7 @@ Create:
 - temporal features,
 - counterparty features,
 - network features.
+- Knowledge Graph schema and Entity/Bank relational features.
 
 Deliverable:
 
@@ -760,6 +802,7 @@ evaluation results
 Implement:
 
 - network analysis,
+- Knowledge Graph analysis and relational reason paths,
 - SHAP explanations,
 - account-level investigation profiles,
 - case studies of high-risk accounts.
@@ -790,10 +833,14 @@ Transaction Features Only
         vs
 Transaction + Temporal
         vs
-Transaction + Temporal + Network
+Transaction + Temporal + Account Transaction Network
+        vs
+Transaction + Temporal + Account Transaction Network
+        + Entity/Bank Knowledge Graph
 ```
 
-This determines whether network intelligence actually adds predictive value.
+This determines separately whether transaction topology and heterogeneous
+Knowledge Graph relationships add predictive value.
 
 ---
 
@@ -962,7 +1009,7 @@ The final system should be capable of transforming raw transaction data into a r
 ```text
 Raw Transactions
         ↓
-Behavior + Network Intelligence
+Behavior + Transaction-Network + Knowledge Graph Intelligence
         ↓
 Account Risk Model
         ↓
