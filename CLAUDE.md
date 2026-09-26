@@ -230,6 +230,38 @@ this section as work progresses — most recent at the bottom).
     `tests/test_splits.py` checks those boundaries. E6 is pre-registered as
     Option A. Human audit fields remain unsigned.
 
+16. **Advisor feedback received (2026-09-26) on the human-audit graphs and
+    network feature plan**, interpreted into 5 action points:
+    1. Document *why* the model ranks an account as risky (criteria, not just
+       output) — deferred to `src/evaluation/` + SHAP (already in
+       `pyproject.toml`) once modeling starts.
+    2. The proxy label is derived from `Patterns.txt`/`Is Laundering`, i.e.
+       "hidden" ground truth unavailable in a real deployment — already
+       covered by `docs/leakage_controls.md`, re-confirmed as correct.
+    3. **Human audit (`reports/human_audit_sample.csv`, 20 rows) must
+       actually be completed by a person** — this was already an open item
+       (see #15) and the advisor call-out makes it a hard blocker before
+       Week 3 feature work leans on the label.
+    4. The human-audit diagrams (`src/data/run_eda.py::_render_attempt`)
+       label nodes with only the raw account ID — advisor wants richer node
+       context (e.g. Bank ID / branch code) and edge context (typology) so
+       reviewers can read *why* a pattern looks the way it does, not just
+       *that* it does.
+    5. Before writing `src/features/network.py` (still an empty stub),
+       explicitly write down the graph schema (node class `Account` +
+       properties, edge class `Transaction` + properties) rather than
+       inventing it ad hoc while coding. Checked this against
+       `docs/feature_dictionary.md` Section 4 (Network features): the
+       feature list there (in_degree, pagerank, betweenness_centrality,
+       community_id, etc.) already assumes this schema implicitly, so
+       writing it down formalizes rather than replaces the existing plan.
+       One real gap found: `neighborhood_risk_score` ("share of neighbors
+       linked to past laundering activity") is not yet listed in
+       `docs/labeling_protocol.md` Section 4's label/feature leakage-check
+       table and should be added there and tested via E5 before use, since
+       it depends on other accounts' labels the same way the primary rule
+       does.
+
 ## Next steps (as of this writing)
 
 Week 1 is done (gate passed). Moving into Week 2 per `PLAN.md` Section 15
@@ -240,6 +272,16 @@ and the team plan in Section 17:
   (currently n=5, reviewed by the assistant; target n=20+). Then run the
   implemented proxy-label builder on HI-Small and audit prevalence, typology
   composition, and excluded-account counts.
+- **Complete the Week-2 human audit** (`reports/human_audit_sample.csv`,
+  20 rows, instructions in `reports/human_audit_instructions.md`) — blocking
+  per advisor feedback (#16.3). Only after this is signed can
+  `reports/dataset_gate.md` item 10 move from "provisional" to full pass.
+- Consider enriching `src/data/run_eda.py::_render_attempt`'s human-audit
+  diagrams with Bank ID and per-edge typology labels (advisor feedback
+  #16.4) so the review is easier to reason about.
+- Before starting `src/features/network.py`, write an explicit node/edge
+  schema (advisor feedback #16.5) and add `neighborhood_risk_score` to the
+  `docs/labeling_protocol.md` Section 4 leakage-check table.
 - **B (Feature Engineer)**: can start now, doesn't need to wait on the
   label — begin `src/features/transaction.py` (Section 11.1 feature set).
 - **C (Modeling & Evaluation)**: can start `src/evaluation/metrics.py`

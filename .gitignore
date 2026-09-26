@@ -15,5 +15,8 @@ data/interim/*
 data/processed/*
 !data/processed/.gitkeep
 
+# Report drafts/templates (not for GitHub)
+reports/*.docx
+
 # OS
 .DS_Store
