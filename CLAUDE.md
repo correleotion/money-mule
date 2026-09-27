@@ -186,7 +186,8 @@ this section as work progresses — most recent at the bottom).
     HI-Small and LI-Small: **10/10 pass on both**. Real results recorded
     in `reports/dataset_gate.md`, including the caveat that the manual
     sanity-audit sample (n=5, reviewed by the assistant) should be
-    expanded by an actual human team member (target n=20+) before Week 2
+    expanded by an actual human team member (the target was later raised
+    from 20+ to 40; see progress item 18) before Week 2
     label construction leans on it. Tests added in
     `tests/test_data_validation.py` (4 tests, all passing, skipped
     automatically if `data/raw/` isn't populated). Installed project deps
@@ -241,7 +242,7 @@ this section as work progresses — most recent at the bottom).
 
 15. **Week-2 automated EDA completed.** `src/data/run_eda.py` generates data
     quality, activity, amount, account-degree, label-composition, and temporal
-    qualification artifacts plus a stratified 20-attempt human-review pack.
+    qualification artifacts plus a stratified human-review pack.
     EDA exposed a severe synthetic tail after Sep 10, so model evaluation is
     capped at that date. `configs/data.yml` freezes four-day observations,
     one embargo day, and one-day label horizons for train/validation/test;
@@ -256,7 +257,7 @@ this section as work progresses — most recent at the bottom).
     2. The proxy label is derived from `Patterns.txt`/`Is Laundering`, i.e.
        "hidden" ground truth unavailable in a real deployment — already
        covered by `docs/leakage_controls.md`, re-confirmed as correct.
-    3. **Human audit (`reports/human_audit_sample.csv`, 20 rows) must
+    3. **Human audit (`reports/human_audit_sample.csv`) must
        actually be completed by a person** — this was already an open item
        (see #15) and the advisor call-out makes it a hard blocker before
        Week 3 feature work leans on the label.
@@ -294,6 +295,15 @@ this section as work progresses — most recent at the bottom).
     the core implementation; graph databases, embeddings, and GNNs remain
     optional/stretch work.
 
+18. **Human-audit pack expanded from 20 to 40 attempts (2026-09-26).**
+    `src/data/run_eda.py::_review_sample` now selects five attempts from each
+    of the eight typologies at evenly spaced positions across the
+    transaction-count distribution, including the smallest and largest.
+    `src/data/validate.py` now requires at least 40 available attempts, and
+    the generated pack remains provisional until a human completes all 40
+    rows. A regression test enforces 40 unique attempts and five per
+    typology.
+
 ## Next steps (as of this writing)
 
 Week 1 is done (gate passed). Moving into Week 2 per `PLAN.md` Section 15
@@ -301,11 +311,11 @@ and the team plan in Section 17:
 
 - **A (Data & Labeling Lead)**: have a human team member independently
   expand the manual sanity-audit sample in `reports/dataset_gate.md`
-  (currently n=5, reviewed by the assistant; target n=20+). Then run the
+  (currently n=5, reviewed by the assistant; target n=40). Then run the
   implemented proxy-label builder on HI-Small and audit prevalence, typology
   composition, and excluded-account counts.
 - **Complete the Week-2 human audit** (`reports/human_audit_sample.csv`,
-  20 rows, instructions in `reports/human_audit_instructions.md`) — blocking
+  40 rows, instructions in `reports/human_audit_instructions.md`) — blocking
   per advisor feedback (#16.3). Only after this is signed can
   `reports/dataset_gate.md` item 10 move from "provisional" to full pass.
 - Consider enriching `src/data/run_eda.py::_render_attempt`'s human-audit

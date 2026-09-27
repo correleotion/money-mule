@@ -2,7 +2,7 @@
 
 The script reads the verified IBM AMLworld HI-Small snapshot, joins the
 account-level proxy labels, writes summary tables, renders exploratory plots,
-and prepares a stratified 20-attempt review pack. It never fills the human
+and prepares a stratified 40-attempt review pack (five per typology). It never fills the human
 review fields or signs off the manual audit.
 """
 from __future__ import annotations
@@ -24,6 +24,7 @@ from src.labels.build_proxy import _qualifying_accounts, qualifying_events
 
 CORE_TYPOLOGIES = {"STACK", "CYCLE", "GATHER-SCATTER", "SCATTER-GATHER"}
 MODELING_CUTOFF = pd.Timestamp("2022-09-10 23:59:59")
+HUMAN_AUDIT_SAMPLES_PER_TYPOLOGY = 5
 
 
 def load_transactions(path: Path) -> pd.DataFrame:
@@ -303,13 +304,18 @@ def _review_sample(attempts: list[LaunderingAttempt]) -> list[tuple[int, Launder
 
     selected: list[tuple[int, LaunderingAttempt]] = []
     for typology in sorted(grouped):
-        target = 3 if typology in CORE_TYPOLOGIES else 2
+        target = HUMAN_AUDIT_SAMPLES_PER_TYPOLOGY
         candidates = sorted(
             grouped[typology], key=lambda item: (item[1].n_transactions, item[0])
         )
+        if len(candidates) < target:
+            raise ValueError(
+                f"Need at least {target} {typology} attempts for the human audit; "
+                f"found {len(candidates)}"
+            )
         # Select across the attempt-size distribution instead of auditing only
-        # the easiest/smallest patterns.
-        positions = np.linspace(0, len(candidates) - 1, target + 2)[1:-1]
+        # the easiest/smallest patterns. Include both distribution endpoints.
+        positions = np.linspace(0, len(candidates) - 1, target)
         selected.extend(candidates[int(round(position))] for position in positions)
     return sorted(selected, key=lambda item: (item[1].typology, item[0]))
 
@@ -365,6 +371,9 @@ def prepare_human_audit(
 
     audit_dir = output_dir / "human_audit"
     audit_dir.mkdir(parents=True, exist_ok=True)
+    # Keep the generated review pack exact when its sampling design changes.
+    for previous_diagram in audit_dir.glob("audit_*.png"):
+        previous_diagram.unlink()
     records = []
     for sequence, (attempt_id, attempt) in enumerate(_review_sample(attempts), start=1):
         suggested = qualifying_by_attempt.get(attempt_id, set())

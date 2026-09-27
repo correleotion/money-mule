@@ -89,8 +89,8 @@ Owner: dataset lead. Must complete by end of Week 1 and write results to
    budget.
 9. **Leakage feasibility** — features can be constructed strictly from
    pre-cutoff information; no unavoidable future leakage.
-10. **Sanity audit** — manual audit of a sample of flagged subgraphs (target:
-    20+ patterns) confirms the labels behave as expected.
+10. **Sanity audit** — manual audit of 40 flagged subgraphs (five attempts
+    per typology) confirms the labels behave as expected.
 
 **Gate rule:** "Intermediary proxy accounts can be recovered from laundering
 subgraphs with reproducible, defensible rules." If not achievable on IBM

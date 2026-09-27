@@ -136,7 +136,7 @@ def check_leakage_feasibility(df: pd.DataFrame) -> CheckResult:
     return CheckResult(9, "Leakage feasibility", ok, evidence)
 
 
-def check_sanity_audit(attempts, sample_size: int = 20) -> CheckResult:
+def check_sanity_audit(attempts, sample_size: int = 40) -> CheckResult:
     ok = len(attempts) >= sample_size
     evidence = (
         f"{len(attempts)} labeled attempts available (>= {sample_size} required for manual review); "

@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from src.data.parse_patterns import parse_patterns
+from src.data.run_eda import _review_sample
 from src.data.validate import EXPECTED_TYPOLOGIES, load_trans, run_gate
 
 RAW_DIR = Path("data/raw")
@@ -46,3 +47,18 @@ def test_gate_all_automated_checks_pass_on_hi_small():
     results = run_gate(RAW_DIR, "HI-Small")
     failed = [r for r in results if not r.passed]
     assert not failed, f"Failed checks: {[(r.item, r.name, r.evidence) for r in failed]}"
+
+
+@requires_data
+def test_human_audit_sample_has_five_unique_attempts_per_typology():
+    attempts = parse_patterns(str(HI_PATTERNS))
+    sample = _review_sample(attempts)
+
+    assert len(sample) == 40
+    attempt_ids = [attempt_id for attempt_id, _attempt in sample]
+    assert len(set(attempt_ids)) == 40
+
+    typology_counts = {}
+    for _attempt_id, attempt in sample:
+        typology_counts[attempt.typology] = typology_counts.get(attempt.typology, 0) + 1
+    assert typology_counts == {typology: 5 for typology in EXPECTED_TYPOLOGIES}

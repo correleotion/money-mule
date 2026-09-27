@@ -10,9 +10,10 @@ automated graph rules cannot establish semantic correctness by themselves.
 - Diagrams: `reports/figures/human_audit/`
 - Label definition: `docs/labeling_protocol.md`
 
-The sample contains 20 attempts and covers all eight typologies. Attempts were
-selected deterministically across each typology's transaction-count
-distribution, rather than selecting only the smallest/easiest examples.
+The sample contains 40 attempts: five from each of the eight typologies.
+Attempts were selected deterministically at evenly spaced positions across
+each typology's transaction-count distribution, including its smallest and
+largest attempts, rather than selecting only the easiest examples.
 
 ## What the reviewer must do
 
@@ -33,7 +34,7 @@ should not directly create Option-B positives.
 ## Sign-off rule
 
 Item 10 in `reports/dataset_gate.md` can move from provisional to complete
-only after all 20 rows have been reviewed by a human team member. Record the
+only after all 40 rows have been reviewed by a human team member. Record the
 number of agreements, disagreements, corrections, reviewer, and date in the
 gate report. Do not change the primary label definition in response to model
 performance; genuine semantic corrections must be versioned and documented.
