@@ -128,7 +128,7 @@ def plot_daily_laundering_share(transactions: pd.DataFrame, output_dir: Path) ->
     daily["laundering_share_pct"] = (
         daily["laundering_transactions"] / daily["transactions"] * 100
     )
-    daily.to_csv(output_dir / "daily_laundering_share.csv", index=False)
+    daily.to_csv(output_dir / "daily_activity (share).csv", index=False)
 
     fig, axis = plt.subplots(figsize=(10, 5))
     axis.plot(daily["date"], daily["laundering_share_pct"], marker="o", color="#e45756")
@@ -145,7 +145,7 @@ def plot_daily_laundering_share(transactions: pd.DataFrame, output_dir: Path) ->
     axis.tick_params(axis="x", rotation=45)
     axis.set_title("Daily laundering share, single-metric view")
     fig.tight_layout()
-    fig.savefig(output_dir / "daily_laundering_share.png", dpi=180)
+    fig.savefig(output_dir / "daily_activity (share).png", dpi=180)
     plt.close(fig)
 
 

@@ -20,7 +20,17 @@ Section 13.
 - Background activity is not stationary. Daily volume is 208k-1.11M through
   Sep 10, then falls to 396 on Sep 11 and reaches 11 on Sep 18, while
   laundering transactions continue. Sep 11-18 is an unusable synthetic tail
-  for ordinary temporal evaluation.
+  for ordinary temporal evaluation. The daily laundering-share metric
+  (laundering transactions / all transactions per day) jumps from <1%
+  before Sep 10 to 55-73% after — the source paper (Altman et al., NeurIPS
+  2023, arXiv:2306.16424) notes that a lower laundering rate is more
+  realistic and calls a comparable prior dataset with a 60% rate "a tiny,
+  unrealistic scenario," and cites real bank data (Starnini et al.) with
+  a laundering rate near 1 in 21,000 transactions — far lower than even
+  this dataset's overall ~1-in-981 rate. A 55-73% daily share is therefore
+  inconsistent with realistic laundering prevalence and corroborates,
+  independently of the raw volume collapse, that this period should be
+  excluded from evaluation.
 
 ## Key decisions
 

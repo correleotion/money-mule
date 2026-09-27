@@ -1,6 +1,18 @@
 # Immutable metadata for each raw dataset snapshot used in this project.
 # See PLAN.md Section 4 (Week 1 dataset validation gate).
 
+# Realism grounding for the low laundering rate seen in this data (used to
+# justify treating the post-2022-09-10 laundering-share spike as a synthetic
+# artifact rather than real signal — see reports/eda_decisions.md):
+# - Source paper (Altman et al., NeurIPS 2023 Datasets & Benchmarks,
+#   arXiv:2306.16424) states a lower laundering rate is more realistic, and
+#   flags a prior dataset (MLDP, 60% laundering rate) as "a tiny, unrealistic
+#   scenario" (Section 2 / Table 1 discussion).
+# - The same paper cites Starnini et al. (real data from a major Italian
+#   bank, 180M transactions over 6 months) finding roughly 1 laundering
+#   transaction per 21,000 — i.e. real-world laundering prevalence is far
+#   lower than even this dataset's ~1-in-981 (HI-Small) rate.
+
 datasets:
   - name: ibm_amlworld_hi_small
     variant: HI-Small
