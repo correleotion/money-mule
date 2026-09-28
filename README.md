@@ -10,7 +10,8 @@ money-mule / intermediary accounts in transaction networks.
 
 ## Status
 
-Week 1 validation is complete. Week 2 proxy-label construction is in progress.
+Week 1 validation and the 40-attempt HI-Small human audit are complete. Week
+2 proxy-label construction is in progress.
 
 | Area | Status |
 |------|--------|
@@ -19,10 +20,10 @@ Week 1 validation is complete. Week 2 proxy-label construction is in progress.
 | `docs/data_catalog.yml`, `docs/data_dictionary.md` | Filled in from the real downloaded files |
 | `docs/labeling_protocol.md` | Option B primary rule and negative/unknown eligibility finalized |
 | `docs/feature_dictionary.md` | Feature names listed, definitions/columns still TODO |
-| **Week 1 dataset validation gate** (`reports/dataset_gate.md`) | **PASS** — 10/10 automated checks pass on both HI-Small and LI-Small |
+| **Week 1 dataset validation gate** (`reports/dataset_gate.md`) | **PASS** — HI-Small 10/10 complete; LI-Small automated items 1-9 pass |
 | `src/data/parse_patterns.py`, `src/data/validate.py` | Implemented and tested (`tests/test_data_validation.py`) |
 | `src/labels/build_proxy.py` | Option B implemented and tested on HI-Small; 735 proxy-positive accounts |
-| Week 2 EDA | Reproducible tables/plots generated; 20-attempt human review pack awaiting sign-off |
+| Week 2 EDA | Reproducible tables/plots generated; 40-attempt HI-Small human review signed off (40 agreements, 0 disagreements, 0 corrections) |
 | Feature, model, evaluation, visualization modules | Stubs only (docstring + TODO), no implementation |
 | Dataset Medium/Large variants (31M-180M rows) | Not downloaded; available on demand |
 

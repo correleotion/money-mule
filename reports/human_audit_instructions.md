@@ -38,3 +38,9 @@ only after all 40 rows have been reviewed by a human team member. Record the
 number of agreements, disagreements, corrections, reviewer, and date in the
 gate report. Do not change the primary label definition in response to model
 performance; genuine semantic corrections must be versioned and documented.
+
+## Completion record
+
+Human reviewer Phakpoom completed all 40 HI-Small rows across 2026-09-27 and
+2026-09-28. Result: 40 agreements, 0 disagreements, and 0 label corrections.
+The signed checklist is `reports/human_audit_sample.csv`.

@@ -39,11 +39,13 @@ Section 13.
 - Forbid all direct ground-truth, attempt, typology, qualification, account-ID,
   and future-derived fields from predictive features.
 
-## Open questions carried into Week 3
+## Resolved after EDA
 
-- A human team member must complete and sign the prepared 40-attempt review
-  (five attempts per typology) in
-  `reports/human_audit_sample.csv`; automated preparation is not sign-off.
+- Human reviewer Phakpoom completed and signed the prepared 40-attempt
+  HI-Small review (five attempts per typology) across 2026-09-27 and
+  2026-09-28: 40 agreements, 0 disagreements, and 0 label corrections.
+
+## Open questions carried into Week 3
 - E6 is frozen as Option A (structural role in any typology) while retaining
   the primary negative/unknown eligibility rule. Option C is secondary only
   because it overlaps pass-through features.
