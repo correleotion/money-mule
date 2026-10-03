@@ -58,12 +58,14 @@ bipartite, stack), and laundering rates match the source paper — see
 (31-180M transactions each) are available on Kaggle but not yet downloaded;
 pull on demand if Small-scale results warrant it.
 
-**Update (2026-08-31): Week 1 validation gate PASSED.** `src/data/validate.py`
-and `src/data/parse_patterns.py` implement 9 of the 10 checklist items as
-automated checks (item 10, sanity audit, is human-reviewed with automated
-support); all 10 items pass on both HI-Small and LI-Small — see
-`reports/dataset_gate.md` for full evidence. Proceeding to Week 2 (proxy
-label construction).
+**Update (2026-09-28): Week 1 validation gate PASSED for the primary
+HI-Small dataset.** `src/data/validate.py` and `src/data/parse_patterns.py`
+implement checklist items 1-9 as automated checks. Item 10 was completed by
+human reviewer Phakpoom on a stratified 40-attempt HI-Small sample (five per
+typology): 40 agreements, 0 disagreements, and 0 label corrections. LI-Small
+passes automated items 1-9 and remains the secondary robustness dataset; it
+was not included in this manual review pack. See `reports/dataset_gate.md`
+for full evidence. Proceeding to Week 2 proxy-label and feature work.
 
 ---
 

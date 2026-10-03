@@ -247,7 +247,8 @@ this section as work progresses — most recent at the bottom).
     capped at that date. `configs/data.yml` freezes four-day observations,
     one embargo day, and one-day label horizons for train/validation/test;
     `tests/test_splits.py` checks those boundaries. E6 is pre-registered as
-    Option A. Human audit fields remain unsigned.
+    Option A. The human audit was unsigned at this stage and was completed
+    afterward in item #19.
 
 16. **Advisor feedback received (2026-09-26) on the human-audit graphs and
     network feature plan**, interpreted into 5 action points:
@@ -258,9 +259,8 @@ this section as work progresses — most recent at the bottom).
        "hidden" ground truth unavailable in a real deployment — already
        covered by `docs/leakage_controls.md`, re-confirmed as correct.
     3. **Human audit (`reports/human_audit_sample.csv`) must
-       actually be completed by a person** — this was already an open item
-       (see #15) and the advisor call-out makes it a hard blocker before
-       Week 3 feature work leans on the label.
+       actually be completed by a person** — this was raised as a hard
+       blocker and was completed afterward in item #19.
     4. The human-audit diagrams (`src/data/run_eda.py::_render_attempt`)
        label nodes with only the raw account ID — advisor wants richer node
        context (e.g. Bank ID; branch is unavailable in this dataset) and edge context (typology) so
@@ -299,25 +299,26 @@ this section as work progresses — most recent at the bottom).
     `src/data/run_eda.py::_review_sample` now selects five attempts from each
     of the eight typologies at evenly spaced positions across the
     transaction-count distribution, including the smallest and largest.
-    `src/data/validate.py` now requires at least 40 available attempts, and
-    the generated pack remains provisional until a human completes all 40
-    rows. A regression test enforces 40 unique attempts and five per
-    typology.
+    `src/data/validate.py` now requires at least 40 available attempts. A
+    regression test enforces 40 unique attempts and five per typology. The
+    generated pack was subsequently signed off in item #19.
+
+19. **HI-Small human audit completed (2026-09-28).** Human reviewer Phakpoom
+    reviewed all 40 stratified attempts across 2026-09-27 and 2026-09-28,
+    using the diagrams plus transaction-level evidence. The result was 40
+    agreements, 0 disagreements, and 0 label corrections. The signed record
+    is `reports/human_audit_sample.csv`; `reports/dataset_gate.md` item 10 is
+    now complete for the primary HI-Small dataset. LI-Small was not part of
+    this review pack and remains a secondary robustness dataset.
 
 ## Next steps (as of this writing)
 
 Week 1 is done (gate passed). Moving into Week 2 per `PLAN.md` Section 15
 and the team plan in Section 17:
 
-- **A (Data & Labeling Lead)**: have a human team member independently
-  expand the manual sanity-audit sample in `reports/dataset_gate.md`
-  (currently n=5, reviewed by the assistant; target n=40). Then run the
-  implemented proxy-label builder on HI-Small and audit prevalence, typology
-  composition, and excluded-account counts.
-- **Complete the Week-2 human audit** (`reports/human_audit_sample.csv`,
-  40 rows, instructions in `reports/human_audit_instructions.md`) — blocking
-  per advisor feedback (#16.3). Only after this is signed can
-  `reports/dataset_gate.md` item 10 move from "provisional" to full pass.
+- **A (Data & Labeling Lead)**: preserve the completed 40-attempt audit and
+  proceed with the implemented proxy-label builder's prevalence,
+  typology-composition, and excluded-account analyses.
 - Consider enriching `src/data/run_eda.py::_render_attempt`'s human-audit
   diagrams with Bank ID and per-edge typology labels (advisor feedback
   #16.4) so the review is easier to reason about.
