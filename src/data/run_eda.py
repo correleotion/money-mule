@@ -15,6 +15,19 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.ticker
+
+# Use the first installed Thai-capable font (Windows, macOS, Linux) so the
+# slide-ready Thai labels render instead of empty boxes.
+_INSTALLED_FONTS = {font.name for font in matplotlib.font_manager.fontManager.ttflist}
+plt.rcParams["font.family"] = next(
+    (
+        name
+        for name in ("Tahoma", "Leelawadee UI", "Thonburi", "Noto Sans Thai")
+        if name in _INSTALLED_FONTS
+    ),
+    "DejaVu Sans",
+)
 import networkx as nx
 import numpy as np
 import pandas as pd
@@ -172,36 +185,50 @@ def plot_account_distributions(
     eligible = labeled_features.loc[
         labeled_features["label_status"].isin(["positive", "negative_unknown"])
     ].copy()
-    eligible["class"] = eligible["proxy_intermediary_label"].map(
-        {0.0: "Negative/unknown", 1.0: "Proxy-positive"}
-    )
+    groups = [
+        (0.0, "ไม่พบความเกี่ยวข้อง", "#4c78a8"),
+        (1.0, "บัญชีต้องสงสัย", "#e45756"),
+    ]
+    panels = [
+        ("total_txn_count", "จำนวนธุรกรรมต่อบัญชี", "จำนวนธุรกรรม (เข้า + ออก, log scale)"),
+        ("unique_counterparty_degree", "จำนวนคู่ค้าต่อบัญชี", "จำนวนคู่ค้าที่ไม่ซ้ำกัน (เข้า + ออก, log scale)"),
+    ]
 
-    fig, axes = plt.subplots(1, 2, figsize=(12, 5))
-    for label, color in [("Negative/unknown", "#4c78a8"), ("Proxy-positive", "#e45756")]:
-        subset = eligible.loc[eligible["class"].eq(label)]
-        axes[0].hist(
-            np.log1p(subset["total_txn_count"]),
-            bins=50,
-            density=True,
-            alpha=0.55,
-            label=label,
-            color=color,
-        )
-        axes[1].hist(
-            np.log1p(subset["unique_counterparty_degree"]),
-            bins=50,
-            density=True,
-            alpha=0.55,
-            label=label,
-            color=color,
-        )
-    axes[0].set_title("Account transaction-count distribution")
-    axes[0].set_xlabel("log1p(inbound + outbound transactions)")
-    axes[1].set_title("Counterparty-degree distribution")
-    axes[1].set_xlabel("log1p(unique inbound + outbound counterparties)")
-    for axis in axes:
-        axis.set_ylabel("Density")
-        axis.legend()
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5.5))
+    for axis, (column, title, xlabel) in zip(axes, panels):
+        upper = eligible[column].quantile(0.999)
+        bins = np.logspace(0, np.log10(max(upper, 10)), 40)
+        for row, (value, name, color) in enumerate(groups):
+            subset = eligible.loc[eligible["proxy_intermediary_label"].eq(value), column]
+            median = subset.median()
+            axis.hist(
+                subset.clip(upper=upper),
+                bins=bins,
+                density=True,
+                alpha=0.5,
+                color=color,
+                label=f"{name} ({len(subset):,} บัญชี)",
+            )
+            axis.axvline(median, color=color, linestyle="--", linewidth=2)
+            # Lower-median label sits left of its line, higher-median label right,
+            # so the two never collide when the medians are close.
+            axis.text(
+                median / 1.08 if row == 0 else median * 1.08,
+                0.95 - 0.09 * row,
+                f"มัธยฐาน {median:,.0f}",
+                transform=axis.get_xaxis_transform(),
+                color=color,
+                fontsize=12,
+                fontweight="bold",
+                va="top",
+                ha="right" if row == 0 else "left",
+            )
+        axis.set_xscale("log")
+        axis.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda x, _: f"{x:,.0f}"))
+        axis.set_title(title, fontsize=13)
+        axis.set_xlabel(xlabel)
+        axis.set_ylabel("ความหนาแน่น (ปรับให้สองกลุ่มเทียบกันได้)")
+        axis.legend(loc="center right")
     fig.tight_layout()
     fig.savefig(output_dir / "account_activity_by_label.png", dpi=180)
     plt.close(fig)
@@ -243,9 +270,10 @@ def save_label_comparisons(
 
     fig, axis = plt.subplots(figsize=(9, 5))
     ordered = positive_typologies.sort_values("positive_accounts")
-    axis.barh(ordered["typology"], ordered["positive_accounts"], color="#e45756")
-    axis.set_xlabel("Proxy-positive accounts (multi-typology attribution)")
-    axis.set_title("Option-B positive composition by qualifying typology")
+    bars = axis.barh(ordered["typology"], ordered["positive_accounts"], color="#e45756")
+    axis.bar_label(bars, padding=4)
+    axis.set_xlabel("จำนวนบัญชีต้องสงสัย (หนึ่งบัญชีอาจอยู่ได้หลาย typology)")
+    axis.set_title("บัญชีต้องสงสัย แยกตาม typology")
     fig.tight_layout()
     fig.savefig(output_dir / "positive_accounts_by_typology.png", dpi=180)
     plt.close(fig)
@@ -363,6 +391,15 @@ def _render_attempt(
 def prepare_human_audit(
     attempts: list[LaunderingAttempt], output_dir: Path
 ) -> None:
+    # Never overwrite a review pack a human has already signed: regenerating it
+    # would blank the reviewer fields and replace the diagrams they reviewed.
+    audit_csv = output_dir.parent / "human_audit_sample.csv"
+    if audit_csv.exists():
+        existing = pd.read_csv(audit_csv, dtype=str)
+        if existing.get("reviewer_name", pd.Series(dtype=str)).fillna("").str.strip().ne("").any():
+            print(f"Skipping human-audit pack: {audit_csv} already contains signed reviews.")
+            return
+
     qualifying_by_account, _ = _qualifying_accounts(attempts, cutoff=None)
     qualifying_by_attempt: dict[int, set[str]] = defaultdict(set)
     for account, attempt_ids in qualifying_by_account.items():
@@ -395,9 +432,7 @@ def prepare_human_audit(
                 "notes": "",
             }
         )
-    pd.DataFrame(records).to_csv(
-        output_dir.parent / "human_audit_sample.csv", index=False
-    )
+    pd.DataFrame(records).to_csv(audit_csv, index=False)
 
 
 def write_run_summary(
