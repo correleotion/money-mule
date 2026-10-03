@@ -201,10 +201,13 @@ def plot_account_distributions(
         for row, (value, name, color) in enumerate(groups):
             subset = eligible.loc[eligible["proxy_intermediary_label"].eq(value), column]
             median = subset.median()
+            # Percent-of-group weights, not density: with log-spaced bins,
+            # density divides by raw bin width and visually shrinks the
+            # high-activity bins where proxy positives concentrate.
             axis.hist(
                 subset.clip(upper=upper),
                 bins=bins,
-                density=True,
+                weights=np.full(len(subset), 100 / len(subset)),
                 alpha=0.5,
                 color=color,
                 label=f"{name} ({len(subset):,} บัญชี)",
@@ -227,7 +230,7 @@ def plot_account_distributions(
         axis.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda x, _: f"{x:,.0f}"))
         axis.set_title(title, fontsize=13)
         axis.set_xlabel(xlabel)
-        axis.set_ylabel("ความหนาแน่น (ปรับให้สองกลุ่มเทียบกันได้)")
+        axis.set_ylabel("% ของบัญชีในกลุ่ม")
         axis.legend(loc="center right")
     fig.tight_layout()
     fig.savefig(output_dir / "account_activity_by_label.png", dpi=180)
