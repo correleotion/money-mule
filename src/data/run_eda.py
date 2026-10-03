@@ -144,20 +144,33 @@ def plot_daily_laundering_share(transactions: pd.DataFrame, output_dir: Path) ->
     )
     daily.to_csv(output_dir / "daily_activity (share).csv", index=False)
 
-    fig, axis = plt.subplots(figsize=(10, 5))
-    axis.plot(daily["date"], daily["laundering_share_pct"], marker="o", color="#e45756")
-    axis.axvline(MODELING_CUTOFF, color="#666666", linestyle="--", linewidth=1.2)
-    axis.text(
-        MODELING_CUTOFF,
-        axis.get_ylim()[1] * 0.95,
-        " Cutoff (10 Sep)",
-        color="#666666",
-        va="top",
-    )
-    axis.set_ylabel("Laundering transactions (% of all transactions that day)")
-    axis.set_xlabel("Date")
-    axis.tick_params(axis="x", rotation=45)
-    axis.set_title("Daily laundering share, single-metric view")
+    # Plot by day-of-month so the cutoff can sit *between* the last kept day
+    # and the first excluded day, instead of on a date tick.
+    day = daily["date"].dt.day
+    cutoff_day = MODELING_CUTOFF.day + 0.5
+    kept = day <= MODELING_CUTOFF.day
+    fig, axis = plt.subplots(figsize=(11, 5.5))
+    axis.axvspan(cutoff_day, day.max() + 0.5, color="#cccccc", alpha=0.45, lw=0)
+    axis.axvline(cutoff_day, color="#555555", linestyle="--", linewidth=1.5)
+    axis.plot(day, daily["laundering_share_pct"], marker="o", color="#e45756", linewidth=2)
+    top = daily["laundering_share_pct"].max() * 1.12
+    axis.set_ylim(-2, top)
+    axis.text(cutoff_day + 0.2, top * 0.97, "ช่วงที่ตัดออก (หลัง 10 ก.ย.)",
+              fontsize=14, fontweight="bold", color="#444444", va="top")
+    axis.text(cutoff_day - 0.2, top * 0.97, "ช่วงที่ใช้ (1–10 ก.ย.)",
+              fontsize=14, fontweight="bold", color="#444444", va="top", ha="right")
+    axis.text(5.5, daily.loc[kept, "laundering_share_pct"].max() + 6, "ต่ำกว่า 1%",
+              fontsize=15, fontweight="bold", color="#e45756", ha="center")
+    after = daily.loc[~kept, "laundering_share_pct"]
+    axis.text(day[~kept].mean(), after.min() - 9,
+              f"{np.floor(after.min()):.0f}–{np.ceil(after.max()):.0f}%",
+              fontsize=15, fontweight="bold", color="#e45756", ha="center")
+    axis.set_xticks(day)
+    axis.set_xlim(day.min() - 0.5, day.max() + 0.5)
+    axis.set_xlabel("วันที่ (กันยายน 2022)", fontsize=13)
+    axis.set_ylabel("% ธุรกรรมฟอกเงินในวันนั้น", fontsize=13)
+    axis.tick_params(labelsize=12)
+    axis.set_title("สัดส่วนธุรกรรมฟอกเงินรายวัน", fontsize=16)
     fig.tight_layout()
     fig.savefig(output_dir / "daily_activity (share).png", dpi=180)
     plt.close(fig)
