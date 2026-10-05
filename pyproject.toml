@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "ipykernel"]
 
 [build-system]
 requires = ["setuptools>=68"]

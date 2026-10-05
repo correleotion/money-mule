@@ -155,6 +155,38 @@ minimum-five-transaction pool if EDA shows enough support. Negative
 downsampling or class weighting may be used only in training; validation and
 test sets must preserve the evaluation population's prevalence.
 
+### 3.1 Snapshot (modeling) labels — decided 2026-10-05
+
+Full-period labels are EDA/audit metadata only. Modeling labels are built per
+snapshot in `configs/data.yml` (train/validation/test label days Sep 6/8/10):
+
+| Status | Rule |
+|---|---|
+| Positive (1) | Has an Option-B `qualified_at` event inside the snapshot's label horizon **and** has at least one inbound and one outbound transaction inside the snapshot's observation window. Accounts that also qualified before the horizon remain positive. |
+| Negative/unknown (0) | Never appears in any laundering attempt **and** has at least one inbound and one outbound transaction inside the snapshot's observation window. |
+| Unlabeled | Every other account, including accounts that qualified before the horizon but not inside it, laundering non-intermediaries, and accounts without both directions inside the observation window. |
+
+Decisions and reasons:
+
+1. **Repeat qualifiers stay positive.** An account that qualified earlier and
+   qualifies again inside the horizon is a true positive for that horizon.
+   Labels come only from the horizon and no label enters the features, so this
+   is not leakage. Excluding them would have removed 7/8/4 positives
+   (7.7%/7.3%/4.3%).
+2. **The observability check uses only the observation window**, the same
+   window the features use, for both classes and all snapshots. The rejected
+   alternative (inbound and outbound anywhere from the data start to the
+   observation end) gave more positives (83/106/88 vs 83/55/41), but in
+   validation and test about 41% of negatives had zero transactions in the
+   window versus 13–14% of positives, and training had none. That would let the
+   model learn "inactive = negative" and would make training differ from
+   evaluation.
+
+Known limitation: with one-day horizons, positives per snapshot are small
+(83/55/41 before final QA), so test metrics such as Precision@K will be noisy.
+Larger positive counts are a robustness item (LI-Small, longer horizons), not a
+change to the primary rule.
+
 ## 4. Label-only vs. feature-pipeline separation
 
 List every rule component here that also risks appearing as a predictive
