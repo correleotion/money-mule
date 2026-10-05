@@ -79,9 +79,9 @@ Positive prevalence ในกลุ่มที่มี numeric label เท่
 
 ตัวเลขเหล่านี้อ้างจากรายงานที่มีอยู่ ไม่ใช่ผลรันใหม่จากการจัดทำเอกสารนี้ ตารางเต็มช่วงข้อมูลใช้สำหรับ EDA/audit และไม่ควรนำไปใช้เป็น modeling labels โดยตรง
 
-## 6. Human Audit ที่ยังต้องปิด
+## 6. Human Audit — เสร็จแล้ว
 
-ชุดตรวจ 20 attempts ครอบคลุมทั้งแปด typologies ถูกเตรียมไว้แล้ว:
+ชุดตรวจ 40 attempts (typology ละ 5 attempts ครบทั้งแปด typologies):
 
 - Checklist: `reports/human_audit_sample.csv`
 - กราฟ: `reports/figures/human_audit/`
@@ -89,7 +89,7 @@ Positive prevalence ในกลุ่มที่มี numeric label เท่
 
 ผู้ตรวจต้องตรวจทิศทางเงิน บทบาทตัวกลาง และลำดับเวลา กรอก agreement/disagreement พร้อมเหตุผล การแก้ไข ชื่อผู้ตรวจ และวันที่ สำหรับ FAN-IN/FAN-OUT อาจต้องเปิดหลักฐานจาก attempt อื่น เพราะกราฟเดียวอาจไม่แสดงเส้นทางส่งต่อทั้งหมด
 
-ตามเอกสารปัจจุบัน reviewer fields ยังไม่ลงนาม ดังนั้น dataset gate ข้อ 10 ยังเป็น **provisional** ต้องมีคนตรวจครบทั้ง 20 attempts ก่อนเปลี่ยนเป็น complete การเตรียมชุดตรวจอัตโนมัติไม่ถือเป็น human sign-off
+**ผลการตรวจ:** ผู้ตรวจ Phakpoom ตรวจครบทั้ง 40 attempts ระหว่างวันที่ 27–28 ก.ย. 2026 ผลคือเห็นด้วย 40 ไม่เห็นด้วย 0 และไม่มีการแก้ไข label บันทึกที่ลงนามแล้วอยู่ใน `reports/human_audit_sample.csv` และ dataset gate ข้อ 10 ของ HI-Small เปลี่ยนเป็น complete แล้ว ข้อจำกัดคือผู้ตรวจเป็นสมาชิกทีม ไม่ใช่ผู้ตรวจอิสระ และ LI-Small ไม่ได้อยู่ในชุดตรวจนี้
 
 หากพบข้อผิดพลาดเชิงความหมาย ให้บันทึกและ version การแก้ไข พร้อมสร้าง labels ใหม่ ไม่ปรับนิยามเพื่อให้โมเดลได้คะแนนดีขึ้น
 
@@ -141,7 +141,7 @@ Temporal sequencing และ transaction counts อาจทับซ้อน�
 
 ## 10. ลำดับงานถัดไป
 
-1. ให้ทีมตรวจและลงนาม human audit 20 attempts พร้อมสรุปผลใน dataset gate
+1. ~~ให้ทีมตรวจและลงนาม human audit~~ — เสร็จแล้ว (40/40 attempts, ดูหัวข้อ 6)
 2. ยืนยันและบันทึก semantics ของ `qualified_at` รวมถึงกติกาหลักฐานข้าม attempts
 3. สร้าง snapshot labels สำหรับ train/validation/test ตาม `configs/data.yml`
 4. ตรวจจำนวน positives, negative/unknown, exclusions และ prevalence แยกแต่ละ snapshot
