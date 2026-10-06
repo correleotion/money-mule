@@ -44,9 +44,13 @@ It is not used as modeling labels.
 ## Snapshot (modeling) labels
 
 Rule: `docs/labeling_protocol.md` Section 3.1. Windows: `configs/data.yml`.
-Built by `src/labels/snapshot.py` (`build_all_snapshot_labels`, default
-options); counts are pinned in `tests/test_snapshot_labels.py`. The first
-version lives in `notebooks/02_eda.ipynb` Part 2, step 4, which does not
+Built by `src/labels/snapshot.py` (`build_all_snapshot_labels`).
+
+**Current labels (option E, the default since 2026-10-06):** label 1 =
+45 / 52 / 41, label 0 = 141,321 / 82,360 / 82,216 (train / validation /
+test). The table below is the **original rule**, before self-transfers were
+excluded. It is now `count_self_transfers=True` and kept for comparison. The
+first notebook version (`notebooks/02_eda.ipynb` Part 2, step 4) does not
 exclude shared account numbers (train label 0 = 395,651 there).
 
 | Snapshot | Observation window | Label day | Qualified in horizon | In+out in window | Label 1 | Label 0 | Prevalence |
@@ -105,8 +109,9 @@ Effect of D on every snapshot (last 3 days = Sep 2–4 / 4–6 / 6–8):
 The rule uses only transaction activity (no labels), is the same for both
 classes and all snapshots, and barely changes validation/test.
 
-Status: not decided. The choice is now between D and E (see the next
-section and "Comparison" below).
+Status: **E adopted 2026-10-06** as the default in `src/labels/snapshot.py`
+and recorded in `docs/labeling_protocol.md` §3.1. Pending advisor
+confirmation; reversible with `count_self_transfers=True`.
 
 #### Why these accounts pass the in+out check: self-transfers
 
@@ -169,7 +174,8 @@ Examples (all transactions of each account):
   self-transfer gap in place.
 - If train positives are too few under E, add a second train snapshot (E + C
   above: 85 positive rows). This needs a `configs/data.yml` change.
-- Leaning: E (more principled). To be confirmed with the advisor.
+- Decision: E (more principled), adopted 2026-10-06, pending advisor
+  confirmation.
 - `src/labels/build_proxy.py` (lines 172–174) has the same gap in its in+out
   check. In the full-period EDA table this affects the label-0 count
   (399,454) but not the 735 positives, which come from `Patterns.txt` alone.
@@ -196,14 +202,15 @@ source paper):
 
 All numbers come from `notebooks/02_eda.ipynb` Part 2 step 5 (5.1 daily
 transactions, 5.2 quiet accounts by label, 5.3 self-transfers, 5.4
-examples). The label code is `src/labels/snapshot.py`; both open rules are
-options (`count_self_transfers=False` gives E, `recent_activity_days=3`
-gives D), and `tests/test_snapshot_labels.py` pins the counts for each.
-Team input needed on:
+examples). The label code is `src/labels/snapshot.py`. E is the default;
+`count_self_transfers=True` gives the original rule, and
+`recent_activity_days=3` gives D. The temporary test file that pinned these
+counts was removed after the decision, as agreed. Team input needed on:
 
-1. D or E (leaning E, to be confirmed with the advisor on 2026-10-07).
-2. If E: rebuild the full-period EDA label table as well?
-3. Any better fix for the Sep 1 start-up effect.
+1. Advisor confirmation of E (asked 2026-10-07).
+2. Rebuild the full-period EDA label table with the same rule?
+3. Is a second train snapshot (E + C, 85 positive rows) worth a config
+   change?
 
 ## Reproducibility
 

@@ -155,16 +155,26 @@ minimum-five-transaction pool if EDA shows enough support. Negative
 downsampling or class weighting may be used only in training; validation and
 test sets must preserve the evaluation population's prevalence.
 
-### 3.1 Snapshot (modeling) labels — decided 2026-10-05
+### 3.1 Snapshot (modeling) labels — decided 2026-10-05, amended 2026-10-06
 
 Full-period labels are EDA/audit metadata only. Modeling labels are built per
-snapshot in `configs/data.yml` (train/validation/test label days Sep 6/8/10):
+snapshot in `configs/data.yml` (train/validation/test label days Sep 6/8/10)
+by `src/labels/snapshot.py`:
 
 | Status | Rule |
 |---|---|
-| Positive (1) | Has an Option-B `qualified_at` event inside the snapshot's label horizon **and** has at least one inbound and one outbound transaction inside the snapshot's observation window. Accounts that also qualified before the horizon remain positive. |
-| Negative/unknown (0) | Never appears in any laundering attempt **and** has at least one inbound and one outbound transaction inside the snapshot's observation window. |
-| Unlabeled | Every other account, including accounts that qualified before the horizon but not inside it, laundering non-intermediaries, and accounts without both directions inside the observation window. |
+| Positive (1) | Has an Option-B `qualified_at` event inside the snapshot's label horizon **and** has at least one inbound transaction from another account and one outbound transaction to another account inside the snapshot's observation window. Accounts that also qualified before the horizon remain positive. |
+| Negative/unknown (0) | Never appears in any laundering attempt **and** has at least one inbound transaction from another account and one outbound transaction to another account inside the snapshot's observation window. |
+| Unlabeled | Every other account, including accounts that qualified before the horizon but not inside it, laundering non-intermediaries, accounts without both directions inside the observation window, and account numbers that occur at more than one bank. |
+
+Self-transfers (sender = receiver) never count as inbound or outbound
+evidence, and they are ignored when deciding whether an account forwarded
+laundering funds (Option-B `qualified_at`). Membership in a laundering
+attempt is still checked against the full attempt, so an attempt account
+never becomes label 0.
+
+Current counts (label 1 / label 0): train 45 / 141,321, validation
+52 / 82,360, test 41 / 82,216.
 
 Decisions and reasons:
 
@@ -181,9 +191,33 @@ Decisions and reasons:
    window versus 13–14% of positives, and training had none. That would let the
    model learn "inactive = negative" and would make training differ from
    evaluation.
+3. **Self-transfers are excluded (amended 2026-10-06).**
+   - Reason: a self-transfer does not move money to or from another
+     account, so it is not evidence of receiving or forwarding funds. The
+     FBI money-mule definition is "receive funds and then forward all or a
+     portion of the funds on to another individual" (`docs/references.md`,
+     R2).
+   - The rule was not changed to improve model scores. The code had counted
+     a self-transfer as both inbound and outbound, which was not a team
+     decision. As a result, 99% of 129,781 train label-0 accounts active
+     only on Sep 1 (the simulator's start-up day) passed the check through a
+     self-transfer alone.
+   - Self-transfers are 11.6% of transactions but only 11 of the 5,177
+     laundering transactions.
+   - Effect: label 1 goes from 83 / 55 / 41 to 45 / 52 / 41. The 37 train
+     positives that drop out are real intermediaries without a transfer to
+     or from another account in the window. They become unlabeled, not
+     label 0.
+   - Alternatives are in `reports/proxy_label_summary.md` ("Open issue").
+     The earlier rule remains available as `count_self_transfers=True` for
+     robustness checks.
+   - Pending advisor confirmation; reversible in one line.
+4. **Account numbers shared by banks are unlabeled.** Labels are keyed by
+   account number. 8 numbers occur at more than one bank (none is in a
+   laundering attempt), so they would merge different accounts.
 
 Known limitation: with one-day horizons, positives per snapshot are small
-(83/55/41 before final QA), so test metrics such as Precision@K will be noisy.
+(45/52/41), so test metrics such as Precision@K will be noisy.
 Larger positive counts are a robustness item (LI-Small, longer horizons), not a
 change to the primary rule.
 

@@ -406,24 +406,21 @@ this section as work progresses — most recent at the bottom).
 
 ## Current blockers (as of 2026-10-06)
 
-1. **Final snapshot label rule: D or E (train labels are provisional until
-   decided).** See `reports/proxy_label_summary.md`, "Open issue" and
-   "Comparison: D versus E". Leaning E (do not count self-transfers),
-   which is more principled and fixes Sep 1 with one rule. D keeps more
-   train positives (77 vs 45; item #24). E plus a second train snapshot
-   gives 85 positive rows but needs a config change. To be asked to the
-   advisor on 2026-10-07.
-   Code is not blocked: both rules are options in `src/labels/snapshot.py`.
-   After the decision:
-   - set the option defaults in `src/labels/snapshot.py`;
-   - update `docs/labeling_protocol.md` §3.1;
-   - if E, decide whether to fix `build_proxy.py` (lines 172–174) and
-     rebuild the full-period EDA table (735 positives);
-   - delete `tests/test_snapshot_labels.py` (agreed 2026-10-06).
-   Options B and C are no longer considered: B halves train positives, and
-   C needs a config change while keeping half the problem.
-2. **Few positives (limitation, not fixable by rule changes).** With 55 / 41
-   positives, validation and test metrics will be noisy. Plan: report
+1. **E adopted, awaiting advisor confirmation (2026-10-07).**
+   - E (ignore self-transfers) is now the default in
+     `src/labels/snapshot.py` and is recorded in `docs/labeling_protocol.md`
+     §3.1 (decision 3).
+   - Labels: 45 / 52 / 41 positives. If the advisor disagrees, set
+     `count_self_transfers=True` (original rule) or use
+     `recent_activity_days=3` (D).
+   - `tests/test_snapshot_labels.py` was deleted as agreed.
+   - Still open:
+     - whether to fix `build_proxy.py` (lines 172–174) and rebuild the
+       full-period EDA table; only its label-0 count changes;
+     - whether to add a second train snapshot (E + C, 85 positive rows),
+       which needs a config change.
+2. **Few positives (limitation, not fixable by rule changes).** With 45 / 52
+   / 41 positives, validation and test metrics will be noisy. Plan: report
    bootstrap confidence intervals, and use LI-Small or longer horizons as
    robustness checks.
 3. **Confirm the teammate has the 2026-10-05 correction.** The in+out rule

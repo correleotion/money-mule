@@ -11,14 +11,13 @@ windows in ``configs/data.yml``. For one snapshot:
   window.
 - every other account is unlabeled and is left out of the result.
 
-Two rules are still open (see ``reports/proxy_label_summary.md``, "Open
-issue") and are therefore options. The defaults reproduce the documented
-rule:
+Self-transfers (sender = receiver) do not count as inbound or outbound
+evidence and are ignored when finding Option-B intermediaries, because they
+do not move money between accounts (option E, adopted 2026-10-06; see
+``reports/proxy_label_summary.md``). Options kept for robustness checks:
 
-- ``count_self_transfers``: whether a transaction whose sender equals its
-  receiver counts as inbound and outbound evidence. When False, such
-  transactions are also ignored when deciding who is an Option-B
-  intermediary, because a self-transfer does not forward money.
+- ``count_self_transfers=True``: the earlier rule, which counted a
+  self-transfer as both inbound and outbound.
 - ``recent_activity_days``: when set, an account must also have at least one
   transaction in the last N days of the observation window (option D uses 3).
 
@@ -69,7 +68,7 @@ def build_snapshot_labels(
     attempt_accounts: set[str],
     snapshot: Mapping[str, str],
     *,
-    count_self_transfers: bool = True,
+    count_self_transfers: bool = False,
     recent_activity_days: int | None = None,
     excluded_accounts: Iterable[str] = (),
 ) -> pd.DataFrame:
@@ -138,7 +137,7 @@ def build_all_snapshot_labels(
     # appears in an attempt only through a self-transfer never becomes label 0.
     attempt_accounts = {account for attempt in attempts for account in attempt.accounts}
 
-    if options.get("count_self_transfers", True):
+    if options.get("count_self_transfers", False):
         events = qualifying_events(attempts)
     else:
         events = qualifying_events(
