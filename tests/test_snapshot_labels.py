@@ -10,7 +10,11 @@ import yaml
 
 from src.data.parse_patterns import parse_patterns
 from src.labels.build_proxy import qualifying_events
-from src.labels.snapshot import build_all_snapshot_labels, build_snapshot_labels
+from src.labels.snapshot import (
+    ambiguous_account_numbers,
+    build_all_snapshot_labels,
+    build_snapshot_labels,
+)
 
 TRANSACTIONS_PATH = Path("data/raw/HI-Small_Trans.csv")
 PATTERNS_PATH = Path("data/raw/HI-Small_Patterns.txt")
@@ -30,9 +34,10 @@ def snapshots() -> dict:
 
 @pytest.fixture(scope="module")
 def transactions() -> pd.DataFrame:
-    # Timestamp, From Account, To Account (the two Account columns share a name)
-    ledger = pd.read_csv(TRANSACTIONS_PATH, usecols=[0, 2, 4], dtype=str)
-    ledger.columns = ["Timestamp", "From Account", "To Account"]
+    # Timestamp, From Bank, From Account, To Bank, To Account
+    # (the two Account columns share a name, so select by position)
+    ledger = pd.read_csv(TRANSACTIONS_PATH, usecols=[0, 1, 2, 3, 4], dtype=str)
+    ledger.columns = ["Timestamp", "From Bank", "From Account", "To Bank", "To Account"]
     ledger["Timestamp"] = pd.to_datetime(ledger["Timestamp"])
     return ledger
 
@@ -56,7 +61,7 @@ def _counts(labels: dict[str, pd.DataFrame]) -> dict[str, tuple[int, int]]:
 
 def test_default_rule_counts(default_labels):
     assert _counts(default_labels) == {
-        "train": (83, 395_651),
+        "train": (83, 395_647),
         "validation": (55, 84_512),
         "test": (41, 84_362),
     }
@@ -67,7 +72,7 @@ def test_option_d_recent_activity_counts(transactions, attempts, snapshots):
         transactions, attempts, snapshots, recent_activity_days=3
     )
     assert _counts(labels) == {
-        "train": (77, 265_870),
+        "train": (77, 265_866),
         "validation": (55, 84_434),
         "test": (41, 84_275),
     }
@@ -77,8 +82,9 @@ def test_without_self_transfers_counts(transactions, attempts, snapshots):
     labels = build_all_snapshot_labels(
         transactions, attempts, snapshots, count_self_transfers=False
     )
+    # self-transfers are ignored for in/out evidence and for intermediary roles
     assert _counts(labels) == {
-        "train": (46, 141_324),
+        "train": (45, 141_321),
         "validation": (52, 82_360),
         "test": (41, 82_216),
     }
@@ -122,6 +128,13 @@ def test_labeled_accounts_have_inbound_and_outbound_in_window(
         ]
         eligible = set(window["From Account"]) & set(window["To Account"])
         assert set(frame["account_id"]) <= eligible
+
+
+def test_account_numbers_shared_by_banks_are_unlabeled(default_labels, transactions):
+    ambiguous = ambiguous_account_numbers(transactions)
+    assert len(ambiguous) == 8
+    for frame in default_labels.values():
+        assert not ambiguous & set(frame["account_id"])
 
 
 def test_missing_snapshot_key_is_rejected(transactions, attempts):
