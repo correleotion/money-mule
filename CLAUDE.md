@@ -311,14 +311,58 @@ this section as work progresses — most recent at the bottom).
     now complete for the primary HI-Small dataset. LI-Small was not part of
     this review pack and remains a secondary robustness dataset.
 
+20. **Snapshot (modeling) label rules decided (2026-10-05).** Teammate plan
+    `docs/proxy_label_plan.md` (its Section 10 is the label roadmap) was pulled
+    and its stale audit text fixed. Rules are recorded in
+    `docs/labeling_protocol.md` Section 3.1: label 1 = Option-B `qualified_at`
+    on the snapshot's label day plus inbound and outbound transactions inside
+    the 4-day observation window; label 0 = never in any attempt plus the same
+    in+out check; everything else unlabeled. Accounts that qualified earlier
+    stay positive if they qualify again on the label day. The in+out check
+    uses only the observation window, because "all data before cutoff" made
+    about 41% of val/test negatives inactive in the window, a shortcut.
+    `ipykernel` added to dev dependencies. `notebooks/02_eda.ipynb` Part 2
+    (Thai) steps 1-3 built.
+
+21. **Per-snapshot proxy labels built (2026-10-06).** Notebook Part 2 step 4
+    combines the pieces into `labels[snapshot]`. Results (train / validation /
+    test): label 1 = 83 / 55 / 41, label 0 = 395,651 / 84,512 / 84,362.
+    Checks: unique accounts per snapshot, no account both 1 and 0. Recorded in
+    `reports/proxy_label_summary.md`. Logic is still notebook-only, not yet in
+    `src/labels/`.
+    **Open team decision:** Sep 1 (1.1M transactions, likely simulator start)
+    inflates only the train window. 32.8% of train label-0 accounts have no
+    transactions on Sep 2-4 versus 7.2% of label-1, a possible "quiet =
+    negative" shortcut. Options A-D with counts are in
+    `reports/proxy_label_summary.md`; D (train-only filter, 77 / 265,870) is
+    proposed but not decided.
+
+## Current blockers (as of 2026-10-06)
+
+1. **Sep 1 train decision (blocks finalizing train labels).** The team must
+   choose option A, B, C, or D from `reports/proxy_label_summary.md`
+   ("Open issue" section). Until then, train labels are provisional, and the
+   tests and the move into `src/labels/` should wait. Validation and test
+   labels (55 / 41 positives) are not affected.
+   - B or C means editing the frozen `configs/data.yml`.
+   - D means adding a train-only rule to `docs/labeling_protocol.md` §3.1.
+2. **Few positives (limitation, not fixable by rule changes).** With 55 / 41
+   positives, validation and test metrics will be noisy. Plan: report
+   bootstrap confidence intervals, and use LI-Small or longer horizons as
+   robustness checks.
+3. **Confirm the teammate has the 2026-10-05 correction.** The in+out rule
+   uses the observation window only, not "all data before cutoff". An
+   earlier message pointed to `docs/proxy_label_plan.md` line 41; the
+   correct reference is the window rule in `labeling_protocol.md` §3.1.
+
 ## Next steps (as of this writing)
 
 Week 1 is done (gate passed). Moving into Week 2 per `PLAN.md` Section 15
 and the team plan in Section 17:
 
-- **A (Data & Labeling Lead)**: preserve the completed 40-attempt audit and
-  proceed with the implemented proxy-label builder's prevalence,
-  typology-composition, and excluded-account analyses.
+- **A (Data & Labeling Lead)**: get the team's A-D decision on the Sep 1
+  train issue (item #21), then add tests for snapshot labels and move the
+  notebook logic into `src/labels/`.
 - Consider enriching `src/data/run_eda.py::_render_attempt`'s human-audit
   diagrams with Bank ID and per-edge typology labels (advisor feedback
   #16.4) so the review is easier to reason about.
