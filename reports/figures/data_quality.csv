@@ -10,3 +10,5 @@ Amount Paid,float64,0,0.0,923873
 Payment Currency,str,0,0.0,15
 Payment Format,str,0,0.0,7
 Is Laundering,int64,0,0.0,2
+Amount Paid USD,float64,0,0.0,1180768
+Amount Received USD,float64,0,0.0,1168900

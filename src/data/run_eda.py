@@ -32,6 +32,7 @@ import networkx as nx
 import numpy as np
 import pandas as pd
 
+from src.data.currency import add_usd_amounts, usd_rates
 from src.data.parse_patterns import TRANS_COLUMNS, LaunderingAttempt, parse_patterns
 from src.labels.build_proxy import _qualifying_accounts, qualifying_events
 
@@ -72,12 +73,12 @@ def save_data_quality(transactions: pd.DataFrame, output_dir: Path) -> None:
 def account_features(transactions: pd.DataFrame) -> pd.DataFrame:
     outbound = transactions.groupby("From Account").agg(
         outbound_txn_count=("To Account", "size"),
-        outbound_total=("Amount Paid", "sum"),
+        outbound_total=("Amount Paid USD", "sum"),
         unique_outbound_counterparties=("To Account", "nunique"),
     )
     inbound = transactions.groupby("To Account").agg(
         inbound_txn_count=("From Account", "size"),
-        inbound_total=("Amount Received", "sum"),
+        inbound_total=("Amount Received USD", "sum"),
         unique_inbound_counterparties=("From Account", "nunique"),
     )
     features = inbound.join(outbound, how="outer").fillna(0)
@@ -177,14 +178,15 @@ def plot_daily_laundering_share(transactions: pd.DataFrame, output_dir: Path) ->
 
 
 def plot_amount_distribution(transactions: pd.DataFrame, output_dir: Path) -> None:
-    sample = transactions["Amount Paid"].dropna()
+    # Amounts are converted to USD first: raw amounts mix 15 currencies.
+    sample = transactions["Amount Paid USD"].dropna()
     if len(sample) > 200_000:
         sample = sample.sample(200_000, random_state=42)
     positive = sample[sample > 0]
 
     fig, axis = plt.subplots(figsize=(8, 5))
     axis.hist(np.log10(positive), bins=60, color="#4c78a8", alpha=0.85)
-    axis.set_xlabel("log10(amount paid)")
+    axis.set_xlabel("log10(amount paid, USD)")
     axis.set_ylabel("Sampled transactions")
     axis.set_title("Transaction amount distribution (deterministic sample)")
     fig.tight_layout()
@@ -509,6 +511,9 @@ def run_eda(
 ) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     transactions = load_transactions(transactions_path)
+    transactions = add_usd_amounts(
+        transactions, usd_rates(transactions, until=MODELING_CUTOFF)
+    )
     labels = pd.read_csv(labels_path, dtype={"account_id": str})
     attempts = parse_patterns(str(patterns_path))
 

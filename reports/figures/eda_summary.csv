@@ -5,7 +5,7 @@ start_timestamp,2022-09-01 00:00:00
 end_timestamp,2022-09-18 16:18:00
 laundering_transactions,5177
 laundering_attempts,370
-label_status_negative_unknown,399454
-label_status_excluded_insufficient_observability,112456
+label_status_excluded_insufficient_observability,346987
+label_status_negative_unknown,164923
 label_status_excluded_laundering_non_intermediary,2435
 label_status_positive,735
