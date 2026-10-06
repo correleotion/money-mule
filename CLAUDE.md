@@ -357,6 +357,30 @@ this section as work progresses — most recent at the bottom).
     the default, D, and E. Dev dependencies (pytest) are installed into
     `.venv`.
 
+23. **Feature engineering started; the team has no Feature Engineer (B)
+    (2026-10-06).** `PLAN.md` §17 assumes four people, but there is no B. The
+    Data & Labeling Lead (A) is taking over `src/features/` and
+    `docs/feature_dictionary.md`. `docs/feature_dictionary.md` §1 is filled:
+    23 transaction features (32 columns once format shares and quantiles are
+    expanded). Conventions:
+    - observation window only;
+    - self-transfers excluded from inbound/outbound aggregates and counted
+      as `self_transfer_count`;
+    - amounts converted to USD;
+    - in/out counts marked needs-review for E5.
+    `notebooks/03_features.ipynb` steps 1-2:
+    - load transactions with `Is Laundering` dropped;
+    - derive USD rates from cross-currency transactions up to the train
+      observation end. All 15 currencies are covered and rates are
+      constant across days (Bitcoin varies <0.1%).
+    `03_error_analysis.ipynb` was renamed to `04_error_analysis.ipynb` so
+    the notebooks follow pipeline order.
+    Supporting references, not yet cited in the repo:
+    - Zhang et al., KDD 2026 workshop, arXiv:2607.17586 (account-level mule
+      detection with in/out counts, amounts, and ratios);
+    - Altman et al., NeurIPS 2023 (payment formats, currencies);
+    - industry red-flag write-ups (round amounts; weaker sources).
+
 ## Current blockers (as of 2026-10-06)
 
 1. **Final snapshot label rule: D or E (train labels are provisional until
@@ -393,6 +417,12 @@ and the team plan in Section 17:
   done on the label side by the tests. The feature side waits on
   `src/features/` and `tests/test_feature_cutoffs.py`, which are still
   stubs.
+- **A also owns features (no B, item #23)**: continue
+  `notebooks/03_features.ipynb` at step 3. Convert amounts to USD and split
+  inbound / outbound / self-transfers, then compute the 23 transaction
+  features per snapshot. After that, port the code to
+  `src/features/transaction.py` with a cutoff test. Optionally add the
+  references from item #23 to `docs/feature_dictionary.md`.
 - Consider enriching `src/data/run_eda.py::_render_attempt`'s human-audit
   diagrams with Bank ID and per-edge typology labels (advisor feedback
   #16.4) so the review is easier to reason about.
@@ -403,8 +433,7 @@ and the team plan in Section 17:
   leakage-check table before using it.
 - Extend `docs/feature_dictionary.md` with Entity/Bank KG feature definitions
   and lineage, then run E3 -> E4a -> E4b to measure incremental value.
-- **B (Feature Engineer)**: can start now, doesn't need to wait on the
-  label — begin `src/features/transaction.py` (Section 11.1 feature set).
+- **B (Feature Engineer)**: role is vacant; A covers it (see above).
 - **C (Modeling & Evaluation)**: can start `src/evaluation/metrics.py`
   (PR-AUC, Precision/Recall/Lift@K) independent of data/features.
 - **D (Explainability & Product)**: can start the `app/streamlit_app.py`
