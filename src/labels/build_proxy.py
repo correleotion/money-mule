@@ -10,6 +10,11 @@ cutoff.
 The function deliberately returns excluded accounts with a missing label so
 that laundering endpoints and poorly observed accounts cannot silently enter
 the negative class.
+
+Self-transfers (sender = receiver) do not count as inbound or outbound
+evidence and are ignored when finding intermediaries, because they do not
+move money between accounts (``docs/labeling_protocol.md`` §3.1, decision 3).
+``count_self_transfers=True`` restores the earlier behaviour.
 """
 from __future__ import annotations
 
@@ -17,6 +22,7 @@ import argparse
 from bisect import bisect_right
 from collections import defaultdict
 from collections.abc import Iterable
+from dataclasses import replace
 from pathlib import Path
 
 import pandas as pd
@@ -44,6 +50,21 @@ def _normalise_transactions(transactions: pd.DataFrame) -> pd.DataFrame:
     if result["Timestamp"].isna().any():
         raise ValueError("Timestamp contains missing or unparseable values")
     return result
+
+
+def without_self_transfers(transactions: pd.DataFrame) -> pd.DataFrame:
+    """Drop transactions whose sender equals their receiver."""
+    return transactions.loc[transactions["From Account"] != transactions["To Account"]]
+
+
+def attempts_without_self_transfers(
+    attempts: Iterable[LaunderingAttempt],
+) -> list[LaunderingAttempt]:
+    """Copy attempts with self-transfers removed (for finding intermediaries)."""
+    return [
+        replace(attempt, transactions=without_self_transfers(attempt.transactions))
+        for attempt in attempts
+    ]
 
 
 def _before_cutoff(
@@ -153,6 +174,7 @@ def build_proxy_labels(
     transactions: pd.DataFrame,
     attempts: Iterable[LaunderingAttempt],
     cutoff: str | pd.Timestamp | None = None,
+    count_self_transfers: bool = False,
 ) -> pd.DataFrame:
     """Build auditable labels for every account in ``transactions``.
 
@@ -165,13 +187,19 @@ def build_proxy_labels(
     """
     attempts = list(attempts)
     observed = _before_cutoff(_normalise_transactions(transactions), cutoff)
+    # Every account stays in the table, including accounts whose only
+    # transactions are self-transfers (they become insufficiently observed).
+    transaction_accounts = set(observed["From Account"]) | set(observed["To Account"])
+    role_attempts = attempts
+    if not count_self_transfers:
+        observed = without_self_transfers(observed)
+        role_attempts = attempts_without_self_transfers(attempts)
     qualifying_attempts, qualifying_typologies = _qualifying_accounts(
-        attempts, cutoff
+        role_attempts, cutoff
     )
 
     inbound_count = observed.groupby("To Account").size().to_dict()
     outbound_count = observed.groupby("From Account").size().to_dict()
-    transaction_accounts = set(observed["From Account"]) | set(observed["To Account"])
     laundering_accounts = {
         account for attempt in attempts for account in attempt.accounts
     }
@@ -227,6 +255,11 @@ def main() -> None:
     parser.add_argument("--patterns", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--cutoff", help="Inclusive prediction cutoff timestamp")
+    parser.add_argument(
+        "--count-self-transfers",
+        action="store_true",
+        help="Earlier rule: count a self-transfer as inbound and outbound",
+    )
     args = parser.parse_args()
 
     ledger = pd.read_csv(args.transactions)
@@ -240,6 +273,7 @@ def main() -> None:
         ledger,
         parse_patterns(str(args.patterns)),
         cutoff=args.cutoff,
+        count_self_transfers=args.count_self_transfers,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     labels.to_csv(args.output, index=False)

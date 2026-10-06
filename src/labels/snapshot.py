@@ -28,12 +28,15 @@ more than one bank (8 in HI-Small), which merges different real accounts, so
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from dataclasses import replace
-
 import pandas as pd
 
 from src.data.parse_patterns import LaunderingAttempt
-from src.labels.build_proxy import _normalise_transactions, qualifying_events
+from src.labels.build_proxy import (
+    _normalise_transactions,
+    attempts_without_self_transfers,
+    qualifying_events,
+    without_self_transfers,
+)
 
 SNAPSHOT_KEYS = {"observation_start", "observation_end", "label_start", "label_end"}
 BANK_COLUMNS = {"From Bank", "To Bank"}
@@ -89,7 +92,7 @@ def build_snapshot_labels(
         snapshot["observation_end"],
     )
     if not count_self_transfers:
-        observed = observed.loc[observed["From Account"] != observed["To Account"]]
+        observed = without_self_transfers(observed)
 
     eligible = set(observed["From Account"]) & set(observed["To Account"])
     eligible -= set(excluded_accounts)
@@ -140,16 +143,7 @@ def build_all_snapshot_labels(
     if options.get("count_self_transfers", False):
         events = qualifying_events(attempts)
     else:
-        events = qualifying_events(
-            replace(
-                attempt,
-                transactions=attempt.transactions.loc[
-                    attempt.transactions["From Account"]
-                    != attempt.transactions["To Account"]
-                ],
-            )
-            for attempt in attempts
-        )
+        events = qualifying_events(attempts_without_self_transfers(attempts))
     return {
         name: build_snapshot_labels(
             transactions,

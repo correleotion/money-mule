@@ -73,7 +73,8 @@ def test_processed_hi_small_label_table_invariants():
     excluded = labels["label_status"].str.startswith("excluded_")
 
     assert positive.sum() == 735
-    assert negative.sum() == 399_454
+    # self-transfers are not inbound/outbound evidence (labeling_protocol 3.1)
+    assert negative.sum() == 164_923
     assert labels.loc[positive, "proxy_intermediary_label"].eq(1).all()
     assert labels.loc[negative, "proxy_intermediary_label"].eq(0).all()
     assert labels.loc[excluded, "proxy_intermediary_label"].isna().all()

@@ -472,10 +472,15 @@ order:
 6. Then the temporal and behavioral features (`docs/feature_dictionary.md`
    §2–3) and baselines E0–E2 (`PLAN.md` §7).
 
-Lower priority:
-- rebuild the full-period EDA label table with the E rule
-  (`build_proxy.py` lines 172–174);
-- `run_eda.py` amount plots still mix currencies.
+EDA fixes (moved up 2026-10-06; these should have been caught in EDA):
+- ~~Rebuild the full-period EDA label table with the E rule~~. Done: in
+  `build_proxy.py`, label 0 went from 399,454 to 164,923 and the 735
+  positives are unchanged.
+- `run_eda.py`: convert amounts to USD before the amount plots and
+  per-account totals (they currently mix 15 currencies).
+- Record both findings in `reports/eda_decisions.md` as "found after EDA".
+  Also update the 399,454 figures there and in `docs/proxy_label_plan.md`
+  §5.
 
 ## Next steps (as of this writing)
 
