@@ -414,10 +414,12 @@ this section as work progresses — most recent at the bottom).
       account numbers). The reason is recorded as "a self-transfer does not
       forward money", not model performance.
     - `tests/test_snapshot_labels.py` was deleted as agreed.
-    - Advisor update for 2026-10-07 covers labels done, feature definitions,
-      USD rates, and references. It asks one question: are 45 train
-      positives enough, or should a second train snapshot be added (85
-      rows)?
+    - Advisor update for 2026-10-07 covers four points: labels done
+      (45 / 52 / 41), EDA updated (USD amounts; self-transfers not counted;
+      the old "positives more active" finding no longer holds), transaction
+      feature definitions, and references. It asks one question: are 45
+      train positives enough, or should a second train snapshot be added
+      (85 rows)?
 
 26. **EDA corrected for self-transfers and currencies (2026-10-06).**
     - `src/labels/build_proxy.py` applies the same self-transfer rule as
@@ -437,6 +439,33 @@ this section as work progresses — most recent at the bottom).
       finding was an artifact.
     - Recorded in `reports/eda_decisions.md` ("Found after EDA").
       `docs/proxy_label_plan.md` §5 is updated.
+
+27. **Advisor prep and slide follow-ups (2026-10-06, end of session).**
+    Prepared answers (cite `docs/references.md`):
+    - *Why a temporal split?* Real use predicts the future from the past,
+      and random splits leak (Kaufman et al. 2012; Pendlebury et al. 2019).
+      The dataset authors also split by time (60/20/20). Each snapshot has
+      4 observation days (features), 1 embargo day (López de Prado 2018),
+      and 1 label day. Only Sep 1-10 is usable, so snapshots are 2 days
+      apart and test is latest. The 4-day length has no source: it is a
+      design choice to fit three snapshots in 10 days, not
+      sensitivity-tested.
+    - *Overlapping observation windows?* Fine. Label days (6/8/10) never
+      overlap, and labels never enter features.
+    - *Are 45 train positives enough? Can we add more?* At most one more
+      train snapshot (obs Sep 2-5 → label Sep 7). It adds 40 positives
+      (85 rows, 82 accounts) and does not leak, since Sep 7 is before
+      validation's Sep 8. It needs `configs/data.yml` and
+      `tests/test_splits.py` changes, and 3 accounts appear in both train
+      snapshots.
+    - *Why weren't self-transfers and currencies handled in EDA?* EDA did
+      not check them. They were found during label QA and feature
+      definition, and EDA was corrected (item #26).
+    Slide follow-up: the Canva deck may still show old EDA numbers or
+    figures, such as "คู่ค้า 7 vs 4" and "positives more active". The
+    current values are 7 vs 6 counterparties and 29 vs 34 median
+    transactions. Replace `account_activity_by_label.png` and
+    `amount_distribution.png` with the regenerated versions.
 
 ## Current blockers (as of 2026-10-06)
 
