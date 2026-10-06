@@ -27,6 +27,13 @@ Conventions for this section (decided 2026-10-06):
 - Never used as inputs: `Is Laundering`, account/entity IDs, bank IDs as
   raw codes, and anything from `Patterns.txt` (see
   `docs/leakage_controls.md`).
+- **References** (full list in `docs/references.md`):
+  - in/out counts, amounts, and ratios follow the account-level mule model
+    in Zhang et al., KDD 2026 workshop (R3);
+  - payment formats and currencies are documented in Altman et al.,
+    NeurIPS 2023 (R1);
+  - rounded amounts are an industry red flag (W2, weak source);
+  - `self_transfer_count` comes from our own data finding.
 
 | Feature | Definition | Unit | Window | Source | Leakage risk | Owner |
 |---------|------------|------|--------|--------|---------------|-------|

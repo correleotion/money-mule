@@ -422,7 +422,15 @@ and the team plan in Section 17:
   inbound / outbound / self-transfers, then compute the 23 transaction
   features per snapshot. After that, port the code to
   `src/features/transaction.py` with a cutoff test. Optionally add the
-  references from item #23 to `docs/feature_dictionary.md`.
+  references from item #23 to `docs/feature_dictionary.md` (done; see
+  `docs/references.md`).
+- **References**: `docs/references.md` maps each design decision to its
+  sources, with a "checked" status for each. Open gaps:
+  - window lengths;
+  - Option-B per-typology rules (team design plus human audit);
+  - self-transfer handling;
+  - rounded amounts.
+  Cite these in the final report's methods section.
 - Consider enriching `src/data/run_eda.py::_render_attempt`'s human-audit
   diagrams with Bank ID and per-edge typology labels (advisor feedback
   #16.4) so the review is easier to reason about.
