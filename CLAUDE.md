@@ -334,8 +334,10 @@ this section as work progresses — most recent at the bottom).
     inflates only the train window. 32.8% of train label-0 accounts have no
     transactions on Sep 2-4 versus 7.2% of label-1, a possible "quiet =
     negative" shortcut. Options A-D with counts are in
-    `reports/proxy_label_summary.md`; D (train-only filter, 77 / 265,870) is
-    proposed but not decided.
+    `reports/proxy_label_summary.md`. Proposed: D, applied to every snapshot.
+    An account must have at least one transaction in the last 3 days of the
+    observation window. Results: train 77 / 265,870; validation 55 / 84,434;
+    test 41 / 84,275 (validation and test lose no positives). Not decided yet.
 
 ## Current blockers (as of 2026-10-06)
 
@@ -344,8 +346,10 @@ this section as work progresses — most recent at the bottom).
    ("Open issue" section). Until then, train labels are provisional, and the
    tests and the move into `src/labels/` should wait. Validation and test
    labels (55 / 41 positives) are not affected.
+   - Proposed: D for all snapshots (see item #21).
    - B or C means editing the frozen `configs/data.yml`.
-   - D means adding a train-only rule to `docs/labeling_protocol.md` §3.1.
+   - D means adding one rule to `docs/labeling_protocol.md` §3.1 and to the
+     notebook step 4.
 2. **Few positives (limitation, not fixable by rule changes).** With 55 / 41
    positives, validation and test metrics will be noisy. Plan: report
    bootstrap confidence intervals, and use LI-Small or longer horizons as

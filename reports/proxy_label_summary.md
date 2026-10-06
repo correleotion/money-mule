@@ -79,9 +79,20 @@ are unaffected.
 | A. Keep as is | 83 / 395,651 | No |
 | B. Shift train to Sep 2–5 → Sep 7 | 39 / 115,405 | Yes |
 | C. Stack two train snapshots (1–4→6 and 2–5→7) | 122 rows (119 accounts) / 511,056 | Yes |
-| D. Keep windows; in train only, drop accounts (both classes) with no transactions on Sep 2–4 | 77 / 265,870 | No |
+| D. Keep windows; in every snapshot, drop accounts (both classes) with no transactions in the last 3 days of the observation window | 77 / 265,870 | No |
 
-Proposed: D. Not decided yet.
+Effect of D on every snapshot (last 3 days = Sep 2–4 / 4–6 / 6–8):
+
+| Snapshot | Label 1 before → after | Label 0 before → after | Label 0 removed |
+|---|---|---|---:|
+| Train | 83 → 77 | 395,651 → 265,870 | 32.8% |
+| Validation | 55 → 55 | 84,512 → 84,434 | 0.1% |
+| Test | 41 → 41 | 84,362 → 84,275 | 0.1% |
+
+The rule uses only transaction activity (no labels), is the same for both
+classes and all snapshots, and barely changes validation/test.
+
+Proposed: D (same rule for all snapshots). Not decided yet.
 
 ## Reproducibility
 
