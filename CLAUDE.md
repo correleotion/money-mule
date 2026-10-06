@@ -443,24 +443,50 @@ this section as work progresses — most recent at the bottom).
    earlier message pointed to `docs/proxy_label_plan.md` line 41; the
    correct reference is the window rule in `labeling_protocol.md` §3.1.
 
+## Next session — start here (written 2026-10-06)
+
+Labels are done (option E). The project is in Week 3 (features). Steps in
+order:
+
+1. **Record the advisor's answer (2026-10-07).**
+   - If the advisor confirms E: mark "confirmed" in
+     `docs/labeling_protocol.md` §3.1 decision 3 and in
+     `reports/proxy_label_summary.md`.
+   - If not: switch `count_self_transfers` in `src/labels/snapshot.py` and
+     update the same docs.
+   - If the advisor wants more train positives: add a second train
+     snapshot to `configs/data.yml` (obs Sep 2–5 → label Sep 7; E gives 85
+     positive rows) and update `tests/test_splits.py`.
+2. **`notebooks/03_features.ipynb` step 3**: convert amounts to USD with
+   `usd_rate`, then split each snapshot's window into inbound, outbound
+   (other accounts only), and self-transfers.
+3. **Step 4**: compute the 23 transaction features (32 columns) per
+   snapshot as defined in `docs/feature_dictionary.md` §1. Check one
+   account by hand (e.g. `8001419A0`: in 250.12 USD, out 43,621.27 USD in
+   train).
+4. **Step 5**: join features with `build_all_snapshot_labels()` to get one
+   table per snapshot (rows = labeled accounts).
+5. **Port to `src/features/transaction.py`** and implement
+   `tests/test_feature_cutoffs.py`: no feature may use data after
+   `observation_end`.
+6. Then the temporal and behavioral features (`docs/feature_dictionary.md`
+   §2–3) and baselines E0–E2 (`PLAN.md` §7).
+
+Lower priority:
+- rebuild the full-period EDA label table with the E rule
+  (`build_proxy.py` lines 172–174);
+- `run_eda.py` amount plots still mix currencies.
+
 ## Next steps (as of this writing)
 
 Week 1 is done (gate passed). Moving into Week 2 per `PLAN.md` Section 15
 and the team plan in Section 17:
 
-- **A (Data & Labeling Lead)**: get the D-or-E decision (blocker #1), then
-  apply the post-decision steps listed there. Snapshot labels are already
-  in `src/labels/snapshot.py`. Plan §10 step 5 (temporal boundaries) is
-  done on the label side by the tests. The feature side waits on
-  `src/features/` and `tests/test_feature_cutoffs.py`, which are still
-  stubs.
-- **A also owns features (no B, item #23)**: continue
-  `notebooks/03_features.ipynb` at step 3. Convert amounts to USD and split
-  inbound / outbound / self-transfers, then compute the 23 transaction
-  features per snapshot. After that, port the code to
-  `src/features/transaction.py` with a cutoff test. Optionally add the
-  references from item #23 to `docs/feature_dictionary.md` (done; see
-  `docs/references.md`).
+- **A (Data & Labeling Lead)**: labels done with option E (item #25); see
+  "Next session" above. Plan §10 step 5 (temporal boundaries) is done on
+  the label side. The feature side waits on `src/features/` and
+  `tests/test_feature_cutoffs.py`, which are still stubs.
+- **A also owns features (no B, item #23)**: see "Next session" above.
 - **References**: `docs/references.md` maps each design decision to its
   sources, with a "checked" status for each. Open gaps:
   - window lengths;
