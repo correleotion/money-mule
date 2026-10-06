@@ -339,24 +339,40 @@ this section as work progresses — most recent at the bottom).
     observation window. Results: train 77 / 265,870; validation 55 / 84,434;
     test 41 / 84,275 (validation and test lose no positives). Not decided yet.
 
+22. **Self-transfer gap found; label logic moved into `src/labels/`
+    (2026-10-06).** Notebook Part 2 step 5 collects the evidence (daily
+    counts, quiet accounts by label, self-transfers, three example accounts).
+    The in+out check counts a self-transfer (sender = receiver) as both
+    inbound and outbound. This was a code gap, not a rule decision. 99% of
+    the quiet train label-0 accounts pass only this way. Self-transfers are
+    11.6% of transactions and only 11 of the 5,177 laundering transactions.
+    Excluding them (option E) also removes the Sep 1 problem: label 1 =
+    46 / 52 / 41. The same gap exists in `build_proxy.py`. The NeurIPS 2023
+    dataset paper explains neither self-transfers nor the Sep 1 spike.
+    `src/labels/snapshot.py` (`build_snapshot_labels`,
+    `build_all_snapshot_labels`) ports notebook step 4. The open rules are
+    options: `count_self_transfers` (default True; False = E) and
+    `recent_activity_days` (default None; 3 = D).
+    `tests/test_snapshot_labels.py` (8 tests, ~3 min) pins the counts for
+    the default, D, and E. Dev dependencies (pytest) are installed into
+    `.venv`.
+
 ## Current blockers (as of 2026-10-06)
 
-1. **Sep 1 train decision (blocks finalizing train labels).** The team must
-   choose option A, B, C, or D from `reports/proxy_label_summary.md`
-   ("Open issue" section). Until then, train labels are provisional, and the
-   tests and the move into `src/labels/` should wait. Validation and test
-   labels (55 / 41 positives) are not affected.
-   - Proposed: D for all snapshots (see item #21).
-   - Related open question: self-transfers (sender = receiver, 11.6% of
-     transactions, mostly Reinvestment) count as both inbound and outbound.
-     99% of the quiet train label-0 accounts pass in+out only this way.
-     Current position: keep counting them, because D removes the problem
-     accounts. Details, examples, and what the NeurIPS 2023 dataset paper
-     does and does not say are in the same report section. Evidence is in
-     notebook Part 2 step 5.
-   - B or C means editing the frozen `configs/data.yml`.
-   - D means adding one rule to `docs/labeling_protocol.md` §3.1 and to the
-     notebook step 4.
+1. **Final snapshot label rule: D or E (train labels are provisional until
+   decided).** See `reports/proxy_label_summary.md`, "Open issue" and
+   "Comparison: D versus E". Leaning E (do not count self-transfers),
+   which is more principled and fixes Sep 1 with one rule. D keeps more
+   train positives (77 vs 46). To be asked to the advisor on 2026-10-07.
+   Code is not blocked: both rules are options in `src/labels/snapshot.py`.
+   After the decision:
+   - set the option defaults in `src/labels/snapshot.py`;
+   - update `docs/labeling_protocol.md` §3.1;
+   - if E, decide whether to fix `build_proxy.py` (lines 172–174) and
+     rebuild the full-period EDA table (735 positives);
+   - delete `tests/test_snapshot_labels.py` (agreed 2026-10-06).
+   Options B and C are no longer considered: B halves train positives, and
+   C needs a config change while keeping half the problem.
 2. **Few positives (limitation, not fixable by rule changes).** With 55 / 41
    positives, validation and test metrics will be noisy. Plan: report
    bootstrap confidence intervals, and use LI-Small or longer horizons as
@@ -371,9 +387,12 @@ this section as work progresses — most recent at the bottom).
 Week 1 is done (gate passed). Moving into Week 2 per `PLAN.md` Section 15
 and the team plan in Section 17:
 
-- **A (Data & Labeling Lead)**: get the team's A-D decision on the Sep 1
-  train issue (item #21), then add tests for snapshot labels and move the
-  notebook logic into `src/labels/`.
+- **A (Data & Labeling Lead)**: get the D-or-E decision (blocker #1), then
+  apply the post-decision steps listed there. Snapshot labels are already
+  in `src/labels/snapshot.py`. Plan §10 step 5 (temporal boundaries) is
+  done on the label side by the tests. The feature side waits on
+  `src/features/` and `tests/test_feature_cutoffs.py`, which are still
+  stubs.
 - Consider enriching `src/data/run_eda.py::_render_attempt`'s human-audit
   diagrams with Bank ID and per-edge typology labels (advisor feedback
   #16.4) so the review is easier to reason about.

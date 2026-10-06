@@ -80,6 +80,7 @@ are unaffected.
 | B. Shift train to Sep 2–5 → Sep 7 | 39 / 115,405 | Yes |
 | C. Stack two train snapshots (1–4→6 and 2–5→7) | 122 rows (119 accounts) / 511,056 | Yes |
 | D. Keep windows; in every snapshot, drop accounts (both classes) with no transactions in the last 3 days of the observation window | 77 / 265,870 | No |
+| E. Do not count self-transfers as inbound/outbound evidence (see below) | 46 / 141,324 | No |
 
 Effect of D on every snapshot (last 3 days = Sep 2–4 / 4–6 / 6–8):
 
@@ -92,7 +93,8 @@ Effect of D on every snapshot (last 3 days = Sep 2–4 / 4–6 / 6–8):
 The rule uses only transaction activity (no labels), is the same for both
 classes and all snapshots, and barely changes validation/test.
 
-Proposed: D (same rule for all snapshots). Not decided yet.
+Status: not decided. The choice is now between D and E (see the next
+section and "Comparison" below).
 
 #### Why these accounts pass the in+out check: self-transfers
 
@@ -107,11 +109,15 @@ decision.
   Credit Card 4,176, Cash 1,455, Wire 795.
 - Of the 129,781 quiet train label-0 accounts, 128,429 (99.0%) pass in+out
   only because of a self-transfer. Validation and test have none.
-- Excluding self-transfers from the in+out check instead of applying D would
-  reduce label 1 to 46 / 52 / 41 (from 83 / 55 / 41). Train loses 37
-  positives versus 6 under D.
-- Current position: keep counting self-transfers, because D already removes
-  the problem accounts. Open to team input.
+- Self-transfers are almost never laundering: 11 of the 5,177 laundering
+  transactions (0.2%). Every Reinvestment transaction (481,056) is a
+  self-transfer, and none is laundering.
+- In graph theory a self-loop counts toward both in-degree and out-degree,
+  which is what the code does. The in+out rule, however, is meant as
+  evidence of money flowing in from and out to other accounts.
+- At least one other HI-Small project drops self-transfer rows
+  ([Rutu-RD/aml-transaction-detection](https://github.com/Rutu-RD/aml-transaction-detection));
+  it is an individual project, not a peer-reviewed standard.
 
 Examples (all transactions of each account):
 
@@ -123,6 +129,26 @@ Examples (all transactions of each account):
   Sep 1–4, then receives laundering funds Sep 5 and forwards them Sep 6. It
   qualifies as an intermediary, but the observation window has almost
   nothing to predict from. D removes it.
+
+#### Comparison: D versus E
+
+| Snapshot | D: label 1 / 0 | E: label 1 / 0 |
+|---|---|---|
+| Train | 77 / 265,870 | 46 / 141,324 |
+| Validation | 55 / 84,434 | 52 / 82,360 |
+| Test | 41 / 84,275 | 41 / 82,216 |
+
+- **E** fixes the root cause with one rule, and it also removes the Sep 1
+  problem: adding D on top of E changes only about 1,000 label-0 accounts.
+  The cost is 31 more lost train positives than D. Those positives show only
+  a self-transfer in the observation window (like `80B8C9580`), so they give
+  the model almost nothing to learn from.
+- **D** keeps more positives but adds a second rule and leaves the
+  self-transfer gap in place.
+- Leaning: E (more principled). To be confirmed with the advisor.
+- The same gap exists in `src/labels/build_proxy.py` (lines 172–174), so the
+  full-period EDA labels (735 positives) also count self-transfers. If E is
+  chosen, decide whether to rebuild that table too.
 
 #### What the dataset paper says
 
@@ -145,10 +171,13 @@ source paper):
 
 All numbers come from `notebooks/02_eda.ipynb` Part 2 step 5 (5.1 daily
 transactions, 5.2 quiet accounts by label, 5.3 self-transfers, 5.4
-examples). Team input needed on:
+examples). The label code is `src/labels/snapshot.py`; both open rules are
+options (`count_self_transfers=False` gives E, `recent_activity_days=3`
+gives D), and `tests/test_snapshot_labels.py` pins the counts for each.
+Team input needed on:
 
-1. Choose A, B, C, or D (proposed: D for all snapshots).
-2. Should self-transfers count toward the in+out check?
+1. D or E (leaning E, to be confirmed with the advisor on 2026-10-07).
+2. If E: rebuild the full-period EDA label table as well?
 3. Any better fix for the Sep 1 start-up effect.
 
 ## Reproducibility
