@@ -44,12 +44,14 @@ It is not used as modeling labels.
 ## Snapshot (modeling) labels
 
 Rule: `docs/labeling_protocol.md` Section 3.1. Windows: `configs/data.yml`.
-Built in `notebooks/02_eda.ipynb` Part 2, step 4 (2026-10-06). Not yet moved
-into `src/labels/`.
+Built by `src/labels/snapshot.py` (`build_all_snapshot_labels`, default
+options); counts are pinned in `tests/test_snapshot_labels.py`. The first
+version lives in `notebooks/02_eda.ipynb` Part 2, step 4, which does not
+exclude shared account numbers (train label 0 = 395,651 there).
 
 | Snapshot | Observation window | Label day | Qualified in horizon | In+out in window | Label 1 | Label 0 | Prevalence |
 |---|---|---|---:|---:|---:|---:|---:|
-| Train | Sep 1–4 | Sep 6 | 91 | 398,606 | 83 | 395,651 | 0.0210% |
+| Train | Sep 1–4 | Sep 6 | 91 | 398,606 | 83 | 395,647 | 0.0210% |
 | Validation | Sep 3–6 | Sep 8 | 109 | 86,040 | 55 | 84,512 | 0.0650% |
 | Test | Sep 5–8 | Sep 10 | 92 | 85,964 | 41 | 84,362 | 0.0486% |
 
@@ -59,6 +61,12 @@ into `src/labels/`.
 - Accounts with both directions in the window that appear in some laundering
   attempt but did not qualify on the label day are unlabeled
   (2,872 / 1,473 / 1,561).
+- Shared account numbers: 8 account numbers occur at more than one bank
+  (also visible in `HI-Small_accounts.csv`: 518,581 rows, 518,573 unique
+  numbers). Labels are keyed by account number, so these would merge two real
+  accounts. They are left unlabeled (none is in a laundering attempt; this
+  removes 4 train label-0 accounts). Revisit if moving to LI-Small or larger
+  variants, where a bank + account key may be needed.
 - Checks passed: account IDs are unique within each snapshot, and no account
   is both 1 and 0.
 - Positives are few, so validation and test metrics will be noisy.
@@ -76,17 +84,21 @@ are unaffected.
 
 | Option | Train label 1 / 0 | Config change |
 |---|---|---|
-| A. Keep as is | 83 / 395,651 | No |
-| B. Shift train to Sep 2–5 → Sep 7 | 39 / 115,405 | Yes |
-| C. Stack two train snapshots (1–4→6 and 2–5→7) | 122 rows (119 accounts) / 511,056 | Yes |
-| D. Keep windows; in every snapshot, drop accounts (both classes) with no transactions in the last 3 days of the observation window | 77 / 265,870 | No |
-| E. Do not count self-transfers as inbound/outbound evidence (see below) | 46 / 141,324 | No |
+| A. Keep as is | 83 / 395,647 | No |
+| B. Shift train to Sep 2–5 → Sep 7 | 39 / 115,405* | Yes |
+| C. Stack two train snapshots (1–4→6 and 2–5→7) | 122 rows (119 accounts) / 511,056* | Yes |
+| D. Keep windows; in every snapshot, drop accounts (both classes) with no transactions in the last 3 days of the observation window | 77 / 265,866 | No |
+| E. Ignore self-transfers, both as in/out evidence and when finding intermediaries (see below) | 45 / 141,321 | No |
+| E + C. E with two stacked train snapshots | 85 rows (82 accounts) / 254,023 | Yes |
+
+\* Counted before shared account numbers were excluded (may differ by a few
+label-0 accounts).
 
 Effect of D on every snapshot (last 3 days = Sep 2–4 / 4–6 / 6–8):
 
 | Snapshot | Label 1 before → after | Label 0 before → after | Label 0 removed |
 |---|---|---|---:|
-| Train | 83 → 77 | 395,651 → 265,870 | 32.8% |
+| Train | 83 → 77 | 395,647 → 265,866 | 32.8% |
 | Validation | 55 → 55 | 84,512 → 84,434 | 0.1% |
 | Test | 41 → 41 | 84,362 → 84,275 | 0.1% |
 
@@ -128,27 +140,40 @@ Examples (all transactions of each account):
 - `80B8C9580`, train label 1: only a Sep 1 self-transfer (Reinvestment) in
   Sep 1–4, then receives laundering funds Sep 5 and forwards them Sep 6. It
   qualifies as an intermediary, but the observation window has almost
-  nothing to predict from. D removes it.
+  nothing to predict from. D and E both remove it. (This is an extreme case;
+  most positives lost under E have more activity, see the comparison below.)
 
 #### Comparison: D versus E
 
 | Snapshot | D: label 1 / 0 | E: label 1 / 0 |
 |---|---|---|
-| Train | 77 / 265,870 | 46 / 141,324 |
+| Train | 77 / 265,866 | 45 / 141,321 |
 | Validation | 55 / 84,434 | 52 / 82,360 |
 | Test | 41 / 84,275 | 41 / 82,216 |
 
 - **E** fixes the root cause with one rule, and it also removes the Sep 1
   problem: adding D on top of E changes only about 1,000 label-0 accounts.
-  The cost is 31 more lost train positives than D. Those positives show only
-  a self-transfer in the observation window (like `80B8C9580`), so they give
-  the model almost nothing to learn from.
+- E also ignores the 11 self-transfers inside laundering attempts when
+  deciding who is an intermediary, since a self-transfer does not forward
+  money. This changes one train positive (46 → 45). Attempt membership
+  still uses the full attempts, so no attempt account becomes label 0.
+- Cost of E: 32 fewer train positives than D. These accounts are real
+  intermediaries in `Patterns.txt`, and most do have activity in the window
+  (median ~7 transaction sides). Of the 37 lost versus the current rule, 33
+  have no outbound transfer to another account in Sep 1–4 and 8 have no
+  inbound transfer from another account (4 have neither). They become
+  unlabeled, not label 0, because they fail the same in+out rule that label
+  0 must pass. Relaxing the rule only for positives would reopen the
+  shortcut the rule exists to prevent.
 - **D** keeps more positives but adds a second rule and leaves the
   self-transfer gap in place.
+- If train positives are too few under E, add a second train snapshot (E + C
+  above: 85 positive rows). This needs a `configs/data.yml` change.
 - Leaning: E (more principled). To be confirmed with the advisor.
-- The same gap exists in `src/labels/build_proxy.py` (lines 172–174), so the
-  full-period EDA labels (735 positives) also count self-transfers. If E is
-  chosen, decide whether to rebuild that table too.
+- `src/labels/build_proxy.py` (lines 172–174) has the same gap in its in+out
+  check. In the full-period EDA table this affects the label-0 count
+  (399,454) but not the 735 positives, which come from `Patterns.txt` alone.
+  If E is chosen, decide whether to rebuild that table.
 
 #### What the dataset paper says
 

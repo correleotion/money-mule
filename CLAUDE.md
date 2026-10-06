@@ -381,13 +381,38 @@ this section as work progresses — most recent at the bottom).
     - Altman et al., NeurIPS 2023 (payment formats, currencies);
     - industry red-flag write-ups (round amounts; weaker sources).
 
+24. **Label code hardened (2026-10-06, commit d837eb6).** Two changes:
+    - With `count_self_transfers=False`, `src/labels/snapshot.py` also
+      drops the 11 self-transfers inside laundering attempts when finding
+      intermediaries. Attempt membership still uses the full attempts.
+      E is now 45 / 52 / 41.
+    - 8 account numbers occur at more than one bank (labels are keyed by
+      account number), so `build_all_snapshot_labels` leaves them unlabeled
+      via `ambiguous_account_numbers()`. Callers must pass the `From Bank` /
+      `To Bank` columns.
+    Current counts (label 1 / label 0, train; validation and test
+    unchanged):
+    - default 83 / 395,647;
+    - D 77 / 265,866;
+    - E 45 / 141,321;
+    - E + second train snapshot (Sep 2-5 → Sep 7): 85 rows (82 accounts) /
+      254,023.
+    The 37 positives lost under E are real intermediaries. Most have window
+    activity (median ~7 transaction sides) but lack a transfer to or from
+    another account. They are unlabeled, not label 0. This corrects the
+    earlier claim that they had "nothing to learn from". Items #21-22 keep
+    their original numbers as history. `reports/proxy_label_summary.md` has
+    the current ones.
+
 ## Current blockers (as of 2026-10-06)
 
 1. **Final snapshot label rule: D or E (train labels are provisional until
    decided).** See `reports/proxy_label_summary.md`, "Open issue" and
    "Comparison: D versus E". Leaning E (do not count self-transfers),
    which is more principled and fixes Sep 1 with one rule. D keeps more
-   train positives (77 vs 46). To be asked to the advisor on 2026-10-07.
+   train positives (77 vs 45; item #24). E plus a second train snapshot
+   gives 85 positive rows but needs a config change. To be asked to the
+   advisor on 2026-10-07.
    Code is not blocked: both rules are options in `src/labels/snapshot.py`.
    After the decision:
    - set the option defaults in `src/labels/snapshot.py`;
