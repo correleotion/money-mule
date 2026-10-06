@@ -94,6 +94,63 @@ classes and all snapshots, and barely changes validation/test.
 
 Proposed: D (same rule for all snapshots). Not decided yet.
 
+#### Why these accounts pass the in+out check: self-transfers
+
+The in+out check marks an account as inbound if it appears as a receiver and
+as outbound if it appears as a sender. A self-transfer (sender = receiver)
+satisfies both with one transaction, even though no money moves to another
+account. The code does not handle this case on purpose; it was not a team
+decision.
+
+- Self-transfers: 591,212 of 5,078,345 transactions (11.6%). By payment
+  format: Reinvestment 481,056, ACH 71,347, Bitcoin 26,317, Cheque 6,066,
+  Credit Card 4,176, Cash 1,455, Wire 795.
+- Of the 129,781 quiet train label-0 accounts, 128,429 (99.0%) pass in+out
+  only because of a self-transfer. Validation and test have none.
+- Excluding self-transfers from the in+out check instead of applying D would
+  reduce label 1 to 46 / 52 / 41 (from 83 / 55 / 41). Train loses 37
+  positives versus 6 under D.
+- Current position: keep counting self-transfers, because D already removes
+  the problem accounts. Open to team input.
+
+Examples (all transactions of each account):
+
+- `80004A040`, train label 0: Sep 1 self-transfer (Reinvestment) plus one
+  Cheque out on Sep 1, nothing else. D removes it.
+- `800042A10`, train label 0: four transactions on Sep 2 (two self-transfer
+  ACH, two out). D keeps it.
+- `80B8C9580`, train label 1: only a Sep 1 self-transfer (Reinvestment) in
+  Sep 1–4, then receives laundering funds Sep 5 and forwards them Sep 6. It
+  qualifies as an intermediary, but the observation window has almost
+  nothing to predict from. D removes it.
+
+#### What the dataset paper says
+
+Altman et al., "Realistic Synthetic Financial Transactions for Anti-Money
+Laundering Models", NeurIPS 2023 Datasets and Benchmarks (the IBM AMLworld
+source paper):
+
+- HI-Small spans 10 days (Table 4), matching Sep 1–10.
+- The authors use a 60/20/20 temporal train/validation/test split over
+  transactions, for transaction-level classification (not account-level
+  ranking). Their train split would also contain Sep 1.
+- Payment formats, including Reinvestment, are counted (Table 5) but not
+  explained. Self-transfers and a start-up spike are not mentioned. Asked
+  about errors or noise, the authors answer "Not to the knowledge of the
+  authors." The Sep 1 spike and the self-transfer effect are therefore our
+  own observations, and calling Reinvestment "returns credited to the same
+  account" is our interpretation.
+
+#### Reproduce and help
+
+All numbers come from `notebooks/02_eda.ipynb` Part 2 step 5 (5.1 daily
+transactions, 5.2 quiet accounts by label, 5.3 self-transfers, 5.4
+examples). Team input needed on:
+
+1. Choose A, B, C, or D (proposed: D for all snapshots).
+2. Should self-transfers count toward the in+out check?
+3. Any better fix for the Sep 1 start-up effect.
+
 ## Reproducibility
 
 Output MD5: `cf15e844f1b294b2a6dc031f0675a4dd`

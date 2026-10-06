@@ -347,6 +347,13 @@ this section as work progresses — most recent at the bottom).
    tests and the move into `src/labels/` should wait. Validation and test
    labels (55 / 41 positives) are not affected.
    - Proposed: D for all snapshots (see item #21).
+   - Related open question: self-transfers (sender = receiver, 11.6% of
+     transactions, mostly Reinvestment) count as both inbound and outbound.
+     99% of the quiet train label-0 accounts pass in+out only this way.
+     Current position: keep counting them, because D removes the problem
+     accounts. Details, examples, and what the NeurIPS 2023 dataset paper
+     does and does not say are in the same report section. Evidence is in
+     notebook Part 2 step 5.
    - B or C means editing the frozen `configs/data.yml`.
    - D means adding one rule to `docs/labeling_protocol.md` §3.1 and to the
      notebook step 4.
