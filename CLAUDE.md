@@ -404,6 +404,21 @@ this section as work progresses — most recent at the bottom).
     their original numbers as history. `reports/proxy_label_summary.md` has
     the current ones.
 
+25. **Option E adopted (2026-10-06).** The user decided not to wait for the
+    advisor.
+    - `src/labels/snapshot.py` now defaults to `count_self_transfers=False`.
+      Labels are 45 / 52 / 41 positives and 141,321 / 82,360 / 82,216
+      label 0.
+    - `docs/labeling_protocol.md` §3.1 is amended: in/out must be with
+      another account (decision 3: self-transfers; decision 4: shared
+      account numbers). The reason is recorded as "a self-transfer does not
+      forward money", not model performance.
+    - `tests/test_snapshot_labels.py` was deleted as agreed.
+    - Advisor update for 2026-10-07 covers labels done, feature definitions,
+      USD rates, and references. It asks one question: are 45 train
+      positives enough, or should a second train snapshot be added (85
+      rows)?
+
 ## Current blockers (as of 2026-10-06)
 
 1. **E adopted, awaiting advisor confirmation (2026-10-07).**
