@@ -70,12 +70,14 @@ Proxy-positive ไม่ได้หมายถึงบัญชีม้า�
 | กลุ่ม | จำนวนบัญชี |
 |---|---:|
 | Positive | 735 |
-| Negative/unknown | 399,454 |
-| Insufficient observability | 112,456 |
+| Negative/unknown | 164,923 |
+| Insufficient observability | 346,987 |
 | Laundering non-intermediary | 2,435 |
 | รวม | 515,080 |
 
-Positive prevalence ในกลุ่มที่มี numeric label เท่ากับ **0.1837%** ผลลัพธ์อยู่ที่ `data/processed/HI-Small_proxy_labels.csv` ซึ่งเป็นไฟล์ gitignored
+Positive prevalence ในกลุ่มที่มี numeric label เท่ากับ **0.4437%** ผลลัพธ์อยู่ที่ `data/processed/HI-Small_proxy_labels.csv` ซึ่งเป็นไฟล์ gitignored
+
+อัปเดต 2026-10-06: สร้างใหม่โดยไม่นับการโอนเข้าบัญชีตัวเองเป็นเงินเข้า-ออก (`docs/labeling_protocol.md` §3.1 ข้อ 3) ทำให้ negative/unknown ลดจาก 399,454 เป็น 164,923 ส่วน positive 735 บัญชีเป็นชุดเดิม รายละเอียดอยู่ใน `reports/eda_decisions.md` หัวข้อ "Found after EDA"
 
 ตัวเลขเหล่านี้อ้างจากรายงานที่มีอยู่ ไม่ใช่ผลรันใหม่จากการจัดทำเอกสารนี้ ตารางเต็มช่วงข้อมูลใช้สำหรับ EDA/audit และไม่ควรนำไปใช้เป็น modeling labels โดยตรง
 

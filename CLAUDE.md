@@ -419,6 +419,25 @@ this section as work progresses — most recent at the bottom).
       positives enough, or should a second train snapshot be added (85
       rows)?
 
+26. **EDA corrected for self-transfers and currencies (2026-10-06).**
+    - `src/labels/build_proxy.py` applies the same self-transfer rule as
+      the snapshot labels, through shared helpers
+      `without_self_transfers` and `attempts_without_self_transfers`.
+      `--count-self-transfers` restores the old rule. Accounts with only
+      self-transfers stay in the table as insufficiently observed.
+    - The full-period table was rebuilt: 735 positives (same accounts),
+      164,923 negative/unknown (was 399,454), and 346,987 insufficiently
+      observed. The new MD5 is in `reports/proxy_label_summary.md`.
+    - New `src/data/currency.py` (`usd_rates`, `add_usd_amounts`) converts
+      amounts to USD. `run_eda.py` uses it, and `reports/figures/` was
+      regenerated; the human-audit pack was left untouched.
+    - Key consequence: positives and negatives now look similar on basic
+      activity. Median total transactions are 29 vs 34, and median inbound
+      totals are ~84k vs ~94k USD. The old "positives are more active"
+      finding was an artifact.
+    - Recorded in `reports/eda_decisions.md` ("Found after EDA").
+      `docs/proxy_label_plan.md` §5 is updated.
+
 ## Current blockers (as of 2026-10-06)
 
 1. **E adopted, awaiting advisor confirmation (2026-10-07).**
@@ -472,15 +491,11 @@ order:
 6. Then the temporal and behavioral features (`docs/feature_dictionary.md`
    §2–3) and baselines E0–E2 (`PLAN.md` §7).
 
-EDA fixes (moved up 2026-10-06; these should have been caught in EDA):
-- ~~Rebuild the full-period EDA label table with the E rule~~. Done: in
-  `build_proxy.py`, label 0 went from 399,454 to 164,923 and the 735
-  positives are unchanged.
-- `run_eda.py`: convert amounts to USD before the amount plots and
-  per-account totals (they currently mix 15 currencies).
-- Record both findings in `reports/eda_decisions.md` as "found after EDA".
-  Also update the 399,454 figures there and in `docs/proxy_label_plan.md`
-  §5.
+EDA fixes: all done 2026-10-06 (item #26). Remaining follow-up:
+- if the slides (Canva deck) use `account_activity_by_label.png` or
+  `amount_distribution.png`, replace them with the regenerated figures.
+  Also change any claim that positives are "more active" or "move more
+  money".
 
 ## Next steps (as of this writing)
 
