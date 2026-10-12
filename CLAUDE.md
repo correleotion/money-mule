@@ -61,10 +61,11 @@ database.
 - `app/streamlit_app.py` — dashboard stub, already carries the required
   limitations disclaimer text (`PLAN.md` Section 14) — keep that text
   verbatim wherever the dashboard surfaces a risk score.
-- `tests/` — `tests/test_data_validation.py` is implemented (4 passing
-  tests, auto-skip if `data/raw/` isn't populated). The other three
-  (leakage/split/label) are still stubs, to be filled in alongside their
-  corresponding `src/` modules.
+- `tests/` — data validation, labels/splits, transaction/graph/temporal
+  features, preprocessing and visualization are implemented. Latest completed
+  suite: 29 passed, 1 skipped (optional full-period label CSV unavailable),
+  one visualization font warning. Data-dependent tests skip if raw files
+  are unavailable; these counts describe the local 2026-10-12 run.
 - `reports/` — `dataset_gate.md` (Week 1 checklist — **scored, PASS 10/10**
   on HI-Small and LI-Small), `eda_decisions.md`, `final_report.md`,
   `experiment_results.csv` (still templates/empty).
@@ -130,7 +131,9 @@ Quickstart.
 ## Progress log
 
 Chronological summary of what has actually been done in this repo (update
-this section as work progresses — most recent at the bottom).
+this section as work progresses — most recent at the bottom). Older counts,
+TODOs and open decisions describe their historical date; use the current
+status and next-session sections for active work.
 
 1. **Initial commit** (pre-existing): `CONCEPT.md` + base `.vscode/.gitignore`.
 2. **Repo scaffold created**: full directory/file layout per `PLAN.md`
@@ -541,108 +544,87 @@ this section as work progresses — most recent at the bottom).
     mean gap 52,180 seconds. Its outflows precede inflows, so no FIFO match
     exists in this observation window; missing holding time is expected.
 
-## Current blockers (as of 2026-10-06; see items 28–32 for newer implementation status)
+33. **FE baseline committed and pushed (2026-10-12).**
+    Commit `68bb6c4` (`feat: add cutoff-safe feature engineering and model
+    inputs`) was pushed to `origin/main`. It includes code, tests, notebook,
+    feature definitions, reports and the example graph PNG. Raw/processed
+    data, NPZ inputs and preprocessing pickle files remain gitignored and
+    must be regenerated locally. This handoff refresh is a separate documentation-only change following
+    the FE implementation commit.
 
-1. **E adopted, awaiting advisor confirmation (2026-10-07).**
-   - E (ignore self-transfers) is now the default in
-     `src/labels/snapshot.py` and is recorded in `docs/labeling_protocol.md`
-     §3.1 (decision 3).
-   - Labels: 45 / 52 / 41 positives. If the advisor disagrees, set
-     `count_self_transfers=True` (original rule) or use
-     `recent_activity_days=3` (D).
-   - `tests/test_snapshot_labels.py` was deleted as agreed.
-   - Still open:
-     - full-period `build_proxy.py` and EDA fixes are complete (item 26);
-     - whether to add a second train snapshot (E + C, 85 positive rows),
-       which needs a config change.
-2. **Few positives (limitation, not fixable by rule changes).** With 45 / 52
-   / 41 positives, validation and test metrics will be noisy. Plan: report
-   bootstrap confidence intervals, and use LI-Small or longer horizons as
-   robustness checks.
-3. **Confirm the teammate has the 2026-10-05 correction.** The in+out rule
-   uses the observation window only, not "all data before cutoff". An
-   earlier message pointed to `docs/proxy_label_plan.md` line 41; the
-   correct reference is the window rule in `labeling_protocol.md` §3.1.
+## Current status (2026-10-12)
 
-## Next session — start here (updated 2026-10-12)
+**FE baseline is ready for modeling; no model has been trained.**
 
-Transaction, temporal/behavioral, initial Account graph features and model inputs
-are complete (items 28–32). Preprocessing is fitted and saved on train only.
-Next: compare transaction-only (33), E3 temporal/behavioral (67), and initial
-E4a with six Account graph features (73), using the same temporal split.
-Extend Entity/Bank relations for E4b afterward. Remaining planned centrality
-and community features have not been implemented.
-No graph may use
-Patterns, typology, Is Laundering, or proxy labels as feature inputs.
-The advisor answer and second train snapshot decision below remain open.
-Steps 2–5 below are historical and now complete.
+| Feature set | Numeric inputs | Status |
+|---|---:|---|
+| Transaction | 33 | Implemented and run on all snapshots |
+| Transaction + six Account graph features | 39 | Implemented and run |
+| Transaction + temporal/behavioral (E3 baseline) | 67 | Implemented and run |
+| Transaction + temporal/behavioral + Account graph (initial E4a) | 73 | Implemented and run |
+| Entity/Bank KG extension (E4b) | Not defined yet | Pending |
 
-Labels are done (option E). The project is in Week 3 (features). Steps in
-order:
+Snapshot rows / positives: train 141,366 / 45; validation 82,412 / 52;
+test 82,257 / 41. Option E and the dates in `configs/data.yml` are unchanged.
+Preprocessing selects explicit feature columns, separates account IDs/labels,
+and fits median imputation + StandardScaler on train only. Validation/test
+use transform only. Saved matrices were read back and are finite.
 
-1. **Record the advisor's answer (2026-10-07).**
-   - If the advisor confirms E: mark "confirmed" in
-     `docs/labeling_protocol.md` §3.1 decision 3 and in
-     `reports/proxy_label_summary.md`.
-   - If not: switch `count_self_transfers` in `src/labels/snapshot.py` and
-     update the same docs.
-   - If the advisor wants more train positives: add a second train
-     snapshot to `configs/data.yml` (obs Sep 2–5 → label Sep 7; E gives 85
-     positive rows) and update `tests/test_splits.py`.
-2. **`notebooks/03_features.ipynb` step 3**: convert amounts to USD with
-   `usd_rate`, then split each snapshot's window into inbound, outbound
-   (other accounts only), and self-transfers.
-3. **Step 4**: compute the 23 transaction features (32 columns) per
-   snapshot as defined in `docs/feature_dictionary.md` §1. Check one
-   account by hand (e.g. `8001419A0`: in 250.12 USD, out 43,621.27 USD in
-   train).
-4. **Step 5**: join features with `build_all_snapshot_labels()` to get one
-   table per snapshot (rows = labeled accounts).
-5. **Port to `src/features/transaction.py`** and implement
-   `tests/test_feature_cutoffs.py`: no feature may use data after
-   `observation_end`.
-6. Then the temporal and behavioral features (`docs/feature_dictionary.md`
-   §2–3) and baselines E0–E2 (`PLAN.md` §7).
+Evidence:
+- `reports/transaction_feature_summary.md`
+- `reports/graph_feature_summary.md`
+- `reports/model_input_summary.md`
+- `reports/temporal_behavior_summary.md`
 
-EDA fixes: all done 2026-10-06 (item #26). Remaining follow-up:
-- if the slides (Canva deck) use `account_activity_by_label.png` or
-  `amount_distribution.png`, replace them with the regenerated figures.
-  Also change any claim that positives are "more active" or "move more
-  money".
+Reproduce from repo root with project `.venv` and local HI-Small raw files:
+run `notebooks/03_features.ipynb` in order, steps 1–10. It generates snapshot
+CSV tables, four feature-set NPZs per split (12 total), four train-fitted
+preprocessing pipelines and the example ego graph PNG. NPZ files contain
+X, y, account_ids and feature_names; read with `allow_pickle=False`.
+Load preprocessing pickle files only from trusted local runs.
+Validate with `.venv/bin/python -m pytest -q`; latest completed result is
+29 passed, 1 skipped, one existing visualization font warning.
 
-## Next steps (as of this writing)
+## Open decisions and limitations
 
-Week 1 is done (gate passed). Moving into Week 2 per `PLAN.md` Section 15
-and the team plan in Section 17:
+- **Advisor confirmation:** the repository does not yet record an answer
+  to the planned 2026-10-07 discussion. E is adopted, not blocked pending
+  approval. Do not invent advisor sign-off or silently change the rule.
+- **Second train snapshot:** adding Sep 2–5 observation → Sep 7 label remains
+  undecided; proposed result is 85 positive rows / 82 accounts. No config
+  change has been made. Current training still has 45 positives.
+- **Small positive sample:** ranking metrics will be noisy; report uncertainty
+  and preserve validation/test prevalence. No benefit from graph or temporal
+  features has been established before model comparisons.
+- **FIFO is a proxy:** opening balance/provenance are unknown, matching is
+  censored at cutoff, and same-time outflows precede inflows. Duration/forwarding
+  thresholds and split/dormancy indicators are design hypotheses. Behavioral
+  features overlap structural label rules and need the documented E5 ablation.
+  `pass_through_ratio` duplicates `forwarded_within_24h`; account for this when
+  selecting features and interpreting importance.
+- **Remaining FE:** Entity/Bank relations and additional planned centrality,
+  community and neighborhood features are not implemented. No GNN or graph
+  database is required for the current baseline.
+- **Slides:** check for stale EDA figures/claims. Current full-period medians
+  are 7 vs 6 counterparties and 29 vs 34 transactions; the previous
+  "positives are more active/move more money" claim was an artifact.
 
-- **A (Data & Labeling Lead)**: labels done with option E (item #25); see
-  "Next session" above. Plan §10 step 5 (temporal boundaries) is done on
-  the label side. Transaction and initial Account graph features are complete;
-  temporal/behavioral features are also complete; Entity/Bank KG features remain pending.
-- **A also owns features (no B, item #23)**: see "Next session" above.
-- **References**: `docs/references.md` maps each design decision to its
-  sources, with a "checked" status for each. Open gaps:
-  - window lengths;
-  - Option-B per-typology rules (team design plus human audit);
-  - self-transfer handling;
-  - rounded amounts.
-  Cite these in the final report's methods section.
-- Consider enriching `src/data/run_eda.py::_render_attempt`'s human-audit
-  diagrams with Bank ID and per-edge typology labels (advisor feedback
-  #16.4) so the review is easier to reason about.
-- Implement the documented Knowledge Graph schema in
-  `src/features/network.py`: cutoff-safe Account transaction edges plus
-  Entity ownership and Bank membership relationships. Add
-  `neighborhood_risk_score` to the `docs/labeling_protocol.md` Section 4
-  leakage-check table before using it.
-- Extend `docs/feature_dictionary.md` with Entity/Bank KG feature definitions
-  and lineage, then run E3 -> E4a -> E4b to measure incremental value.
-- **B (Feature Engineer)**: role is vacant; A covers it (see above).
-- **C (Modeling & Evaluation)**: can start `src/evaluation/metrics.py`
-  (PR-AUC, Precision/Recall/Lift@K) independent of data/features.
-- **D (Explainability & Product)**: can start the `app/streamlit_app.py`
-  layout/skeleton without real data yet.
-- Start EDA (`notebooks/02_eda.ipynb`) — currently an empty notebook, but
-  `src/data/validate.py`'s output already gives a lot of the numbers an
-  EDA notebook would otherwise compute from scratch (node/edge counts,
-  typology counts, negative-account ratio, time range).
+## Next session — start here
+
+1. Review `PLAN.md` Sections 7–10 and `configs/experiments.yml`, then implement
+   baseline training in `src/models/train.py` and ranking metrics in
+   `src/evaluation/metrics.py` (currently stubs).
+2. Start with Logistic Regression; compare 33-column transaction, 67-column E3
+   and 73-column initial E4a inputs with the same temporal split. The 39-column
+   set is an optional direct transaction-versus-graph comparison. Keep fitted
+   preprocessing unchanged; use class weighting only in training if needed.
+3. Choose hyperparameters and operating K on validation using PR-AUC and
+   Precision/Recall/Lift@K; evaluate test only after freezing the choices.
+   Run the planned behavioral/rule-adjacent E5 and uncertainty checks.
+4. Inspect accounts whose rank changes, using the one-hop visualization.
+   Document reasons and limits, then define Entity/Bank features for E4b.
+
+No feature inputs may include Patterns, typology, attempt membership,
+Is Laundering, proxy labels, raw identifiers or transactions after the
+observation cutoff. IDs are join keys only. A still covers Feature Engineer B
+(vacant); C owns modeling/evaluation, D explainability/product per PLAN §17.
