@@ -229,6 +229,7 @@ feature, and the ablation (E5) used to test it:
 | Label-rule component | Overlapping feature? | Tested via |
 |-----------------------|------------------------|------------|
 | Inbound-before-outbound structural role | Temporal sequencing features | E5 |
+| Strict inflow-before-outflow intermediary role | FIFO pass-through/forwarding, holding-time quantiles, retained share, fan/split/consolidation indicators; observation ledger only, no attempt metadata | Exclude the full behavioral group in E5; thresholds remain design choices |
 | At least one inbound and one outbound for negative eligibility | Transaction counts/degrees | Apply to both classes; verify via E5 |
 | Laundering-attempt membership and qualifying typology metadata | Forbidden as predictive inputs | Feature-lineage check + E5 |
 

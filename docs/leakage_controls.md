@@ -38,6 +38,10 @@ artifacts reveal the label.
 - `tests/test_feature_cutoffs.py` — asserts no feature uses post-cutoff data.
 - `tests/test_splits.py` — asserts temporal ordering of train/val/test and
   embargo gap.
+- `tests/test_temporal_behavior.py` — observation bounds, strict earlier-inflow
+  FIFO matching, no fund reuse, hidden-field independence and censoring at cutoff.
+  Opening balance is unknown and set to zero for this proxy; future inflows or
+  outflows are never used to complete a match.
 - **Label-shuffle test**: shuffling labels must collapse PR-AUC to near
   chance level; run as part of the robustness suite (`src/evaluation/robustness.py`).
 

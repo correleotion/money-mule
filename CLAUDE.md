@@ -51,9 +51,10 @@ database.
 - `src/` — pipeline code, one module per `PLAN.md` responsibility
   (data / labels / features / models / evaluation / visualization).
   **`src/data/parse_patterns.py`, `src/data/validate.py`, and
-  `src/labels/build_proxy.py` are implemented and tested on HI-Small.** Feature,
-  model, evaluation, and visualization modules are still **stub only**
-  (docstring + `# TODO`), no logic implemented.
+  `src/labels/build_proxy.py` are implemented and tested on HI-Small.**
+  Transaction, temporal/behavioral, six Account graph features, preprocessing
+  and ego-network rendering are implemented (items 28–32). Model training and
+  evaluation remain stubs; additional network/KG features remain planned.
   `src/features/network.py` owns both Account-to-Account network features
   and typed Entity/Bank Knowledge Graph features, with cutoff-safe graph
   construction.
@@ -467,7 +468,80 @@ this section as work progresses — most recent at the bottom).
     transactions. Replace `account_activity_by_label.png` and
     `amount_distribution.png` with the regenerated versions.
 
-## Current blockers (as of 2026-10-06)
+28. **Transaction feature baseline implemented and verified (2026-10-12).**
+    `src/features/transaction.py` implements `transaction_features` and
+    `build_transaction_tables`. The 23 definitions expand to **33 columns**,
+    because actual HI-Small data includes a seventh format, Reinvestment,
+    omitted from the earlier 32-column estimate. USD rates use only train
+    observation data and are frozen for validation/test. Only observation
+    transactions enter aggregates; self-transfers are counted separately.
+    `notebooks/03_features.ipynb` steps 3–5 call the shared implementation,
+    join Option-E labels, and write gitignored snapshot CSVs.
+    Real-data run: train 141,366 rows (45 positive), validation 82,412
+    (52 positive), test 82,257 (41 positive), each with account_id, label,
+    and 33 features. Independent ledger check for train account 8001419A0:
+    inbound 250.117178 USD, outbound 43,621.291289 USD; both match.
+    Full test suite: 15 passed, 1 skipped. Feature tests cover
+    post-cutoff exclusion, hidden-label independence, USD conversion,
+    train-only FX, self-only/empty windows, and one-to-one label joins.
+    Network/temporal features and model comparisons remain unimplemented.
+
+29. **NetworkX Account graph baseline implemented (2026-10-12).**
+    `src/features/network.py` builds bank/account-keyed directed graphs from
+    observation windows, retaining unlabeled neighbors and aggregating repeated
+    transfers. Self-loops are removed; frozen train FX rates are reused.
+    Six features: unique inbound/outbound/all counterparties, fan_imbalance,
+    reciprocal_edge_share, and weak component_size. Notebook 03 step 6 joins
+    these to transaction tables and writes three gitignored CSVs (39 features
+    plus account_id and label). Rows/positives remain unchanged.
+    Real-data counts, independent ledger check, timing (11.16 / 6.29 / 7.34
+    seconds including CSV) and process peak RSS (2.367 GiB, not graph-only)
+    are in `reports/graph_feature_summary.md`. Full suite: 18 passed, 1 skipped
+    because the optional processed full-period label CSV is unavailable.
+    Entity/Bank KG relations and trained-model comparisons remain pending.
+
+30. **Real-data ego graph visualization added (2026-10-12).**
+    `src/visualization/network_view.py::render_ego_graph` renders the focal
+    account and immediate incoming/outgoing counterparties, retaining edges
+    between those nodes. Notebook 03 step 7 demonstrates train account
+    8001419A0 (Bank 020). The verified PNG is
+    `reports/figures/account_8001419A0_train_graph.png`; arrows show direction,
+    edge labels show transfer counts and sender-paid USD, and dark color marks
+    only the focal account, not risk. Two incoming and one outgoing
+    counterparties match the feature check. Renderer test passed; the PNG was
+    visually inspected. Large neighborhoods need filtering before use.
+
+31. **Model-input preparation completed (2026-10-12).**
+    `src/models/preprocessing.py` selects explicit 33/39-column baselines,
+    separates X/y/account IDs, and fits median imputation + StandardScaler
+    on train only. Notebook 03 step 8 saves six NPZ input files plus two
+    trusted-local preprocessing pipelines under gitignored data/processed.
+    All outputs were read back: finite X, matching IDs/labels across baselines,
+    and unchanged 45/52/41 positives. Actual labeled features have no NaNs;
+    train-only imputation and all-missing handling are tested safeguards.
+    Full suite: 22 passed, 1 skipped, one visualization font warning.
+    See `reports/model_input_summary.md`. No model was trained.
+
+32. **Temporal/behavioral baseline implemented (2026-10-12).**
+    `src/features/temporal_behavior.py` implements 17 temporal + 17 behavioral
+    columns (34 total). Dictionary definitions and design thresholds are now
+    explicit. FIFO is a strictly earlier-inflow, USD-weighted proxy with no
+    fund reuse or unknown opening balance; same-time outflows come first.
+    All computation is observation-only; rates are frozen on train. Late
+    inflows are censored at cutoff. Behavioral group is flagged for E5.
+    Notebook 03 steps 9–10 write three all-features tables (73 inputs plus
+    ID/label) and model-ready 67/73-column matrices, with train-only imputation
+    and scaling. Real-data rows/positives unchanged; missing TB values were
+    55,260 / 11,700 / 5,988 before imputation. All saved X matrices are finite
+    after preprocessing. See `reports/temporal_behavior_summary.md`.
+    FIFO provenance and indicator thresholds remain hypotheses requiring
+    sensitivity tests; no model was trained. Entity/Bank KG work is pending.
+    Full suite: 29 passed, 1 skipped, one existing visualization font warning.
+    Independent train ledger check: 8001419A0 has 4 transactions, 1/day and
+    mean gap 52,180 seconds. Its outflows precede inflows, so no FIFO match
+    exists in this observation window; missing holding time is expected.
+
+## Current blockers (as of 2026-10-06; see items 28–32 for newer implementation status)
 
 1. **E adopted, awaiting advisor confirmation (2026-10-07).**
    - E (ignore self-transfers) is now the default in
@@ -478,8 +552,7 @@ this section as work progresses — most recent at the bottom).
      `recent_activity_days=3` (D).
    - `tests/test_snapshot_labels.py` was deleted as agreed.
    - Still open:
-     - whether to fix `build_proxy.py` (lines 172–174) and rebuild the
-       full-period EDA table; only its label-0 count changes;
+     - full-period `build_proxy.py` and EDA fixes are complete (item 26);
      - whether to add a second train snapshot (E + C, 85 positive rows),
        which needs a config change.
 2. **Few positives (limitation, not fixable by rule changes).** With 45 / 52
@@ -491,7 +564,18 @@ this section as work progresses — most recent at the bottom).
    earlier message pointed to `docs/proxy_label_plan.md` line 41; the
    correct reference is the window rule in `labeling_protocol.md` §3.1.
 
-## Next session — start here (written 2026-10-06)
+## Next session — start here (updated 2026-10-12)
+
+Transaction, temporal/behavioral, initial Account graph features and model inputs
+are complete (items 28–32). Preprocessing is fitted and saved on train only.
+Next: compare transaction-only (33), E3 temporal/behavioral (67), and initial
+E4a with six Account graph features (73), using the same temporal split.
+Extend Entity/Bank relations for E4b afterward. Remaining planned centrality
+and community features have not been implemented.
+No graph may use
+Patterns, typology, Is Laundering, or proxy labels as feature inputs.
+The advisor answer and second train snapshot decision below remain open.
+Steps 2–5 below are historical and now complete.
 
 Labels are done (option E). The project is in Week 3 (features). Steps in
 order:
@@ -533,8 +617,8 @@ and the team plan in Section 17:
 
 - **A (Data & Labeling Lead)**: labels done with option E (item #25); see
   "Next session" above. Plan §10 step 5 (temporal boundaries) is done on
-  the label side. The feature side waits on `src/features/` and
-  `tests/test_feature_cutoffs.py`, which are still stubs.
+  the label side. Transaction and initial Account graph features are complete;
+  temporal/behavioral features are also complete; Entity/Bank KG features remain pending.
 - **A also owns features (no B, item #23)**: see "Next session" above.
 - **References**: `docs/references.md` maps each design decision to its
   sources, with a "checked" status for each. Open gaps:

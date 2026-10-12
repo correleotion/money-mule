@@ -20,10 +20,17 @@ Conventions for this section (decided 2026-10-06):
   `self_transfer_count`.
 - **Amounts:** inbound uses `Amount Received`, outbound uses `Amount Paid`,
   both converted to US dollars (USD). HI-Small has 15 currencies, so raw
-  amounts are not comparable. Rates are derived from cross-currency
-  transactions (method to be fixed and documented in the module).
+  amounts are not comparable. Rates are median implied USD rates from cross-currency
+  transactions up to the train observation end, frozen for every snapshot
+  (`src/data/currency.py`).
 - **Empty groups:** an account with no inbound (or outbound) transactions
   gets count 0, total 0, and missing (NaN) for mean/median/max/std/quantiles.
+- **Output:** 23 feature definitions expand to 33 numeric columns. Reinvestment
+  is the seventh payment format observed in HI-Small. Format/cross-currency/
+  rounded shares and concentration are NaN with no external transactions;
+  concentration is also NaN when total USD volume is zero. Std uses sample
+  standard deviation, with 0 for one transaction. Counterparties use bank +
+  account keys; account_id remains a join key, excluded from model inputs.
 - Never used as inputs: `Is Laundering`, account/entity IDs, bank IDs as
   raw codes, and anything from `Patterns.txt` (see
   `docs/leakage_controls.md`).
@@ -52,7 +59,7 @@ Conventions for this section (decided 2026-10-06):
 | net_flow | inbound_total − outbound_total | USD | observation | transaction.py | low | A |
 | abs_total_flow | inbound_total + outbound_total | USD | observation | transaction.py | low | A |
 | in_out_amount_ratio | (inbound_total + 1) / (outbound_total + 1); the +1 avoids division by zero | ratio | observation | transaction.py | low | A |
-| txn_type_channel_proportions | Share of the account's inbound + outbound transactions in each Payment Format, one column per format (`format_share_ach`, `format_share_cheque`, `format_share_cash`, `format_share_credit_card`, `format_share_wire`, `format_share_bitcoin`) | share 0–1 | observation | transaction.py | low | A |
+| txn_type_channel_proportions | Share of the account's inbound + outbound transactions in each Payment Format, one column per format (`format_share_ach`, `format_share_cheque`, `format_share_cash`, `format_share_credit_card`, `format_share_wire`, `format_share_bitcoin`, `format_share_reinvestment`) | share 0–1 | observation | transaction.py | low | A |
 | currency_count | Number of distinct currencies the account paid or received in | count | observation | transaction.py | low | A |
 | cross_currency_share | Share of inbound + outbound transactions whose paid and received currencies differ | share 0–1 | observation | transaction.py | low | A |
 | rounded_amount_share | Share of inbound + outbound transactions whose amount in its original currency is a whole multiple of 100 | share 0–1 | observation | transaction.py | low | A |
@@ -63,47 +70,96 @@ Conventions for this section (decided 2026-10-06):
 
 ## 2. Temporal features (`src/features/temporal_behavior.py`)
 
+Implemented 2026-10-12: 17 temporal + 17 behavioral columns. External transfers
+only, with the same account-number self-transfer exclusion as Option E.
+Each snapshot uses its inclusive observation window; USD rates are frozen from
+train. Optional account selection reduces computation but does not remove
+counterparty evidence. Shared-bank account numbers must be excluded first.
+Times use the dataset clock without assuming a real-world timezone. All time
+values below are seconds. Empty/undefined duration statistics are NaN.
+
+
 | Feature | Definition | Unit | Window | Source | Leakage risk | Owner |
 |---------|------------|------|--------|--------|---------------|-------|
-| txn_per_hour | velocity | | | | | |
-| txn_per_day | velocity | | | | | |
-| max_txn_10min | | | | | | |
-| max_txn_1h | | | | | | |
-| max_txn_24h | | | | | | |
-| mean_inter_arrival | | | | | | |
-| median_inter_arrival | | | | | | |
-| min_inter_arrival | | | | | | |
-| burstiness | (std_gap - mean_gap) / (std_gap + mean_gap) | | | | | |
-| active_hours_share | | | | | | |
-| active_days_share | | | | | | |
-| night_share | | | | | | |
-| weekend_share | | | | | | |
-| recency_inbound | | | | | | |
-| recency_outbound | | | | | | |
-| time_of_day_entropy | | | | | | |
-| recent_vs_earlier_window_change | | | | | | |
+| txn_per_hour | External transaction sides / full window hours | count/hour | observation | temporal_behavior.py | low; observation only | A |
+| txn_per_day | External transaction sides / full window days | count/day | observation | temporal_behavior.py | low; observation only | A |
+| max_txn_10min | Max count in a closed rolling 600-second interval; all ties included | count | observation | temporal_behavior.py | low; observation only | A |
+| max_txn_1h | Max count in a closed rolling 3600-second interval | count | observation | temporal_behavior.py | low; observation only | A |
+| max_txn_24h | Max count in a closed rolling 86400-second interval | count | observation | temporal_behavior.py | low; observation only | A |
+| mean_inter_arrival | Mean gap between sorted transaction sides; NaN with fewer than 2 | seconds | observation | temporal_behavior.py | low; observation only | A |
+| median_inter_arrival | Median gap between transaction sides | seconds | observation | temporal_behavior.py | low; observation only | A |
+| min_inter_arrival | Minimum gap between transaction sides; ties give zero | seconds | observation | temporal_behavior.py | low; observation only | A |
+| burstiness | (population std gap − mean gap) / (std + mean); 0 with no usable gap | ratio -1–1 | observation | temporal_behavior.py | low; observation only | A |
+| active_hours_share | Distinct occupied calendar-hour bins / calendar-hour bins touched by window | share | observation | temporal_behavior.py | low; observation only | A |
+| active_days_share | Distinct active calendar dates / calendar dates touched by window | share | observation | temporal_behavior.py | low; observation only | A |
+| night_share | Share of transaction sides at 00:00–05:59 in dataset clock | share | observation | temporal_behavior.py | low; observation only | A |
+| weekend_share | Share of transaction sides on Saturday/Sunday | share | observation | temporal_behavior.py | low; observation only | A |
+| recency_inbound | Observation end minus last inbound timestamp; NaN if absent | seconds | observation | temporal_behavior.py | low; observation only | A |
+| recency_outbound | Observation end minus last outbound timestamp; NaN if absent | seconds | observation | temporal_behavior.py | low; observation only | A |
+| time_of_day_entropy | Shannon entropy of 24 hour-of-day shares, divided by ln(24) | index 0–1 | observation | temporal_behavior.py | low; observation only | A |
+| recent_vs_earlier_window_change | (second-half side count + 1) / (first-half count + 1); equal-duration halves | ratio | observation | temporal_behavior.py | low; observation only | A |
 
 ## 3. Behavioral / pass-through features (`src/features/temporal_behavior.py`)
 
 | Feature | Definition | Unit | Window | Source | Leakage risk | Owner |
 |---------|------------|------|--------|--------|---------------|-------|
-| inflow_outflow_ratio | out_value / (in_value + epsilon) | | | | | |
-| pass_through_ratio | outgoing value within delta_t / incoming value | | | | | |
-| holding_time_median | | | | | | |
-| holding_time_quantiles | | | | | | |
-| forwarded_within_10min | | | | | | |
-| forwarded_within_1h | | | | | | |
-| forwarded_within_24h | | | | | | |
-| retained_amount_share | | | | | | |
-| fan_in_to_fan_out_indicator | | | | | | |
-| balance_proxy_volatility | | | | | | |
-| new_counterparty_rate | | | | | | |
-| counterparty_churn | | | | | | |
-| dormancy_to_burst_indicator | | | | | | |
-| near_equal_split_indicator | | | | | | |
-| consolidation_indicator | | | | | | |
+| inflow_outflow_ratio | Outbound USD / (inbound USD + 1 USD) | ratio | observation | temporal_behavior.py | needs-review (E5; rule-adjacent) | A |
+| pass_through_ratio | FIFO-matched USD forwarded within 24h / inbound USD; alias of forwarded_within_24h | share | observation | temporal_behavior.py | needs-review (E5; rule-adjacent) | A |
+| holding_time_median | USD-weighted median duration of FIFO matches; NaN without matches | seconds | observation | temporal_behavior.py | needs-review (E5; rule-adjacent) | A |
+| holding_time_quantiles | USD-weighted p25/p75/p90 durations: holding_time_p25/p75/p90; first cumulative weight reaching percentile | seconds | observation | temporal_behavior.py | needs-review (E5; rule-adjacent) | A |
+| forwarded_within_10min | FIFO-matched USD with hold ≤600s / all inbound USD | share | observation | temporal_behavior.py | needs-review (E5; rule-adjacent) | A |
+| forwarded_within_1h | FIFO-matched USD with hold ≤3600s / all inbound USD | share | observation | temporal_behavior.py | needs-review (E5; rule-adjacent) | A |
+| forwarded_within_24h | FIFO-matched USD with hold ≤86400s / all inbound USD | share | observation | temporal_behavior.py | needs-review (E5; rule-adjacent) | A |
+| retained_amount_share | 1 − all FIFO-matched USD / inbound USD; unmatched in-window inflow, not balance | share | observation | temporal_behavior.py | needs-review (E5; rule-adjacent) | A |
+| fan_in_to_fan_out_indicator | FIFO allocations involve ≥2 distinct source counterparties and ≥2 destination counterparties | 0/1 | observation | temporal_behavior.py | needs-review (E5; rule-adjacent) | A |
+| balance_proxy_volatility | Population std of cumulative signed USD after each event, starting at zero; may go negative | USD | observation | temporal_behavior.py | needs-review (E5; rule-adjacent) | A |
+| new_counterparty_rate | Second-half counterparties unseen in first half / second-half counterparties; 0 if none | share | observation | temporal_behavior.py | needs-review (E5; rule-adjacent) | A |
+| counterparty_churn | Symmetric difference of half-window counterparty sets / their union | share | observation | temporal_behavior.py | needs-review (E5; rule-adjacent) | A |
+| dormancy_to_burst_indicator | At least 24h between observed events followed by ≥3 events in next closed 1h interval | 0/1 | observation | temporal_behavior.py | needs-review (E5; rule-adjacent) | A |
+| near_equal_split_indicator | A single FIFO inflow funds ≥2 distinct destination counterparties; matched allocation amounts have population CV ≤0.1 | 0/1 | observation | temporal_behavior.py | needs-review (E5; rule-adjacent) | A |
+| consolidation_indicator | One outgoing transaction is FIFO-funded by ≥2 distinct source counterparties | 0/1 | observation | temporal_behavior.py | needs-review (E5; rule-adjacent) | A |
+
+
+### FIFO proxy and design limits
+
+FIFO spends the oldest earlier observed inflow first, never reuses funds, and
+ignores unknown opening funds. Outflows at a timestamp are processed before
+inflows at the same timestamp, enforcing strict temporal order. Partial
+allocations are allowed; duration quantiles are weighted by allocated USD.
+Inbound ties retain ledger order. Funds are fungible: allocations are a
+modeling convention, not proof of actual provenance or true holding time.
+
+No future horizon is borrowed to complete a match: late-window inflows are
+right-censored. Zero inbound value gives NaN forwarding/retention shares.
+The 24h default, night hours, half-window split, dormancy threshold and split
+CV threshold are explicit project design choices, not validated AML cutoffs.
+These indicators are hypotheses pending sensitivity tests; they do not alter
+proxy labels. pass_through_ratio duplicates forwarded_within_24h by definition.
 
 ## 4. Network features (`src/features/network.py`)
+
+### Implemented Account graph projection (2026-10-12)
+
+- One NetworkX DiGraph per snapshot, using only its inclusive observation
+  window. Build on all observed accounts before selecting labeled rows.
+- Account node key: `(Bank ID, Account Number)` as strings. Self-only
+  accounts remain isolated nodes; transfers between distinct bank/account
+  keys are external transfers, even if their account numbers match.
+- Edge: sender → receiver, aggregated over the window. Attributes:
+  `txn_count`, `total_usd` (Amount Paid USD), and `total_received_usd`
+  (Amount Received USD). Self-loops are removed. USD rates are fitted on
+  train and frozen for all snapshots. This is an aggregated projection of
+  the temporal transfer schema in PLAN.md §6.1.
+- Bank IDs identify account nodes; Bank and Entity are not separate nodes
+  in this first implementation. No labels, Patterns, typology, or hidden
+  laundering fields enter the graph.
+- Join to existing transaction tables by account_id only after checking
+  uniqueness across bank nodes; ambiguous labeled IDs are rejected.
+  Existing Option-E labels already exclude globally shared account numbers.
+- Only the six features below are implemented; other rows remain planned.
+  in_degree/out_degree duplicate unique-counterparty counts in this simple
+  graph, so they are not emitted again. No component identifier is emitted.
+
 
 | Feature | Definition | Unit | Window | Source | Leakage risk | Owner |
 |---------|------------|------|--------|--------|---------------|-------|
@@ -111,19 +167,19 @@ Conventions for this section (decided 2026-10-06):
 | out_degree | | | | | | |
 | weighted_in_degree | | | | | | |
 | weighted_out_degree | | | | | | |
-| unique_inbound_counterparties | | | | | | |
-| unique_outbound_counterparties | | | | | | |
-| unique_all_counterparties | | | | | | |
+| unique_inbound_counterparties | Distinct predecessor bank/account nodes | count | observation | network.py | low; cutoff-only topology | A |
+| unique_outbound_counterparties | Distinct successor bank/account nodes | count | observation | network.py | low; cutoff-only topology | A |
+| unique_all_counterparties | Union of predecessors and successors | count | observation | network.py | low; cutoff-only topology | A |
 | degree_ratio | | | | | | |
-| fan_imbalance | | | | | | |
-| reciprocal_edge_share | | | | | | |
+| fan_imbalance | (outgoing counterparties − incoming counterparties) / (outgoing + incoming); 0 if isolated | ratio -1–1 | observation | network.py | low; cutoff-only topology | A |
+| reciprocal_edge_share | Share of unique counterparties present in both incoming and outgoing sets; 0 if isolated (unweighted) | share 0–1 | observation | network.py | low; cutoff-only topology | A |
 | two_hop_in_neighborhood_size | | | | | | |
 | two_hop_out_neighborhood_size | | | | | | |
 | clustering_coefficient | undirected projection | | | | | |
 | pagerank | | | | | | |
 | betweenness_centrality | or approximation | | | | | |
 | closeness_centrality | if meaningful | | | | | |
-| component_size | weak/strong | | | | | |
+| component_size | Number of account nodes in the weakly connected component, including the account itself | count | observation | network.py | low; cutoff-only topology | A |
 | community_id | non-identifying aggregate | | | | | |
 | within_community_edge_share | | | | | | |
 | cross_community_edge_share | | | | | | |

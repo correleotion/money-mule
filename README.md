@@ -24,7 +24,12 @@ Week 1 validation and the 40-attempt HI-Small human audit are complete. Week
 | `src/data/parse_patterns.py`, `src/data/validate.py` | Implemented and tested (`tests/test_data_validation.py`) |
 | `src/labels/build_proxy.py` | Option B implemented and tested on HI-Small; 735 proxy-positive accounts |
 | Week 2 EDA | Reproducible tables/plots generated; 40-attempt HI-Small human review signed off (40 agreements, 0 disagreements, 0 corrections) |
-| Feature, model, evaluation, visualization modules | Stubs only (docstring + TODO), no implementation |
+| Transaction features | Implemented: 33 columns, train-only USD rates, snapshot label joins; notebook 03 writes snapshot CSVs |
+| Account graph features | NetworkX snapshot graphs; six topology features joined to transaction tables via notebook 03 |
+| Temporal/behavioral features | 34 columns; observation-only timing and FIFO proxy, notebook 03 steps 9–10 |
+| Model inputs | Train-only imputation/scaling; 33/39/67/73-column X, separate labels and account IDs; notebook 03 |
+| Visualization | One-hop account graph PNG via notebook 03 step 7 |
+| Model training, evaluation modules | Stubs only (docstring + TODO), no implementation |
 | Dataset Medium/Large variants (31M-180M rows) | Not downloaded; available on demand |
 
 ## Repository layout
