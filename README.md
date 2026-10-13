@@ -29,7 +29,7 @@ Week 1 validation and the 40-attempt HI-Small human audit are complete. Week
 | Temporal/behavioral features | 34 columns; observation-only timing and FIFO proxy, notebook 03 steps 9–10 |
 | Model inputs | Train-only imputation/scaling; 33/39/67/73-column X, separate labels and account IDs; notebook 03 |
 | Visualization | One-hop account graph PNG via notebook 03 step 7 |
-| Model training, evaluation modules | Stubs only (docstring + TODO), no implementation |
+| Model training, evaluation modules | L2 Logistic Regression: baseline vs positive bootstrap vs SMOTE; validation AP and Precision/Recall/Lift@K |
 | Dataset Medium/Large variants (31M-180M rows) | Not downloaded; available on demand |
 
 ## Repository layout
@@ -80,5 +80,64 @@ Dataset re-download (requires a Kaggle account + `~/.kaggle/kaggle.json`):
   -f HI-Small_Trans.csv -p data/raw
 ```
 
-Next step: run proxy-label construction on HI-Small, review its prevalence and
-typology breakdown, and complete the Week 2 EDA artifacts.
+## Positive resampling comparison
+
+After running `notebooks/03_features.ipynb`, run
+`notebooks/05_resampling_comparison.ipynb` with the project `.venv` kernel,
+or from the repository root on Windows:
+
+```powershell
+.venv\Scripts\python.exe -m src.models.train
+```
+
+Configuration: `configs/resampling.yml`. The first comparison uses 33 transaction
+features and L2 Logistic Regression, with no class weighting. It compares the
+original train set against positive sampling with replacement (called bootstrap
+here) and SMOTE at matching positive targets, across three C values and three
+random seeds. Preprocessing is fitted on the original train only, before sampling.
+Validation is never resampled; test is not loaded or scored.
+
+Results, scores, metadata and the selected local model are written under the
+gitignored `data/processed/resampling_comparison/`. Re-running replaces these
+outputs. `comparison.md` summarizes each method's best mean validation AP;
+`validation_summary.csv` includes all configurations and top-K metrics. AP means
+average precision, and seed variation is not a confidence interval. These scores
+measure recovery of proxy labels, not independently confirmed money mules.
+Bootstrap confidence intervals, other model families and final test evaluation
+remain pending. The follow-up below adds L1/L2 and label-shuffle diagnostics.
+
+## Feature and regularization follow-up
+
+Run `notebooks/06_feature_followup.ipynb`, or:
+
+```powershell
+.venv\Scripts\python.exe -m src.models.feature_followup
+```
+
+`configs/feature_followup.yml` defines the same baseline/bootstrap/SMOTE grid
+for 33, 67 and 73 inputs, with L1/L2, C=0.01/1 and three seeds. Sampler targets
+are 2,250 positive rows; max_iter=100 and a 20-second isolated fit timeout are
+shared compute budgets. Nonconverged/timed-out fits are recorded and excluded;
+a configuration must converge for every seed
+to be eligible. This is a preliminary bounded grid, not exhaustive tuning.
+
+The input audit checks IDs/labels against CSVs and across feature sets and
+reproduces the saved matrices by fitting preprocessing on train only. Positive
+rank files, coefficients, top-100 examples and five train-label shuffles per
+feature set are saved under gitignored `data/processed/feature_followup/`.
+Tied top-K scores use expected hits under random ordering, so label-sorted rows
+cannot inflate the metrics. Rank diagnostics include average/min/max tied ranks.
+The shuffle is a diagnostic, not proof of absence of leakage. Temporal/behavioral
+features require the planned rule-adjacent E5 ablation. Test stays untouched.
+
+## E5 and validation uncertainty
+
+Run `notebooks/07_robustness.ipynb` or
+`.venv\Scripts\python.exe -m src.models.robustness` after notebook 03.
+`configs/robustness.yml` defines the fixed-setting 67/64/48/46-input ablations,
+500 paired class-stratified validation-account bootstrap replicates and targeted
+longer-budget retries. This confidence-interval bootstrap is distinct from
+positive training oversampling. Intervals are conditional on frozen models and
+observed class counts and exclude model-selection and graph/time dependence.
+Outputs are gitignored under `data/processed/robustness/`; test is not evaluated.
+See `reports/robustness.md` for results and remaining limitations.

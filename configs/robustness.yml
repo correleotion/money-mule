@@ -1,0 +1,19 @@
+source_feature_set: transaction_temporal_behavior
+variants: [original, cleaned, e5, e5_cleaned]
+methods: [baseline, bootstrap, smote]
+target_positive_count: 2250
+C: 0.01
+penalty: l1
+seeds: [42, 43, 44]
+smote_k_neighbors: 5
+max_iter: 1000
+fit_timeout_seconds: 60
+capacity_k_values: [25, 50, 100]
+bootstrap_repeats: 500
+bootstrap_seed: 20261014
+patterns_path: data/raw/HI-Small_Patterns.txt
+data_config_path: configs/data.yml
+# Partial high-C settings that previously produced promising converged runs.
+retry_candidates:
+  - {feature_set: transaction_temporal_behavior, method: baseline, C: 1.0, penalty: l1}
+  - {feature_set: transaction_temporal_behavior_graph, method: smote, C: 1.0, penalty: l2}

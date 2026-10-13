@@ -552,9 +552,67 @@ status and next-session sections for active work.
     must be regenerated locally. This handoff refresh is a separate documentation-only change following
     the FE implementation commit.
 
-## Current status (2026-10-12)
+34. **Positive bootstrap/SMOTE comparison completed (2026-10-13).**
+    Notebook 03 outputs were generated locally. `src/models/train.py` now runs
+    validation-only L2 Logistic Regression on 33 transaction inputs: baseline,
+    positive RandomOverSampler (bootstrap with replacement), and SMOTE. Matching
+    sampler targets are 450/2,250 positives, with C=0.01/0.1/1 and seeds 42/43/44.
+    All 45 runs completed. Best mean validation AP: baseline 0.003435,
+    bootstrap 0.003516, SMOTE 0.003680; all runs have zero hits at K=25/50/100.
+    No test data was loaded/scored. Seed SD is not a confidence interval.
+    `src/evaluation/metrics.py` implements AP and Precision/Recall/Lift@K.
+    Settings: `configs/resampling.yml`; UI entry: notebook 05; report:
+    `reports/resampling_comparison.md`. Outputs and the selected model remain
+    gitignored. L1, other feature sets/models, label-shuffle checks and confidence
+    intervals are pending. The stale local full-period label CSV was backed up
+    and regenerated; this did not change modeling snapshot inputs.
 
-**FE baseline is ready for modeling; no model has been trained.**
+35. **Input/ranking audit and feature/L1/L2 comparison completed (2026-10-13).**
+    `src.models.feature_followup` and notebook 06 audit CSV/NPZ IDs, labels,
+    feature order and original-train-fitted transforms, then compare 33/67/73
+    inputs with baseline/bootstrap/SMOTE, L1/L2, C=0.01/1 and three seeds.
+    A tied-score evaluation defect was found: positive-first rows inflated
+    Top-K for constant-score L1 models. Metrics now use expected hits within
+    boundary ties; rank files include average/min/max tied ranks.
+    Completed 108 attempts: 74 successful, 34 timed out under the shared
+    max_iter=100 / 20-second fit budget. Only settings successful for every
+    seed are eligible. Best eligible: 67 inputs + SMOTE + L1, C=0.01, mean AP
+    0.062126, Top-100 hits=10 for each seed (Recall 19.23%); 21–23 active
+    coefficients. Best 33/73 inputs have mean AP 0.003680/0.053023 and mean
+    hits@100 0/9. All 15 train-label shuffles completed with lower AP than
+    actual-label fits, a diagnostic rather than proof of no leakage.
+    Saved scores were reproduced for all three feature sets. Full suite:
+    40 passed. Report: `reports/feature_followup.md`; settings:
+    `configs/feature_followup.yml`; detailed outputs under gitignored
+    `data/processed/feature_followup`. No test evaluation or new train
+    snapshot. E5, uncertainty checks and more real positives remain pending.
+
+36. **Initial E5, cleaning and uncertainty checks completed (2026-10-14).**
+    `src.models.robustness` and notebook 07 compare fixed L1/C=0.01 on original
+    67, cleaned 64, initial E5 48 and cleaned E5 46 inputs. E5 removes all 17
+    behavioral columns plus inbound/outbound counts flagged in the dictionary.
+    All 36 fits converged with max_iter=1,000 and a 60-second budget. SMOTE mean
+    AP: 0.062126 / 0.060239 / 0.088936 / 0.088880; hits@100: 10 / 10 / 11 / 11
+    in every seed. This is an initial tabular E5, not the future KG E4b ablation.
+    500 paired class-stratified validation-account bootstraps per variant show
+    wide conditional intervals; E5-minus-original AP interval crosses zero
+    (-0.013949 to +0.095057). Intervals exclude training/selection uncertainty
+    and network/time dependence. All six targeted high-C budget retries now
+    converged; no full repeat of the 34 timeouts was performed.
+    Post-hoc validation-horizon typologies show STACK (22/25 membership missed)
+    and CYCLE (13/15) remain main gaps; account memberships can overlap.
+    All 12 saved models reproduced their scores; full suite 44 passed, with
+    four focused robustness tests passing after final analysis edits.
+    Report: `reports/robustness.md`; config: `configs/robustness.yml`;
+    outputs under gitignored `data/processed/robustness/`. Train still has
+    45 real positives, labels unchanged, no new snapshot and no test scoring.
+
+## Current status (2026-10-14)
+
+**Initial tabular E5 and conditional uncertainty checks have been run on
+validation. E5 SMOTE + L1: 48 inputs, mean AP 0.088936, 11/52 positives in
+Top 100. Cleaned E5: 46 inputs, mean AP 0.088880, same Top-100 hits.
+Paired uncertainty does not establish superiority. No test evaluation.**
 
 | Feature set | Numeric inputs | Status |
 |---|---:|---|
@@ -611,13 +669,13 @@ Validate with `.venv/bin/python -m pytest -q`; latest completed result is
 
 ## Next session — start here
 
-1. Review `PLAN.md` Sections 7–10 and `configs/experiments.yml`, then implement
-   baseline training in `src/models/train.py` and ranking metrics in
-   `src/evaluation/metrics.py` (currently stubs).
-2. Start with Logistic Regression; compare 33-column transaction, 67-column E3
-   and 73-column initial E4a inputs with the same temporal split. The 39-column
-   set is an optional direct transaction-versus-graph comparison. Keep fitted
-   preprocessing unchanged; use class weighting only in training if needed.
+1. Review `reports/robustness.md` and `configs/robustness.yml`.
+   LR training and ranking metrics are implemented; other model families and
+   confidence intervals remain pending.
+2. Prioritize more real positive observations and additional temporal checks.
+   Initial tabular E5, conditional intervals and targeted larger-budget fits
+   are done. The proposed extra train snapshot remains a separate experiment;
+   keep the existing validation/test split and train-only preprocessing.
 3. Choose hyperparameters and operating K on validation using PR-AUC and
    Precision/Recall/Lift@K; evaluate test only after freezing the choices.
    Run the planned behavioral/rule-adjacent E5 and uncertainty checks.

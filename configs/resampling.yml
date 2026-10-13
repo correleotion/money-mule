@@ -1,0 +1,10 @@
+# Validation-only first round. Do not use test for model selection.
+feature_set: transaction
+methods: [baseline, bootstrap, smote]
+# Exact positive counts: 10x and 50x the current 45, same for both samplers.
+target_positive_counts: [450, 2250]
+c_values: [0.01, 0.1, 1.0]
+seeds: [42, 43, 44]
+smote_k_neighbors: 5
+max_iter: 2000
+capacity_k_values: [25, 50, 100]

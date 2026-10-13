@@ -1,0 +1,13 @@
+# Predeclared follow-up grid; same methods/budgets for every feature set.
+feature_sets: [transaction, transaction_temporal_behavior, transaction_temporal_behavior_graph]
+methods: [baseline, bootstrap, smote]
+target_positive_counts: [2250]
+c_values: [0.01, 1.0]
+penalties: [l1, l2]
+seeds: [42, 43, 44]
+smote_k_neighbors: 5
+# Shared compute budget; nonconverged fits are reported and excluded.
+max_iter: 100
+fit_timeout_seconds: 20
+capacity_k_values: [25, 50, 100]
+shuffle_seeds: [101, 102, 103, 104, 105]
