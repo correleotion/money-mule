@@ -695,12 +695,50 @@ Validate with `.venv/Scripts/python -m pytest -q` (Windows) or
 
 ## Open decisions and limitations
 
+- **E1 rule (undecided, 2026-10-15):** PLAN §7 says only "one transparent
+  rule". E1 ranks all validation accounts by one existing feature (higher =
+  review first) to test whether models beat what a bank would do without ML.
+  Pick the rule before seeing results. Candidates:
+
+  | Rule | Feature | Meaning | Use as primary? |
+  |---|---|---|---|
+  | A | `forwarded_within_24h` | Share of inbound USD forwarded within 24h | No: rule-adjacent to the label definition, inflates results; report only as a flagged reference |
+  | B | `unique_all_counterparties` | Distinct accounts sent to or received from | Recommended: not label-derived, easy to explain (EDA medians 7 vs 6) |
+  | C | `abs_total_flow` | Inbound + outbound USD | Possible, likely weak (EDA inbound medians ~84k vs ~94k) |
+
+  Proposed: B primary, A reported with a circularity note. Awaiting user choice.
 - **Advisor confirmation:** the repository does not yet record an answer
   to the planned 2026-10-07 discussion. E is adopted, not blocked pending
   approval. Do not invent advisor sign-off or silently change the rule.
 - **Second train snapshot:** adding Sep 2–5 observation → Sep 7 label remains
   undecided; proposed result is 85 positive rows / 82 accounts. No config
   change has been made. Current training still has 45 positives.
+  Rechecked 2026-10-15: `configs/data.yml` has one train snapshot and train
+  NPZ is 141,366 rows / 45 positives. SMOTE/class weight add no real data;
+  this snapshot is the only way to add real positives within Sep 1–10.
+
+  ```
+  Sep          1   2   3   4   5   6   7   8   9   10
+  Train        [obs x4     ]  emb lab
+  Train 2          [obs x4     ]  emb lab
+  Validation           [obs x4     ]  emb lab
+  Test                         [obs x4     ]  emb lab
+  ```
+
+  | | Current train | With train 2 |
+  |---|---:|---:|
+  | Positive rows | 45 | 85 (82 accounts) |
+  | Label 0 rows | 141,321 | ~254,023 |
+
+  No leakage: train-2 label day (Sep 7) precedes validation's (Sep 8);
+  validation/test rows are unchanged, so results stay comparable. Caveats:
+  3 positive accounts appear in both train snapshots (correlated rows);
+  preprocessing must be fit on both train snapshots combined; notebook 03
+  (~20–30 min) and all model experiments must be rerun, so report numbers
+  change. Files: `configs/data.yml` (add `train_2`), `tests/test_splits.py`,
+  notebook 03 (build and concatenate train_2), then rerun balance comparison
+  to test whether real extra positives help. Directly addresses the advisor's
+  "~2,000 rows not enough" point with real rather than synthetic positives.
 - **Small positive sample:** ranking metrics will be noisy; report uncertainty
   and preserve validation/test prevalence. No benefit from graph or temporal
   features has been established before model comparisons.
