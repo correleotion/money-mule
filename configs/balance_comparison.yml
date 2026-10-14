@@ -1,0 +1,16 @@
+# SMOTE vs class weight (advisor request, 2026-10-14). Validation only.
+source_feature_set: transaction_temporal_behavior
+variants: [original, e5]          # 67 and 48 inputs (see src/models/robustness.py)
+methods: [baseline, class_weight, bootstrap, smote]
+# Positive "mass" per level. Samplers create this many positive rows; class_weight
+# gives each of the 45 real positives weight = target / real positives, so both
+# reach the same positive:negative balance. 141,321 equals train negatives (1:1).
+target_positive_counts: [2250, 7066, 14132, 35330, 70661, 141321]
+C: 0.01
+penalty: l1
+seeds: [42, 43, 44]
+smote_k_neighbors: 5
+max_iter: 1000
+fit_timeout_seconds: 180
+capacity_k_values: [25, 50, 100]
+preprocessing_path: data/processed/HI-Small_transaction_temporal_behavior_preprocessing.pkl

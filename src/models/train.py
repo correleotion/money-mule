@@ -64,12 +64,12 @@ def resample_training(X, y, method, target_positive_count, seed, k_neighbors=5):
     return sampler.fit_resample(X, y)
 
 
-def fit_classifier(X, y, c, seed, max_iter, penalty="l2"):
+def fit_classifier(X, y, c, seed, max_iter, penalty="l2", class_weight=None):
     if penalty not in {"l1", "l2"}:
         raise ValueError("Expected l1 or l2 regularization")
     # sklearn 1.8+ uses l1_ratio for the penalty; older releases use penalty.
     params = {"C": c, "solver": "liblinear", "max_iter": max_iter,
-              "random_state": seed, "class_weight": None}
+              "random_state": seed, "class_weight": class_weight}
     if "l1_ratio" in inspect.signature(LogisticRegression).parameters:
         from packaging.version import Version
         if Version(sklearn.__version__) >= Version("1.8"):
@@ -85,9 +85,9 @@ def fit_classifier(X, y, c, seed, max_iter, penalty="l2"):
             return LogisticRegression(**params).fit(X, y)
 
 
-def _fit_worker(queue, X, y, c, seed, max_iter, penalty):
+def _fit_worker(queue, X, y, c, seed, max_iter, penalty, class_weight=None):
     try:
-        model = fit_classifier(X, y, c, seed, max_iter, penalty)
+        model = fit_classifier(X, y, c, seed, max_iter, penalty, class_weight)
         queue.put(("ok", model))
     except ConvergenceWarning as exc:
         queue.put(("nonconverged", str(exc)))
@@ -95,14 +95,16 @@ def _fit_worker(queue, X, y, c, seed, max_iter, penalty):
         queue.put(("error", repr(exc)))
 
 
-def fit_with_budget(X, y, c, seed, max_iter, penalty, timeout_seconds=None):
+def fit_with_budget(X, y, c, seed, max_iter, penalty, timeout_seconds=None, class_weight=None):
     """Optional process isolation provides a hard wall budget per model fit."""
     if timeout_seconds is None:
-        return fit_classifier(X, y, c, seed, max_iter, penalty)
+        if class_weight is None:
+            return fit_classifier(X, y, c, seed, max_iter, penalty)
+        return fit_classifier(X, y, c, seed, max_iter, penalty, class_weight)
     context = mp.get_context("spawn")
     queue = context.Queue()
     process = context.Process(target=_fit_worker,
-                              args=(queue, X, y, c, seed, max_iter, penalty))
+                              args=(queue, X, y, c, seed, max_iter, penalty, class_weight))
     process.start()
     try:
         try:
