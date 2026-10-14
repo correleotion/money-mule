@@ -607,12 +607,31 @@ status and next-session sections for active work.
     outputs under gitignored `data/processed/robustness/`. Train still has
     45 real positives, labels unchanged, no new snapshot and no test scoring.
 
+37. **Advisor balance questions answered: SMOTE vs class weight (2026-10-14).**
+    Advisor asked whether ~2,000 added rows are enough, whether more distorts
+    the model, and SMOTE vs class weight; macro F1 was dropped by the user
+    (ranking metrics stay primary). Notebook 03 was rerun locally (rows and
+    positives unchanged); imbalanced-learn was installed via `pip install -e .`.
+    `src/models/balance_comparison.py` compares baseline / class weight /
+    bootstrap / SMOTE at six matched levels (2,250 to 1:1; class weight =
+    level / 45) on 67 and E5 48 inputs, L1 C=0.01, three seeds: 114 fits,
+    all converged. `fit_classifier`/`fit_with_budget` take optional
+    `class_weight` (default unchanged). Best level is the smallest for every
+    method; AP falls as rows/weight rise (67 SMOTE 0.062 -> 0.017 at 1:1).
+    At 2,250, SMOTE leads (67: AP 0.062 / 10 hits@100 vs class weight 0.050 / 9;
+    48: 0.089 / 11 vs 0.046 / 10), not established without intervals.
+    Distortion: mean validation score 0.023 -> ~0.30, top-10 coefficient overlap
+    30-37% at 1:1; 100% of SMOTE rows have fractional whole-number columns.
+    Decision: RF/LightGBM use class weight tuned over low weights (1/5/10/50),
+    with SMOTE 2,250 as one comparison arm. Report: `reports/balance_comparison.md`;
+    config: `configs/balance_comparison.yml`. Full suite 47 passed. No test scoring.
+
 ## Current status (2026-10-14)
 
-**Initial tabular E5 and conditional uncertainty checks have been run on
-validation. E5 SMOTE + L1: 48 inputs, mean AP 0.088936, 11/52 positives in
-Top 100. Cleaned E5: 46 inputs, mean AP 0.088880, same Top-100 hits.
-Paired uncertainty does not establish superiority. No test evaluation.**
+**Imbalance handling chosen on LR validation: low class weight is the default
+for next models, SMOTE 2,250 as comparison; more oversampling hurts and
+distorts. Best LR so far: E5 48 inputs + SMOTE 2,250 + L1, mean AP 0.088936,
+11/52 positives in Top 100 (not shown superior). No test evaluation.**
 
 | Feature set | Numeric inputs | Status |
 |---|---:|---|
@@ -640,8 +659,8 @@ CSV tables, four feature-set NPZs per split (12 total), four train-fitted
 preprocessing pipelines and the example ego graph PNG. NPZ files contain
 X, y, account_ids and feature_names; read with `allow_pickle=False`.
 Load preprocessing pickle files only from trusted local runs.
-Validate with `.venv/bin/python -m pytest -q`; latest completed result is
-29 passed, 1 skipped, one existing visualization font warning.
+Validate with `.venv/Scripts/python -m pytest -q` (Windows) or
+`.venv/bin/python -m pytest -q`; latest completed result is 47 passed.
 
 ## Open decisions and limitations
 
@@ -669,16 +688,13 @@ Validate with `.venv/bin/python -m pytest -q`; latest completed result is
 
 ## Next session — start here
 
-1. Review `reports/robustness.md` and `configs/robustness.yml`.
-   LR training and ranking metrics are implemented; other model families and
-   confidence intervals remain pending.
-2. Prioritize more real positive observations and additional temporal checks.
-   Initial tabular E5, conditional intervals and targeted larger-budget fits
-   are done. The proposed extra train snapshot remains a separate experiment;
-   keep the existing validation/test split and train-only preprocessing.
+1. Review `reports/balance_comparison.md` and `reports/robustness.md`.
+2. Finish Week 4 (PLAN §15): E0 (random/prevalence) and E1 (one transparent
+   rule) baselines, then Random Forest and LightGBM on E2/E3 inputs with class
+   weight 1/5/10/50 tuned on validation plus SMOTE 2,250 as a comparison arm.
 3. Choose hyperparameters and operating K on validation using PR-AUC and
    Precision/Recall/Lift@K; evaluate test only after freezing the choices.
-   Run the planned behavioral/rule-adjacent E5 and uncertainty checks.
+   Optional: levels below 2,250; the extra train snapshot remains separate.
 4. Inspect accounts whose rank changes, using the one-hop visualization.
    Document reasons and limits, then define Entity/Bank features for E4b.
 
