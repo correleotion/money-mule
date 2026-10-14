@@ -626,6 +626,37 @@ status and next-session sections for active work.
     with SMOTE 2,250 as one comparison arm. Report: `reports/balance_comparison.md`;
     config: `configs/balance_comparison.yml`. Full suite 47 passed. No test scoring.
 
+    Summary tables for the advisor (validation, mean of 3 seeds, 52 positives):
+
+    | Advisor question | Answer |
+    |---|---|
+    | Are ~2,000 added rows enough? | More is worse; 2,250 best of tested levels |
+    | Does it distort the model? | Yes |
+    | SMOTE or class weight? | SMOTE slightly better, not established |
+    | Train / validation / test split? | Done; test untouched |
+
+    | 67-col SMOTE positives | AP | Hits@100 |
+    |---:|---:|---:|
+    | 2,250 | 0.062 | 10 |
+    | 7,066 | 0.039 | 8 |
+    | 14,132 | 0.027 | 7 |
+    | 35,330 | 0.024 | 4 |
+    | 70,661 | 0.022 | 4 |
+    | 141,321 (1:1) | 0.017 | 4 |
+
+    | Inputs, level 2,250 | Method | AP | Hits@100 |
+    |---|---|---:|---:|
+    | 67 | SMOTE | 0.062 | 10 |
+    | 67 | Class weight | 0.050 | 9 |
+    | 48 (E5) | SMOTE | 0.089 | 11 |
+    | 48 (E5) | Class weight | 0.046 | 10 |
+
+    | Distortion, 67 cols | 2,250 | 1:1 |
+    |---|---:|---:|
+    | Mean validation score (true prevalence 0.06%) | 0.023 | ~0.30 |
+    | Top-10 features unchanged vs 2,250 | 100% | 30–37% |
+    | SMOTE rows with impossible fractional counts | 100% | 100% |
+
 ## Current status (2026-10-14)
 
 **Imbalance handling chosen on LR validation: low class weight is the default
