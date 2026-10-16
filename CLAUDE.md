@@ -719,14 +719,58 @@ status and next-session sections for active work.
       replace the temporal validation; the train snapshot is wanted because 45
       real positives is the main weakness the user and the advisor both flag.
 
+39. **Learning curve over real train positives (2026-10-16).** Purpose: a cheap
+    check of whether more real positives would help, before anyone builds the
+    second train snapshot. `src/models/learning_curve.py`,
+    `configs/learning_curve.yml`, `tests/test_learning_curve.py`,
+    `reports/learning_curve.md`; outputs in gitignored
+    `data/processed/learning_curve/`. Fixed best-LR setting (E5 48 inputs, L1,
+    C=0.01, SMOTE 2,250); all train negatives kept; 15/25/35 positives with 10
+    random subsets each, 45 with seeds 42/43/44; preprocessing not refit per
+    subset; validation only; 33/33 fits converged.
+
+    | Train positives | Mean AP | AP range | Mean hits@100 |
+    |---:|---:|---|---:|
+    | 15 | 0.0392 | 0.0023-0.0855 | 5.9 |
+    | 25 | 0.0564 | 0.0178-0.1193 | 8.5 |
+    | 35 | 0.0684 | 0.0374-0.1166 | 9.8 |
+    | 45 | 0.0889 | 0.0733-0.1006 | 11.0 |
+
+    - The 45 level reproduces the earlier result exactly (AP 0.088936, 11 hits).
+    - **Pre-registered reading = "flat"** (rise 45 vs 25 = 0.0325, not above the
+      subset SD at 25 = 0.0375). Report this as the formal result.
+    - **The rule was badly designed** (SD of single runs instead of uncertainty of
+      a mean, so "still rising" was nearly impossible). Recorded as a design error,
+      not used to overturn the result. If a curve is rerun, pre-register a rule
+      based on the standard error or a paired comparison instead.
+    - **Descriptive, post hoc:** mean AP and hits@100 rise at every step and do
+      not level off at 45. Supporting evidence (not proof) that more real
+      positives help. Limits: all subsets come from the same 45 positives, and the
+      curve stops at 45 so it cannot size the gain at ~85.
+    - **Decision with the user:** the second train snapshot is the main next step
+      (not optional); a teammate will build it. No dataset change now (not LI, not
+      Medium); Medium only if, after train-2, results are still indistinguishable
+      from noise because validation/test have 52/41 positives (train-2 cannot fix
+      that, Medium could). Cheap first step for Medium: count attempts in
+      `HI-Medium_Patterns.txt` only.
+    - Bug found and fixed: `ranking_metrics` returns a `positives` key (validation
+      count) that overwrote the level column, so the first automatic summary was
+      wrong while per-run metrics were fine. The level column is now
+      `train_positives`; the run was repeated with the same seeds.
+    - Resources: the run used one CPU core and ~0.5 GB RAM; safe to run alongside
+      light work.
+
 ## Current status (2026-10-16)
 
 **Imbalance handling chosen on LR validation: low class weight is the default
 for next models, SMOTE 2,250 as comparison; more oversampling hurts and
 distorts. Best LR so far: E5 48 inputs + SMOTE 2,250 + L1, mean AP 0.088936,
 11/52 positives in Top 100 (not shown superior). E0/E1 baselines done
-(item 38): best LR is ~50x the E1 AP on validation. No test evaluation. Second
-train snapshot not implemented; train still has 45 real positives.**
+(item 38): best LR is ~50x the E1 AP on validation. Learning curve (item 39):
+AP rises with every added real positive up to 45 (formal pre-registered reading
+"flat", rule badly designed). Second train snapshot is the main next step, to be
+built by a teammate; not implemented yet, train still has 45 real positives. No
+test evaluation.**
 
 | Feature set | Numeric inputs | Status |
 |---|---:|---|
@@ -755,7 +799,8 @@ preprocessing pipelines and the example ego graph PNG. NPZ files contain
 X, y, account_ids and feature_names; read with `allow_pickle=False`.
 Load preprocessing pickle files only from trusted local runs.
 Validate with `.venv/Scripts/python -m pytest -q` (Windows) or
-`.venv/bin/python -m pytest -q`; latest completed result is 50 passed (2026-10-16).
+`.venv/bin/python -m pytest -q`; latest completed result is 52 passed (2026-10-16,
+after the learning-curve module).
 
 ## Open decisions and limitations
 
@@ -766,8 +811,9 @@ Validate with `.venv/Scripts/python -m pytest -q` (Windows) or
 - **Advisor confirmation:** the repository does not yet record an answer
   to the planned 2026-10-07 discussion. E is adopted, not blocked pending
   approval. Do not invent advisor sign-off or silently change the rule.
-- **Second train snapshot (planned, NOT implemented; the user chose to hand it
-  to a teammate, 2026-10-16).** Idea: add a train-2 snapshot (observation Sep 2-5,
+- **Second train snapshot (MAIN NEXT STEP, NOT implemented; a teammate will
+  build it, 2026-10-16). Supported by the learning curve (item 39): AP and
+  hits@100 rise at every step from 15 to 45 positives.** Idea: add a train-2 snapshot (observation Sep 2-5,
   embargo Sep 6, label Sep 7) so training has ~85 real positive rows (82
   accounts) instead of 45. SMOTE/class weight add no real data; this is the only
   way to add real positives inside Sep 1-10 without changing label rules or
@@ -881,9 +927,7 @@ Validate with `.venv/Scripts/python -m pytest -q` (Windows) or
     (same time window, graph neighbors) and gives ~9 positives per fold. Use it
     only to supplement hyperparameter selection (SMOTE/preprocessing must be
     inside each fold); keep the temporal validation/test as the main results.
-  - *Learning curve (cheap, optional):* train on 50/75/100% of the 45 positives
-    and see whether AP still rises with more data; a rough, noisy hint of whether
-    more real positives will help.
+  - *Learning curve:* done (item 39, `reports/learning_curve.md`).
   - *Option A for the label (E6, already pre-registered as a sensitivity run)*
     would add positives by counting non-intermediary endpoints, but changes the
     meaning of the label.
@@ -924,10 +968,13 @@ Validate with `.venv/Scripts/python -m pytest -q` (Windows) or
   start implementing after a discussion or advisor feedback until the user
   explicitly says to go ahead; answers to the user are in short Thai, one step at
   a time, with counts checked before claims.
-- **Uncommitted at time of writing:** `src/evaluation/baselines.py`,
-  `tests/test_baselines.py`, `reports/baselines.md` and this `CLAUDE.md` edit.
-  `notebooks/03_features.ipynb` was already modified before this session and was
-  not touched by the assistant; check `git diff` before committing it.
+- **Commit state (2026-10-16):** E0/E1 baselines and the first handoff update
+  were committed by the user (`bf573bd`, `d0abd56`). Uncommitted at time of
+  writing: `src/models/learning_curve.py`, `configs/learning_curve.yml`,
+  `tests/test_learning_curve.py`, `reports/learning_curve.md` and this
+  `CLAUDE.md` edit. The kernel-metadata-only change in
+  `notebooks/03_features.ipynb` (Python 3.12.4 -> 3.13.11) was not committed;
+  it carries no content.
 - **Data files:** raw and processed data are gitignored. If the machine is
   replaced, re-download HI-Small/LI-Small (README quickstart), run
   `notebooks/03_features.ipynb` steps 1-10, then notebooks 05-07 or the module
@@ -944,10 +991,10 @@ Validate with `.venv/Scripts/python -m pytest -q` (Windows) or
 
 1. Review `reports/baselines.md`, `reports/balance_comparison.md` and
    `reports/robustness.md`.
-2. Decide with the user whether to run the second train snapshot (see "Open
-   decisions"; confirm the pass criteria and the look-ahead caveat first). If
-   yes, implement it as listed there and apply the criteria. If not yet, keep it
-   in the report as the planned next step.
+2. Build the second train snapshot (decided; see "Open decisions" for the
+   step-by-step plan, the MD5 checks, the pass criteria and the look-ahead
+   caveat). Confirm the pass criteria with the user before running, then apply
+   them and report the result honestly, including "inconclusive".
 3. Random Forest and LightGBM on E2/E3 inputs with class weight 1/5/10/50 tuned on
    validation plus SMOTE 2,250 as a comparison arm, on the final training set
    (with train-2 if it was adopted, so models are not trained twice).
@@ -957,7 +1004,10 @@ Validate with `.venv/Scripts/python -m pytest -q` (Windows) or
 5. Inspect accounts whose rank changes, using the one-hop visualization; define
    Entity/Bank features for E4b (remember the simulator-artifact caveat); add
    SHAP-based reasons for rankings (advisor point 1).
-6. Update the slides if relevant (stale EDA numbers) and the report with the E0/E1 results.
+6. Update the slides if relevant (stale EDA numbers) and the report with the
+   E0/E1 and learning-curve results.
+7. Only if train-2 results are indistinguishable from noise: consider HI-Medium
+   (count attempts in its Patterns file first).
 
 No feature inputs may include Patterns, typology, attempt membership,
 Is Laundering, proxy labels, raw identifiers or transactions after the
