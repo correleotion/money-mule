@@ -838,11 +838,14 @@ after the learning-curve module).
   does NOT fix the small validation/test samples (52 and 41 positives), so a
   small improvement may not be distinguishable from noise. Honest expectation:
   the likely outcome is "inconclusive", not a clear win. This is why pass
-  criteria must be fixed before running (below).
+  criteria must be fixed before running (below). The snapshot is worth doing
+  regardless of the verdict: the final model should be trained on as many real
+  positives as possible. The criteria decide only whether a gain may be *claimed*.
 
-  **Pre-registered pass criteria (proposed by the assistant, not yet formally
-  accepted by the user; confirm or change them BEFORE running, then record the
-  final version in a report).**
+  **Pass criteria (decided by the user 2026-10-16; taken from PLAN §7 and §10,
+  which already require PR-AUC with bootstrap 95% confidence intervals and forbid
+  claiming a gain unless the frozen metrics improve consistently). Apply the same
+  rule to every comparison (train-2, RF/LightGBM vs LR, E3 -> E4a -> E4b).**
   - Layer 1, data must be correct (all required): (1) train-2 yields about 40
     positives (expected 85 rows total; investigate any big difference); (2)
     validation and test feature tables unchanged. MD5 of the files before any
@@ -857,14 +860,25 @@ after the learning-curve module).
   - Layer 2, model result, compared on the same validation with the fixed
     setting E5 48 inputs, L1, C=0.01, SMOTE 2,250, seeds 42/43/44. Reference:
     mean AP 0.088936, seed SD 0.014074, Hits@100 = 11 in every seed.
-    *Works:* mean AP up by more than ~0.014 AND Top-100 hits not below 11 AND
-    the same direction in every seed. *Inconclusive:* up by less than the SD, or
-    seeds disagree. *Did not work:* AP equal or lower and Top-100 not higher.
-    Also report (not as a pass condition, it is too strict with 52 positives) the
-    paired bootstrap interval of the AP difference.
-  - If it "did not work" with correct data, the bottleneck is probably features
-    or the proxy label, not sample size: go to E4b Entity/Bank features or
-    revisit the label rule. Medium would not help in that case.
+    Compute the paired, class-stratified validation-account bootstrap (500
+    draws) of the AP difference, new minus old, with the existing
+    `src/evaluation/uncertainty.py` (as in `reports/robustness.md`).
+    *Helps:* the 95% interval of the AP difference is entirely above zero AND
+    AP improves in every seed. *No evidence of a gain:* the interval crosses zero
+    (report it this way; it is a valid result, not a failure). *Worse:* the
+    interval is entirely below zero. Always also report the Top-100 hits.
+    "Every seed" is the assistant's reading of PLAN's "consistently"; PLAN does not
+    define it further.
+  - Withdrawn: an earlier draft used "mean AP up by more than ~0.014 (the seed
+    SD)". It had no source and ignored validation-sampling noise. Do not use it.
+  - Known limit: the bootstrap resamples validation accounts only and does not
+    refit models, so it excludes training variability; the every-seed condition
+    covers that roughly. With 52 validation positives, a small gain will most
+    likely read "no evidence of a gain". That alone does not justify Medium; see
+    the Medium bullet below.
+  - If the AP does not move or gets worse with correct data, the bottleneck is
+    probably features or the proxy label, not sample size: go to E4b Entity/Bank
+    features or revisit the label rule. Medium would not help in that case.
 
   **Known caveat (the earlier "no leakage" statement was too generous).**
   Train-2's label day (Sep 7) is after validation's observation end (Sep 6), so
@@ -916,9 +930,11 @@ after the learning-curve module).
     laundering transactions but spans only about 16 days (check). Cost: a large
     CSV in pandas (the Small notebook already peaks around 2.4 GiB RAM), rerun of
     everything, re-check of label rules and of the Sep 1 / tail issues. Cheap first
-    step: download only `HI-Medium_Patterns.txt` and count attempts. Signs that
-    justify it: seed results disagree in direction, the AP change is inside the
-    seed SD, or the bootstrap interval of the AP difference crosses zero.
+    step: download only `HI-Medium_Patterns.txt` and count attempts. Trigger
+    (PLAN §3, "pull on demand if Small-scale results warrant it"): one interval
+    crossing zero is not enough; consider Medium when the bootstrap intervals are
+    so wide that most research questions in PLAN §2 cannot be answered on Small.
+    Decide with the user/advisor, since it changes scope and schedule.
   - *Drop validation and use train + test only? No.* Validation is for choosing
     settings; choosing on test makes test results optimistic. Better: choose on
     validation, then refit on train + validation (positives 45 -> 97, or ~137 with
@@ -993,8 +1009,8 @@ after the learning-curve module).
    `reports/robustness.md`.
 2. Build the second train snapshot (decided; see "Open decisions" for the
    step-by-step plan, the MD5 checks, the pass criteria and the look-ahead
-   caveat). Confirm the pass criteria with the user before running, then apply
-   them and report the result honestly, including "inconclusive".
+   caveat). The pass criteria are decided (PLAN §7/§10 bootstrap rule); apply
+   them and report the result honestly, including "no evidence of a gain".
 3. Random Forest and LightGBM on E2/E3 inputs with class weight 1/5/10/50 tuned on
    validation plus SMOTE 2,250 as a comparison arm, on the final training set
    (with train-2 if it was adopted, so models are not trained twice).
