@@ -1,0 +1,21 @@
+# Learning curve over real train positives (2026-10-16). Validation only.
+# Question: does validation AP still rise as more of the 45 real positives are used?
+# Fixed setting = current best LR (reports/robustness.md): E5 48 inputs, L1, C=0.01,
+# SMOTE to 2,250 positive rows. All 141,321 train negatives are always kept.
+source_feature_set: transaction_temporal_behavior
+variant: e5
+positive_counts: [15, 25, 35, 45]
+subsets_per_level: 10        # random positive subsets per level (45 = all, uses seeds only)
+full_level_seeds: [42, 43, 44]
+subset_seed: 20261016
+method: smote
+target_positive_count: 2250
+smote_k_neighbors: 5
+C: 0.01
+penalty: l1
+max_iter: 1000
+fit_timeout_seconds: 120
+capacity_k_values: [25, 50, 100]
+# Reading rule fixed before running: "still rising" if mean AP at 45 exceeds mean AP
+# at 25 by more than the subset SD at 25 AND mean AP at 35 < mean AP at 45;
+# "flat" if |mean AP(45) - mean AP(25)| <= SD at 25; anything else is "unclear".
