@@ -657,12 +657,76 @@ status and next-session sections for active work.
     | Top-10 features unchanged vs 2,250 | 100% | 30–37% |
     | SMOTE rows with impossible fractional counts | 100% | 100% |
 
-## Current status (2026-10-14)
+38. **E0/E1 baselines done; paper reviewed; second
+    train snapshot discussed but NOT implemented (2026-10-16).** Nothing below
+    was committed by the assistant (the user makes their own commits; see
+    "Handoff notes for the next person").
+    - **E1 rule decided by the user:** B (`unique_all_counterparties`, higher =
+      review first) is the primary E1. ML models may use A
+      (`forwarded_within_24h`) as a feature (it is already in the 67/73 sets and
+      removed in E5); A is also reported alone as a flagged rule-adjacent
+      reference. Rule and direction were fixed before any result was seen.
+    - **Implemented:** `src/evaluation/baselines.py` (E0 = 1,000 random draws,
+      E1, reference), `tests/test_baselines.py` (3 tests), `reports/baselines.md`.
+      Validation only (82,412 accounts, 52 positives); test not loaded. Results:
+
+      | Ranking | AP | Hits@100 |
+      |---|---:|---:|
+      | E0 random | 0.00073 | 0.05 |
+      | E1 unique_all_counterparties | 0.00180 | 0 |
+      | Reference forwarded_within_24h | 0.00069 | 0.11 |
+      | Best LR (E5 48, SMOTE, L1; earlier result) | 0.0889 | 11 |
+
+      Reading: the best LR is ~50x the E1 AP and finds 11/52 in Top 100 where E1
+      finds 0. E1 has a weak signal overall (positives median 4 vs 3
+      counterparties) but its top-100 accounts are hubs, none positive. The
+      reference A alone is ~random, so no sign of label circularity through that
+      one feature (combinations can still be rule-adjacent; E5 stays necessary).
+      With 52 positives these AP values are imprecise; no CI was computed for
+      E0/E1.
+    - **Full suite after this change: 50 passed (~3.5 min).** Run it in the
+      background; Git Bash tool calls time out at 120 s.
+    - **Advisor summary:** a detailed Thai summary was drafted for the Wednesday
+      advisor meeting and then deleted at the user's request (it was never
+      committed). Rebuild it from this file and the `reports/*.md` files if needed.
+    - **Dataset paper read (Altman et al., NeurIPS 2023).** PDF text was
+      extracted with `pdftotext` (Git for Windows ships it; `pypdf`/`nbconvert`
+      are not in `.venv`). Confirmed: 60-20-20 temporal split in the paper;
+      account IDs not used as features; 8 patterns; Entity -> Account -> Bank
+      structure; synthetic labels are complete while real labels are not; LI is
+      harder than HI (minority F1 LI-Small ~16-27% vs HI-Small ~57-63%).
+      Important caveats: (a) the `Is Laundering` tag is *transitive* (illicit
+      funds forwarded onward are also tagged) and some laundering is "natural",
+      so transaction labels are not the same as our account-level pattern
+      intermediaries; (b) laundering entities "own or control all accounts" in a
+      pattern, so Entity features (E4b) may look better than they would on real
+      data (simulator artifact); (c) the paper's F1 is transaction-level and
+      cannot be compared to our account-level AP/Top-K; (d) the paper does NOT
+      explain self-transfers, the Reinvestment format, the Sep 1 spike or the
+      tail after Sep 10. Table 4 text in the PDF extracts badly: the reading
+      "Small spans 10 days, Medium 16, Large 97" is consistent with our data and
+      with the paper's "a little over 3 months" for LI-Large; the Medium/Large
+      laundering counts (about 35K and 223K for HI) were read from garbled text
+      and must be checked against the paper before being cited.
+    - **Second train snapshot: edits were made and then fully reverted** at the
+      user's request (`git checkout` of `configs/data.yml`,
+      `tests/test_splits.py`, `src/models/preprocessing.py`,
+      `tests/test_preprocessing.py`). Nothing about `train_2` exists in the
+      repo now. Details, pass criteria and lessons are in "Open decisions".
+    - **Discussion outcomes the next person should know** (details under
+      "Open decisions"): LI-Small is not a replacement for HI-Small; Medium is a
+      conditional fallback only; cross-validation can supplement but must not
+      replace the temporal validation; the train snapshot is wanted because 45
+      real positives is the main weakness the user and the advisor both flag.
+
+## Current status (2026-10-16)
 
 **Imbalance handling chosen on LR validation: low class weight is the default
 for next models, SMOTE 2,250 as comparison; more oversampling hurts and
 distorts. Best LR so far: E5 48 inputs + SMOTE 2,250 + L1, mean AP 0.088936,
-11/52 positives in Top 100 (not shown superior). No test evaluation.**
+11/52 positives in Top 100 (not shown superior). E0/E1 baselines done
+(item 38): best LR is ~50x the E1 AP on validation. No test evaluation. Second
+train snapshot not implemented; train still has 45 real positives.**
 
 | Feature set | Numeric inputs | Status |
 |---|---:|---|
@@ -691,31 +755,25 @@ preprocessing pipelines and the example ego graph PNG. NPZ files contain
 X, y, account_ids and feature_names; read with `allow_pickle=False`.
 Load preprocessing pickle files only from trusted local runs.
 Validate with `.venv/Scripts/python -m pytest -q` (Windows) or
-`.venv/bin/python -m pytest -q`; latest completed result is 47 passed.
+`.venv/bin/python -m pytest -q`; latest completed result is 50 passed (2026-10-16).
 
 ## Open decisions and limitations
 
-- **E1 rule (undecided, 2026-10-15):** PLAN §7 says only "one transparent
-  rule". E1 ranks all validation accounts by one existing feature (higher =
-  review first) to test whether models beat what a bank would do without ML.
-  Pick the rule before seeing results. Candidates:
-
-  | Rule | Feature | Meaning | Use as primary? |
-  |---|---|---|---|
-  | A | `forwarded_within_24h` | Share of inbound USD forwarded within 24h | No: rule-adjacent to the label definition, inflates results; report only as a flagged reference |
-  | B | `unique_all_counterparties` | Distinct accounts sent to or received from | Recommended: not label-derived, easy to explain (EDA medians 7 vs 6) |
-  | C | `abs_total_flow` | Inbound + outbound USD | Possible, likely weak (EDA inbound medians ~84k vs ~94k) |
-
-  Proposed: B primary, A reported with a circularity note. Awaiting user choice.
+- **E1 rule (decided 2026-10-16):** B, `unique_all_counterparties`, primary; A
+  (`forwarded_within_24h`) only as a flagged reference; C (`abs_total_flow`) was
+  deliberately not run, to avoid choosing a rule from results. Results are in
+  `reports/baselines.md` and item 38. Done; do not re-open without a reason.
 - **Advisor confirmation:** the repository does not yet record an answer
   to the planned 2026-10-07 discussion. E is adopted, not blocked pending
   approval. Do not invent advisor sign-off or silently change the rule.
-- **Second train snapshot:** adding Sep 2–5 observation → Sep 7 label remains
-  undecided; proposed result is 85 positive rows / 82 accounts. No config
-  change has been made. Current training still has 45 positives.
-  Rechecked 2026-10-15: `configs/data.yml` has one train snapshot and train
-  NPZ is 141,366 rows / 45 positives. SMOTE/class weight add no real data;
-  this snapshot is the only way to add real positives within Sep 1–10.
+- **Second train snapshot (planned, NOT implemented; the user chose to hand it
+  to a teammate, 2026-10-16).** Idea: add a train-2 snapshot (observation Sep 2-5,
+  embargo Sep 6, label Sep 7) so training has ~85 real positive rows (82
+  accounts) instead of 45. SMOTE/class weight add no real data; this is the only
+  way to add real positives inside Sep 1-10 without changing label rules or
+  dataset. The user and the advisor both consider 45 positives too few.
+  Current state verified: `configs/data.yml` has one train snapshot; train
+  tables are 141,366 rows / 45 positives.
 
   ```
   Sep          1   2   3   4   5   6   7   8   9   10
@@ -727,18 +785,109 @@ Validate with `.venv/Scripts/python -m pytest -q` (Windows) or
 
   | | Current train | With train 2 |
   |---|---:|---:|
-  | Positive rows | 45 | 85 (82 accounts) |
+  | Positive rows | 45 | ~85 (82 accounts) |
   | Label 0 rows | 141,321 | ~254,023 |
 
-  No leakage: train-2 label day (Sep 7) precedes validation's (Sep 8);
-  validation/test rows are unchanged, so results stay comparable. Caveats:
-  3 positive accounts appear in both train snapshots (correlated rows);
-  preprocessing must be fit on both train snapshots combined; notebook 03
-  (~20–30 min) and all model experiments must be rerun, so report numbers
-  change. Files: `configs/data.yml` (add `train_2`), `tests/test_splits.py`,
-  notebook 03 (build and concatenate train_2), then rerun balance comparison
-  to test whether real extra positives help. Directly addresses the advisor's
-  "~2,000 rows not enough" point with real rather than synthetic positives.
+  **What it does and does not fix.** It fixes the *training* sample size. It
+  does NOT fix the small validation/test samples (52 and 41 positives), so a
+  small improvement may not be distinguishable from noise. Honest expectation:
+  the likely outcome is "inconclusive", not a clear win. This is why pass
+  criteria must be fixed before running (below).
+
+  **Pre-registered pass criteria (proposed by the assistant, not yet formally
+  accepted by the user; confirm or change them BEFORE running, then record the
+  final version in a report).**
+  - Layer 1, data must be correct (all required): (1) train-2 yields about 40
+    positives (expected 85 rows total; investigate any big difference); (2)
+    validation and test feature tables unchanged. MD5 of the files before any
+    change (2026-10-16), in `data/processed/`:
+    `HI-Small_train_all_features.csv` `1c3277f2052497a69a60527e1fcca5c4`,
+    `HI-Small_validation_all_features.csv` `93c3222a8f259e3444c76209b4b08098`,
+    `HI-Small_test_all_features.csv` `1ebf20bfb9f33aa56b8729c751075505`;
+    (3) no account is both label 1 and 0 within a snapshot, features use only
+    pre-cutoff data, preprocessing is fit on the combined train only; (4) the
+    full test suite passes plus a new split test for `train_2`; (5) label-shuffle
+    AP stays below real-label AP.
+  - Layer 2, model result, compared on the same validation with the fixed
+    setting E5 48 inputs, L1, C=0.01, SMOTE 2,250, seeds 42/43/44. Reference:
+    mean AP 0.088936, seed SD 0.014074, Hits@100 = 11 in every seed.
+    *Works:* mean AP up by more than ~0.014 AND Top-100 hits not below 11 AND
+    the same direction in every seed. *Inconclusive:* up by less than the SD, or
+    seeds disagree. *Did not work:* AP equal or lower and Top-100 not higher.
+    Also report (not as a pass condition, it is too strict with 52 positives) the
+    paired bootstrap interval of the AP difference.
+  - If it "did not work" with correct data, the bottleneck is probably features
+    or the proxy label, not sample size: go to E4b Entity/Bank features or
+    revisit the label rule. Medium would not help in that case.
+
+  **Known caveat (the earlier "no leakage" statement was too generous).**
+  Train-2's label day (Sep 7) is after validation's observation end (Sep 6), so
+  training labels would include information that was not yet known at the
+  validation cutoff: a 1-day look-ahead that slightly favors validation results.
+  For test it is causal (test observation Sep 5-8 contains Sep 7). Record this in
+  any report. Also: 3 positive accounts appear in both train snapshots (correlated
+  rows); validation/test rows stay unchanged so comparisons remain valid.
+
+  **What was tried and reverted (reuse it, do not redo the analysis).**
+  1. `configs/data.yml`: append under `temporal_design.snapshots` a `train_2`
+     with observation 2022-09-02 00:00:00 to 2022-09-05 23:59:59, embargo_date
+     2022-09-06, label 2022-09-07 00:00:00 to 23:59:59. The generic tests in
+     `tests/test_splits.py` already loop over every snapshot; add a test that
+     train_2's label end precedes validation's label start and lies inside the
+     test observation window.
+  2. `src/models/preprocessing.py::prepare_model_inputs` rejects duplicate
+     `account_id` in train, so it must change: add `train_names=("train",)`,
+     check uniqueness *within* each train snapshot *before* concatenating, then
+     concatenate and fit the imputer/scaler on the combined table (the first
+     attempt checked after concatenating and failed one test). Add tests for
+     stacking and for duplicates within one snapshot.
+  3. `notebooks/03_features.ipynb` loops over `snapshots`, so train_2 tables are
+     built automatically (FX rates stay fitted on the *train* observation end).
+     Add a final step that writes the combined-train model inputs and the new
+     preprocessing pickles to a *separate* folder (for example
+     `data/processed/train_plus/`) with the same file names, so the existing
+     45-positive results stay reproducible and downstream modules (they take an
+     `input_dir`) can be pointed at it. Many modules hard-code the `HI-Small_`
+     file prefix, which is fine here.
+  4. `nbconvert` is not installed in `.venv`; run the notebook cells by executing
+     the code cells in order with Python (or install nbconvert/jupyter if
+     allowed), then verify the MD5 values above.
+  5. Rerun only what decides the question (fixed E5 setting, three seeds, plus
+     label shuffle), not every earlier experiment.
+  Time estimate (not measured): code changes under an hour; notebook 03 ~20-30
+  min (a bit more with one more snapshot); fixed comparison a few minutes; full
+  test suite ~3.5 min. An earlier "several hours" claim was an over-estimate.
+
+  **Related options discussed (decisions, not tasks):**
+  - *Replace HI with LI-Small? No.* LI has fewer laundering patterns (117 attempts
+    vs 370; 3,565 vs 5,177 laundering transactions), so it would likely give fewer
+    positives, and the paper says LI is harder. Use LI only as a robustness check
+    if at all. Switching needs a single `variant` setting because the
+    `HI-Small` file names are hard-coded in several modules, configs and
+    notebooks.
+  - *Medium (HI-Medium, ~31M rows)?* Only if, after train-2, results are still
+    inconclusive because of the small samples. It likely has several times more
+    laundering transactions but spans only about 16 days (check). Cost: a large
+    CSV in pandas (the Small notebook already peaks around 2.4 GiB RAM), rerun of
+    everything, re-check of label rules and of the Sep 1 / tail issues. Cheap first
+    step: download only `HI-Medium_Patterns.txt` and count attempts. Signs that
+    justify it: seed results disagree in direction, the AP change is inside the
+    seed SD, or the bootstrap interval of the AP difference crosses zero.
+  - *Drop validation and use train + test only? No.* Validation is for choosing
+    settings; choosing on test makes test results optimistic. Better: choose on
+    validation, then refit on train + validation (positives 45 -> 97, or ~137 with
+    train-2) and score test exactly once after freezing choices.
+  - *Cross-validation?* Random stratified k-fold inside train is optimistic
+    (same time window, graph neighbors) and gives ~9 positives per fold. Use it
+    only to supplement hyperparameter selection (SMOTE/preprocessing must be
+    inside each fold); keep the temporal validation/test as the main results.
+  - *Learning curve (cheap, optional):* train on 50/75/100% of the 45 positives
+    and see whether AP still rises with more data; a rough, noisy hint of whether
+    more real positives will help.
+  - *Option A for the label (E6, already pre-registered as a sensitivity run)*
+    would add positives by counting non-intermediary endpoints, but changes the
+    meaning of the label.
+
 - **Small positive sample:** ranking metrics will be noisy; report uncertainty
   and preserve validation/test prevalence. No benefit from graph or temporal
   features has been established before model comparisons.
@@ -755,17 +904,60 @@ Validate with `.venv/Scripts/python -m pytest -q` (Windows) or
   are 7 vs 6 counterparties and 29 vs 34 transactions; the previous
   "positives are more active/move more money" claim was an artifact.
 
+- **Synthetic-data caveats from the dataset paper (2026-10-16):** `Is Laundering`
+  is transitive and includes some "natural" laundering; laundering entities
+  own/control all accounts of a pattern, so Entity-based E4b features may be
+  inflated by a simulator artifact (say so when reporting E4b); small parameter
+  changes can change the laundering rate a lot; self-transfers, Reinvestment, the
+  Sep 1 spike and the tail after Sep 10 are not explained by the paper.
+- **Questions for the advisor (still unanswered):** is 45 train positives enough
+  or should train-2 be added; confirm Option E (self-transfers); is the 1-day
+  look-ahead of train-2 on validation acceptable.
+
+## Handoff notes for the next person (2026-10-16)
+
+- **Why this section exists:** the previous maintainer asked that everything be
+  written down because their computer might fail. Treat it as the current to-do
+  list and as a list of traps.
+- **Working agreements with the user:** the user makes their own git commits (do
+  not commit or push; hand over a message; no Claude Co-Authored-By line); do not
+  start implementing after a discussion or advisor feedback until the user
+  explicitly says to go ahead; answers to the user are in short Thai, one step at
+  a time, with counts checked before claims.
+- **Uncommitted at time of writing:** `src/evaluation/baselines.py`,
+  `tests/test_baselines.py`, `reports/baselines.md` and this `CLAUDE.md` edit.
+  `notebooks/03_features.ipynb` was already modified before this session and was
+  not touched by the assistant; check `git diff` before committing it.
+- **Data files:** raw and processed data are gitignored. If the machine is
+  replaced, re-download HI-Small/LI-Small (README quickstart), run
+  `notebooks/03_features.ipynb` steps 1-10, then notebooks 05-07 or the module
+  entry points named in `reports/*.md`. Load pickles from trusted local runs only.
+- **Traps found so far:** Top-K metrics must use expected hits within ties
+  (`src/evaluation/metrics.py`; label-sorted inputs once inflated results); many L1
+  fits time out at the configured budget, so compare only settings that converge
+  for every seed; Windows tool calls time out at 120 s, so run long jobs in the
+  background; `pass_through_ratio` duplicates `forwarded_within_24h`,
+  `txn_per_hour` = `txn_per_day / 24`, and `format_share_reinvestment` is constant
+  in train.
+
 ## Next session — start here
 
-1. Review `reports/balance_comparison.md` and `reports/robustness.md`.
-2. Finish Week 4 (PLAN §15): E0 (random/prevalence) and E1 (one transparent
-   rule) baselines, then Random Forest and LightGBM on E2/E3 inputs with class
-   weight 1/5/10/50 tuned on validation plus SMOTE 2,250 as a comparison arm.
-3. Choose hyperparameters and operating K on validation using PR-AUC and
-   Precision/Recall/Lift@K; evaluate test only after freezing the choices.
-   Optional: levels below 2,250; the extra train snapshot remains separate.
-4. Inspect accounts whose rank changes, using the one-hop visualization.
-   Document reasons and limits, then define Entity/Bank features for E4b.
+1. Review `reports/baselines.md`, `reports/balance_comparison.md` and
+   `reports/robustness.md`.
+2. Decide with the user whether to run the second train snapshot (see "Open
+   decisions"; confirm the pass criteria and the look-ahead caveat first). If
+   yes, implement it as listed there and apply the criteria. If not yet, keep it
+   in the report as the planned next step.
+3. Random Forest and LightGBM on E2/E3 inputs with class weight 1/5/10/50 tuned on
+   validation plus SMOTE 2,250 as a comparison arm, on the final training set
+   (with train-2 if it was adopted, so models are not trained twice).
+4. Choose hyperparameters and operating K on validation using PR-AUC and
+   Precision/Recall/Lift@K; freeze them, then evaluate test once (optionally after
+   refitting on train + validation).
+5. Inspect accounts whose rank changes, using the one-hop visualization; define
+   Entity/Bank features for E4b (remember the simulator-artifact caveat); add
+   SHAP-based reasons for rankings (advisor point 1).
+6. Update the slides if relevant (stale EDA numbers) and the report with the E0/E1 results.
 
 No feature inputs may include Patterns, typology, attempt membership,
 Is Laundering, proxy labels, raw identifiers or transactions after the
