@@ -671,12 +671,26 @@ status and next-session sections for active work.
     snapshot or config change would make it a selection set. E5 for trees, tuning
     and E4/E4b remain pending.
 
-## Current status (2026-10-14)
+39. **E4a/E4b/E5 ablation and tree tuning completed on validation (2026-10-17).**
+    `src/features/kg.py` and `kg_tables.py` add 8 Entity/Bank KG features (E4b, 81
+    inputs; ownership used only for accounts observed in the window; ledger vs accounts
+    bank IDs matched with leading zeros stripped). `src/models/tree_ablation.py`
+    compares E2/E3/E4a/E4b and E5 variants (48/54/62) for RF and LightGBM, validation
+    only. Account graph (E4a) adds AP over E3; Entity/Bank KG (E4b) adds about zero
+    over E4a (e.g. RF SMOTE +0.001 [-0.012, +0.016]). Hits@100 stays at 12-13 of 52.
+    E5 variants score at least as well as full sets. RF default hyperparameters are
+    the best of the grid; tuned LightGBM is not distinguishable from default. The test
+    set was not touched again, and no second train snapshot was added, since either
+    would turn the used test set into a selection set. Report:
+    `reports/tree_ablation.md`; feature definitions in `docs/feature_dictionary.md` §4.
 
-**Imbalance handling chosen on LR validation: low class weight is the default
-for next models, SMOTE 2,250 as comparison; more oversampling hurts and
-distorts. Best LR so far: E5 48 inputs + SMOTE 2,250 + L1, mean AP 0.088936,
-11/52 positives in Top 100 (not shown superior). No test evaluation.**
+## Current status (2026-10-17)
+
+**Best test result (one shot, 41 positives): E3 RF + SMOTE 2,250, AP 0.052, 8 of 41
+positives in Top 100 (19.5% recall); rule B 0.0013. Validation ablation: Account graph
+adds AP, Entity/Bank KG adds nothing over it. The test set is now used: do not re-score
+after changing config, features or training data. Low class weight is the default for
+LR; SMOTE 2,250 is the comparison arm.**
 
 | Feature set | Numeric inputs | Status |
 |---|---:|---|
@@ -684,7 +698,7 @@ distorts. Best LR so far: E5 48 inputs + SMOTE 2,250 + L1, mean AP 0.088936,
 | Transaction + six Account graph features | 39 | Implemented and run |
 | Transaction + temporal/behavioral (E3 baseline) | 67 | Implemented and run |
 | Transaction + temporal/behavioral + Account graph (initial E4a) | 73 | Implemented and run |
-| Entity/Bank KG extension (E4b) | Not defined yet | Pending |
+| Transaction + temporal/behavioral + Account graph + Entity/Bank KG (E4b) | 81 | Implemented; validation only |
 
 Snapshot rows / positives: train 141,366 / 45; validation 82,412 / 52;
 test 82,257 / 41. Option E and the dates in `configs/data.yml` are unchanged.
@@ -709,23 +723,14 @@ Validate with `.venv/Scripts/python -m pytest -q` (Windows) or
 
 ## Open decisions and limitations
 
-- **E1 rule (undecided, 2026-10-15):** PLAN §7 says only "one transparent
-  rule". E1 ranks all validation accounts by one existing feature (higher =
-  review first) to test whether models beat what a bank would do without ML.
-  Pick the rule before seeing results. Candidates:
-
-  | Rule | Feature | Meaning | Use as primary? |
-  |---|---|---|---|
-  | A | `forwarded_within_24h` | Share of inbound USD forwarded within 24h | No: rule-adjacent to the label definition, inflates results; report only as a flagged reference |
-  | B | `unique_all_counterparties` | Distinct accounts sent to or received from | Recommended: not label-derived, easy to explain (EDA medians 7 vs 6) |
-  | C | `abs_total_flow` | Inbound + outbound USD | Possible, likely weak (EDA inbound medians ~84k vs ~94k) |
-
-  Proposed: B primary, A reported with a circularity note. Awaiting user choice.
+- **E1 rule (decided 2026-10-17):** rule B, `unique_all_counterparties`, primary; rule A
+  (`forwarded_within_24h`) reported as a flagged reference. Fixed before results.
 - **Advisor confirmation:** the repository does not yet record an answer
   to the planned 2026-10-07 discussion. E is adopted, not blocked pending
   approval. Do not invent advisor sign-off or silently change the rule.
 - **Second train snapshot:** adding Sep 2–5 observation → Sep 7 label remains
-  undecided; proposed result is 85 positive rows / 82 accounts. No config
+  undecided and was NOT added, because the test set has now been scored once
+  (adding it would require rerunning and re-scoring test); proposed result is 85 positive rows / 82 accounts. No config
   change has been made. Current training still has 45 positives.
   Rechecked 2026-10-15: `configs/data.yml` has one train snapshot and train
   NPZ is 141,366 rows / 45 positives. SMOTE/class weight add no real data;
@@ -762,8 +767,8 @@ Validate with `.venv/Scripts/python -m pytest -q` (Windows) or
   features overlap structural label rules and need the documented E5 ablation.
   `pass_through_ratio` duplicates `forwarded_within_24h`; account for this when
   selecting features and interpreting importance.
-- **Remaining FE:** Entity/Bank relations and additional planned centrality,
-  community and neighborhood features are not implemented. No GNN or graph
+- **Remaining FE:** additional planned centrality, community and neighborhood
+  features are not implemented (Entity/Bank KG features exist, E4b). No GNN or graph
   database is required for the current baseline.
 - **Slides:** check for stale EDA figures/claims. Current full-period medians
   are 7 vs 6 counterparties and 29 vs 34 transactions; the previous
@@ -771,15 +776,17 @@ Validate with `.venv/Scripts/python -m pytest -q` (Windows) or
 
 ## Next session — start here
 
-1. Review `reports/balance_comparison.md` and `reports/robustness.md`.
-2. Finish Week 4 (PLAN §15): E0 (random/prevalence) and E1 (one transparent
-   rule) baselines, then Random Forest and LightGBM on E2/E3 inputs with class
-   weight 1/5/10/50 tuned on validation plus SMOTE 2,250 as a comparison arm.
-3. Choose hyperparameters and operating K on validation using PR-AUC and
-   Precision/Recall/Lift@K; evaluate test only after freezing the choices.
-   Optional: levels below 2,250; the extra train snapshot remains separate.
-4. Inspect accounts whose rank changes, using the one-hop visualization.
-   Document reasons and limits, then define Entity/Bank features for E4b.
+1. Review `reports/tree_baselines.md` and `reports/tree_ablation.md`. Week 4 (E0, E1,
+   RF, LightGBM, E4a/E4b/E5, tuning) is done on validation; test was scored once.
+2. Open decision for the team: add the second train snapshot (85 positives instead of
+   45)? It is the only way to add real positives, but it requires rerunning everything and
+   treating the current test result as used. If yes, reserve a fresh evaluation plan first.
+3. Remaining core work: E6 alternative proxy label (Option A) for the best model,
+   label-shuffle checks for trees, error analysis of positives outside the Top 100
+   (STACK and CYCLE are the main gaps), SHAP explanations (advisor point 1), then the
+   dashboard and final report. Optional: centrality/community/neighborhood features.
+4. Explain, do not oversell: E4b (Entity/Bank KG) showed no value over the Account graph on
+   validation; report that as a finding.
 
 No feature inputs may include Patterns, typology, attempt membership,
 Is Laundering, proxy labels, raw identifiers or transactions after the

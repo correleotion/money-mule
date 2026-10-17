@@ -186,3 +186,22 @@ proxy labels. pass_through_ratio duplicates forwarded_within_24h by definition.
 | community_bridge_score | participation coefficient | | | | | |
 | ego_network_density | | | | | | |
 | neighborhood_risk_score | share of neighbors linked to past laundering activity | | | | | |
+
+### Implemented Entity/Bank KG features, E4b (2026-10-17, `src/features/kg.py`)
+
+Computed on the same observation-window Account graph. OWNS and HELD_AT relations have no timestamps, so
+they are used only for accounts already observed in the window. Bank IDs are matched with leading zeros
+stripped (the accounts file is unpadded). No labels, Patterns or hidden fields are used.
+
+| Feature | Definition | Unit | Leakage risk |
+|---------|------------|------|--------------|
+| entity_active_account_count | Accounts of the focal account's entity observed in the window | count | low; cutoff-only |
+| entity_bank_count | Distinct banks among those accounts | count | low |
+| entity_external_counterparty_count | Distinct counterparties of all the entity's observed accounts, excluding its own accounts | count | low |
+| same_entity_counterparty_share | Share of the account's counterparties owned by the same entity | share 0-1 | low |
+| cross_bank_counterparty_share | Share of counterparties at a different bank | share 0-1 | low |
+| counterparty_bank_count | Distinct banks among counterparties | count | low |
+| counterparty_entity_count | Distinct entities among counterparties | count | low |
+| bank_active_account_count | Observed accounts at the focal account's bank | count | low |
+
+Result: no incremental validation value over the Account graph (`reports/tree_ablation.md`).

@@ -1,0 +1,53 @@
+# AGENTS.md
+
+Short handoff for any AI coding agent. `CLAUDE.md` is the source of truth (progress log,
+status, open decisions); then `README.md` -> `PLAN.md` -> `CONCEPT.md`. Keep the two files
+consistent; if they disagree, `CLAUDE.md` wins.
+
+## Non-negotiable framing
+- Account-level AML risk ranking / investigation prioritization. Labels are proxy-positive,
+  never "confirmed mule". Business metrics (PR-AUC/AP, Precision/Recall/Lift@K) over accuracy.
+- No feature may use Patterns, typology, attempt membership, `Is Laundering`, proxy labels, raw
+  identifiers or transactions after the observation cutoff. Branch, device, IP, phone and address
+  data do not exist in this dataset; never invent them.
+- Keep the dashboard disclaimer text (PLAN.md Section 14) verbatim wherever a score is shown.
+
+## Environment
+- Python in project-local `.venv` (do not pip install into system Python). Raw data in `data/raw/`
+  and all of `data/processed/` are gitignored; regenerate locally.
+- Tests: `.venv/bin/python -m pytest -q` (latest: 48 passed, 1 skipped).
+- Commits: small, scoped; never commit datasets.
+
+## State as of 2026-10-17
+- Data: IBM AMLworld HI-Small. Option-E labels. Rows / positives: train 141,366 / 45,
+  validation 82,412 / 52, test 82,257 / 41.
+- Feature sets: E2 33, E3 67, E4a 73 (+Account graph), E4b 81 (+Entity/Bank KG), E5 variants
+  48/54/62 (drop label-adjacent behavioral columns).
+- Baselines on validation: random AP 0.0007; E1 rule B (`unique_all_counterparties`) AP 0.002,
+  no hits in Top 100. RF/LightGBM reach AP about 0.10-0.19 and 11-13 of 52 positives in Top 100.
+- **Test set was scored once** (frozen arms): E3 RF + SMOTE 2,250 AP 0.052, 8 of 41 in Top 100;
+  E2 models weaker; rule B 0.0013. Do not re-score after changing config, features or training
+  data: that makes test a selection set.
+- Findings: Account graph features add AP; Entity/Bank KG features add about zero over them;
+  E5 variants score at least as well as full sets; RF default hyperparameters are best of the
+  grid; more oversampling than 2,250 hurts and distorts scores.
+
+## Where things are
+| Topic | Files |
+|---|---|
+| Labels | `src/labels/`, `docs/labeling_protocol.md`, `reports/proxy_label_summary.md` |
+| Features | `src/features/{transaction,temporal_behavior,network,kg}.py`, `docs/feature_dictionary.md` |
+| Models and ablation | `src/models/`, `configs/tree_baselines.yml`, `reports/tree_baselines.md`, `reports/tree_ablation.md` |
+| Metrics | `src/evaluation/metrics.py` (tie-safe Top-K), `uncertainty.py` (paired bootstrap) |
+
+Run order: notebook 03 (features, about 20-30 min) -> `python -m src.features.kg_tables` ->
+`python -m src.models.tree_baselines` -> `tree_uncertainty` -> `tree_ablation --stage ablation|tuning`.
+`tree_test_eval` is one-shot; do not rerun casually.
+
+## Open decisions (team, not agents)
+- Second train snapshot (45 -> 85 positives): not added; needs a fresh evaluation plan.
+- Advisor sign-off on Option E is not recorded; do not invent it.
+
+## Next
+E6 alternative label, label-shuffle checks for trees, error analysis of positives outside the
+Top 100 (STACK and CYCLE gaps), SHAP explanations, dashboard and final report.

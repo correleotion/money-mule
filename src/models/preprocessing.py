@@ -5,6 +5,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+from src.features.kg import FEATURE_COLUMNS as KG_COLUMNS
 from src.features.network import FEATURE_COLUMNS as GRAPH_COLUMNS
 from src.features.transaction import FORMATS
 from src.features.temporal_behavior import FEATURE_COLUMNS as TEMPORAL_BEHAVIOR_COLUMNS
@@ -20,7 +21,9 @@ TRANSACTION_COLUMNS += ["currency_count", "cross_currency_share", "rounded_amoun
 FEATURE_SETS = {"transaction": TRANSACTION_COLUMNS,
                 "transaction_graph": TRANSACTION_COLUMNS + GRAPH_COLUMNS,
                 "transaction_temporal_behavior": TRANSACTION_COLUMNS + TEMPORAL_BEHAVIOR_COLUMNS,
-                "transaction_temporal_behavior_graph": TRANSACTION_COLUMNS + TEMPORAL_BEHAVIOR_COLUMNS + GRAPH_COLUMNS}
+                "transaction_temporal_behavior_graph": TRANSACTION_COLUMNS + TEMPORAL_BEHAVIOR_COLUMNS + GRAPH_COLUMNS,
+                "transaction_temporal_behavior_graph_kg": (TRANSACTION_COLUMNS + TEMPORAL_BEHAVIOR_COLUMNS
+                                                           + GRAPH_COLUMNS + KG_COLUMNS)}
 
 
 def prepare_model_inputs(tables: dict[str, pd.DataFrame], feature_set: str):

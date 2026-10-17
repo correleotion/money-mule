@@ -25,3 +25,31 @@ bootstrap:
     E2_LGBM: {feature_set: E2, model: lightgbm, arm: smote_2250}
     E3_RF: {feature_set: E3, model: random_forest, arm: smote_2250}
     E3_LGBM: {feature_set: E3, model: lightgbm, arm: class_weight_50}
+
+# E4a/E4b/E5 ablation and hyperparameter tuning. Validation only: the test set was used once
+# (reports/tree_baselines.md) and is not touched here.
+ablation:
+  source_feature_set: transaction_temporal_behavior_graph_kg   # 81 inputs; others are column subsets
+  arms:
+    RF_smote: {model: random_forest, arm: smote_2250}
+    RF_cw5: {model: random_forest, arm: class_weight_5}
+    LGBM_cw50: {model: lightgbm, arm: class_weight_50}
+  # Pre-specified primary comparisons use RF_smote (the arm that won E3 on validation and test).
+  primary_arm: RF_smote
+  pairs:                      # [candidate, reference]
+    - [E4a, E3]
+    - [E4b, E4a]
+    - [E4b, E3]
+    - [E4a_E5, E3_E5]
+    - [E4b_E5, E4a_E5]
+    - [E4b_E5, E3_E5]
+  bootstrap_repeats: 500
+tuning:
+  feature_set: E3
+  random_forest:
+    min_samples_leaf: [1, 5, 20]
+    max_features: [sqrt, 0.3]
+  lightgbm:
+    num_leaves: [7, 15, 31]
+    min_child_samples: [20, 100]
+    n_estimators: [100, 200, 400]
