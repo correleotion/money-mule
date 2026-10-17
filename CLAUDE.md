@@ -657,6 +657,20 @@ status and next-session sections for active work.
     | Top-10 features unchanged vs 2,250 | 100% | 30–37% |
     | SMOTE rows with impossible fractional counts | 100% | 100% |
 
+38. **E0/E1 baselines, RF/LightGBM, bootstrap and one-shot test evaluation
+    (2026-10-17).** `src/models/tree_baselines.py`, `tree_uncertainty.py` and
+    `tree_test_eval.py` (config `configs/tree_baselines.yml`, report
+    `reports/tree_baselines.md`). E1 rule B (`unique_all_counterparties`) was
+    fixed before results; rule A is a flagged reference. RF/LightGBM used class
+    weight 1/5/10/50 plus SMOTE 2,250 on E2 (33) and E3 (67) inputs, hyperparameters
+    fixed. Validation: models beat rule B (paired intervals exclude zero); RF E3
+    vs E2 hits@100 +4 [1, 8], AP crossed zero. Test (41 positives, evaluated once on
+    arms frozen from validation): AP E2 RF 0.011, E2 LGBM 0.034, E3 RF 0.052,
+    E3 LGBM 0.047; rule B 0.0013; E3 RF hits@100 = 8 (19.5% recall). E3 beats E2
+    on test (RF AP +0.041 [+0.002, +0.132]). Test is now used: a second train
+    snapshot or config change would make it a selection set. E5 for trees, tuning
+    and E4/E4b remain pending.
+
 ## Current status (2026-10-14)
 
 **Imbalance handling chosen on LR validation: low class weight is the default

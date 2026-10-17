@@ -62,3 +62,28 @@ Paired differences:
   the label rules, so this needs the E5 check before it is read as H1 support.
 - **E2 LightGBM vs E2 RF:** AP +0.014 [-0.0002, +0.035], hits +2 [-1.5, 6]; not distinguishable.
 - **E3 LightGBM vs E2 RF:** both intervals cross zero.
+
+## Test evaluation (one shot, 2026-10-17)
+
+`python -m src.models.tree_test_eval`. The four arms and rule B were frozen from the validation grid
+above; models were refit on train only (seeds 42-44, scores averaged). Nothing was re-selected from
+test. Test: 82,257 accounts, 41 positives (prevalence 0.050%). Hyperparameters were not tuned.
+Outputs in gitignored `data/processed/tree_test_eval/`. The test set is now used: re-running after
+changing the config or training data (e.g. a second train snapshot) makes it a selection set.
+
+| Model | AP [95%] | Hits@100 [95%] | Recall@100 | Lift@100 |
+|---|---|---|---:|---:|
+| E0 random | 0.0006 | 0.05 | 0.1% | 0.9 |
+| E1 rule B | 0.0013 [0.0007, 0.0032] | 0 [0, 0] | 0% | 0 |
+| E2 RF (SMOTE) | 0.011 [0.004, 0.054] | 2 [0, 5] | 4.9% | 40 |
+| E2 LightGBM (SMOTE) | 0.034 [0.004, 0.108] | 3 [0, 7] | 7.3% | 60 |
+| E3 RF (SMOTE) | 0.052 [0.014, 0.156] | 8 [3, 14] | 19.5% | 161 |
+| E3 LightGBM (weight 50) | 0.047 [0.012, 0.144] | 6 [2, 11] | 14.6% | 120 |
+
+- All four models beat rule B on AP (paired intervals exclude zero); E2 hits@100 intervals include 0.
+- Performance dropped from validation (AP 0.10-0.13 to 0.01-0.05), as expected after selecting on
+  validation; E2 fell the most. Intervals are wide with 41 positives.
+- E3 beats E2 on test: RF AP +0.041 [+0.002, +0.132], hits@100 +6 [2, 11]. This agrees with the
+  validation hits@100 gain but not with its AP result (which crossed zero). Behavioral columns overlap
+  the label rules, so the E5 check is still needed before this is read as support for H1.
+- E3 RF is the best arm on test and has the highest recall@100 (19.5%) on both splits (23.1% validation).
