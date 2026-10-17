@@ -1,0 +1,27 @@
+# Week 4 (PLAN §15): E0/E1 baselines + Random Forest / LightGBM on E2 and E3. Validation only.
+# E1 rule chosen BEFORE seeing results: B primary; A reported as a flagged reference.
+e1_primary: unique_all_counterparties        # rule B, in the 73-input set
+e1_reference: forwarded_within_24h           # rule A, rule-adjacent to the label definition
+e1_feature_set: transaction_temporal_behavior_graph
+feature_sets: {E2: transaction, E3: transaction_temporal_behavior}
+models: [random_forest, lightgbm]
+class_weights: [1, 5, 10, 50]                # positive-class weight
+smote_target_positive_count: 2250            # comparison arm, class weight 1
+smote_k_neighbors: 5
+seeds: [42, 43, 44]
+random_baseline_permutations: 200
+random_forest: {n_estimators: 300, min_samples_leaf: 5, max_features: sqrt}
+lightgbm: {n_estimators: 200, learning_rate: 0.05, num_leaves: 15, min_child_samples: 20,
+           subsample: 0.8, subsample_freq: 1, colsample_bytree: 0.8}
+capacity_k_values: [25, 50, 100]
+
+# Bootstrap step: best arm per (feature set, model) by mean validation AP in the grid above,
+# refit for every seed; scores are averaged over seeds before bootstrapping.
+bootstrap:
+  repeats: 500
+  seed: 42
+  selected:
+    E2_RF: {feature_set: E2, model: random_forest, arm: smote_2250}
+    E2_LGBM: {feature_set: E2, model: lightgbm, arm: smote_2250}
+    E3_RF: {feature_set: E3, model: random_forest, arm: smote_2250}
+    E3_LGBM: {feature_set: E3, model: lightgbm, arm: class_weight_50}
