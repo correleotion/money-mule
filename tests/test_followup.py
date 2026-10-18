@@ -105,3 +105,12 @@ def test_isolated_fit_matches_and_timeout_stops_worker():
     np.testing.assert_allclose(actual.predict_proba(X), expected.predict_proba(X))
     with pytest.raises(TimeoutError):
         fit_with_budget(X, y, .1, 42, 100, 'l2', timeout_seconds=.001)
+
+
+def test_dashboard_capacity_curve_counts_hits_per_review_budget():
+    import pandas as pd
+    from src.visualization.dashboard_data import capacity_curve
+    queue = pd.DataFrame({"rank": range(1, 101), "label": [1 if r in (2, 5, 60) else 0 for r in range(1, 101)]})
+    curve = capacity_curve(queue, ks=(5, 50, 100)).set_index("review_k")
+    assert curve.proxy_positives_found.tolist() == [2, 2, 3]
+    assert curve.loc[5, "precision"] == 0.4 and curve.loc[100, "recall"] == 1.0
