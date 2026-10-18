@@ -82,3 +82,17 @@ def test_processed_hi_small_label_table_invariants():
     assert labels.loc[negative, "qualifying_attempt_count"].eq(0).all()
     assert labels.loc[positive | negative, "inbound_txn_count"].ge(1).all()
     assert labels.loc[positive | negative, "outbound_txn_count"].ge(1).all()
+
+
+def test_option_a_adds_random_and_bipartite_and_mostly_overlaps_option_b():
+    from src.labels.build_proxy import qualifying_events
+    attempts = parse_patterns(str(PATTERNS_PATH))
+    option_b = qualifying_events(attempts, rule="B")
+    option_a = qualifying_events(attempts, rule="A")
+    assert option_b.account_id.nunique() == 735
+    # Option B also credits FAN-IN/OUT endpoints through cross-attempt outflows, so it is not a subset.
+    shared = set(option_b.account_id) & set(option_a.account_id)
+    assert len(shared) > 0.9 * option_b.account_id.nunique()
+    assert {"RANDOM", "BIPARTITE"} & set(option_a.typology)   # Option A also covers these
+    with pytest.raises(ValueError):
+        qualifying_events(attempts, rule="C")

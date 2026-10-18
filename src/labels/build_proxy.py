@@ -105,14 +105,21 @@ def _qualifying_accounts(
 def qualifying_events(
     attempts: Iterable[LaunderingAttempt],
     cutoff: str | pd.Timestamp | None = None,
+    rule: str = "B",
 ) -> pd.DataFrame:
-    """Return the timestamped Option-B qualification events.
+    """Return the timestamped qualification events (Option B by default).
+
+    ``rule="A"`` is the pre-registered E6 alternative: within any typology
+    (including RANDOM and BIPARTITE) an account qualifies when its first
+    inbound strictly precedes its first outbound in the same attempt.
 
     ``qualified_at`` is the first observed outflow that completes the
     intermediary role for the relevant attempt. This timestamp supports
     future label-horizon construction without exposing label metadata as a
     predictive feature.
     """
+    if rule not in {"A", "B"}:
+        raise ValueError(f"Unknown positive rule: {rule!r}")
     attempts = list(attempts)
     attempt_frames = [_attempt_transactions(attempt, cutoff) for attempt in attempts]
     nonempty = [frame for frame in attempt_frames if not frame.empty]
@@ -129,13 +136,13 @@ def qualifying_events(
 
     for attempt_id, (attempt, frame) in enumerate(zip(attempts, attempt_frames)):
         typology = attempt.typology.upper()
-        if frame.empty or typology in EXCLUDED_TYPOLOGIES:
+        if frame.empty or (rule == "B" and typology in EXCLUDED_TYPOLOGIES):
             continue
 
         local_first_in = _first_times(frame, "To Account")
         local_first_out = _first_times(frame, "From Account")
 
-        if typology in CORE_INTERMEDIARY_TYPOLOGIES:
+        if rule == "A" or typology in CORE_INTERMEDIARY_TYPOLOGIES:
             candidates = {
                 account: local_first_out[account]
                 for account in local_first_in.keys() & local_first_out.keys()

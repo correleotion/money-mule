@@ -140,10 +140,11 @@ def build_all_snapshot_labels(
     # appears in an attempt only through a self-transfer never becomes label 0.
     attempt_accounts = {account for attempt in attempts for account in attempt.accounts}
 
+    rule = options.pop("positive_rule", "B")  # "A" is the pre-registered E6 alternative
     if options.get("count_self_transfers", False):
-        events = qualifying_events(attempts)
+        events = qualifying_events(attempts, rule=rule)
     else:
-        events = qualifying_events(attempts_without_self_transfers(attempts))
+        events = qualifying_events(attempts_without_self_transfers(attempts), rule=rule)
     return {
         name: build_snapshot_labels(
             transactions,
