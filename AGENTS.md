@@ -18,7 +18,7 @@ consistent; if they disagree, `CLAUDE.md` wins.
 - Tests: `.venv/bin/python -m pytest -q` (latest: 50 passed, 1 skipped).
 - Commits: small, scoped; never commit datasets.
 
-## State as of 2026-10-17
+## State as of 2026-10-18
 - Data: IBM AMLworld HI-Small. Option-E labels. Rows / positives: train 141,366 / 45,
   validation 82,412 / 52, test 82,257 / 41.
 - Feature sets: E2 33, E3 67, E4a 73 (+Account graph), E4b 81 (+Entity/Bank KG), E5 variants
@@ -28,6 +28,11 @@ consistent; if they disagree, `CLAUDE.md` wins.
 - **Test set was scored once** (frozen arms): E3 RF + SMOTE 2,250 AP 0.052, 8 of 41 in Top 100;
   E2 models weaker; rule B 0.0013. Do not re-score after changing config, features or training
   data: that makes test a selection set.
+- E6: Option A labels give 49 / 52 / 39 positives, nearly the same accounts as Option B, so it is a weak
+  stress test; AP is unchanged within noise. Label-shuffle fits fall to the random floor.
+- Error analysis: 40 of 52 validation positives are outside the top 100, mainly STACK (22/25) and
+  CYCLE (13/15). SHAP's top feature is `recent_vs_earlier_window_change` (label-adjacent column).
+- Final model for the dashboard and explanations: E3 RF + SMOTE 2,250 (frozen before the test run).
 - Findings: Account graph features add AP; Entity/Bank KG features add about zero over them;
   E5 variants score at least as well as full sets; RF default hyperparameters are best of the
   grid; more oversampling than 2,250 hurts and distorts scores.
@@ -43,10 +48,13 @@ consistent; if they disagree, `CLAUDE.md` wins.
 
 Run order: notebook 03 (features, about 20-30 min) -> `python -m src.features.kg_tables` ->
 `python -m src.models.tree_baselines` -> `tree_uncertainty` -> `tree_ablation --stage ablation|tuning`.
+Then `python -m src.models.e6_label_robustness` and `python -m src.models.explain_and_errors`
+(both validation only; about 6 and 4 minutes), and `streamlit run app/streamlit_app.py`.
 `tree_test_eval` is one-shot; do not rerun casually.
 
 ## Open decisions (team, not agents)
 - Second train snapshot (45 -> 85 positives): not added; needs a fresh evaluation plan.
+- Human review of the final report wording and of the SHAP top cases.
 - Advisor sign-off on Option E is not recorded; do not invent it.
 
 ## Done since the first handoff
