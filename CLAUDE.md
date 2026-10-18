@@ -684,6 +684,18 @@ status and next-session sections for active work.
     would turn the used test set into a selection set. Report:
     `reports/tree_ablation.md`; feature definitions in `docs/feature_dictionary.md` §4.
 
+40. **E6, label-shuffle, error analysis, SHAP, dashboard and final report completed
+    (2026-10-18).** `qualifying_events(..., rule="A")` and `positive_rule="A"` implement the
+    pre-registered Option A. It gives 49 / 52 / 39 positives (B: 45 / 52 / 41), nearly the same
+    accounts, so E6 is a weak stress test; trained-A vs trained-B AP difference is about zero.
+    Label-shuffle fits fall to the random floor. Error analysis: 40 of 52 validation positives
+    sit outside the top 100, mainly STACK (22/25) and CYCLE (13/15). SHAP's top feature is
+    `recent_vs_earlier_window_change` (label-adjacent behavioral column). New:
+    `src/models/e6_label_robustness.py`, `explain_and_errors.py`,
+    `src/visualization/dashboard_data.py`, a working `app/streamlit_app.py` (validation only;
+    disclaimer kept verbatim), `reports/explain_and_robustness.md` and a filled
+    `reports/final_report.md`. The test set was not touched again.
+
 ## Current status (2026-10-17)
 
 **Best test result (one shot, 41 positives): E3 RF + SMOTE 2,250, AP 0.052, 8 of 41
@@ -776,17 +788,13 @@ Validate with `.venv/Scripts/python -m pytest -q` (Windows) or
 
 ## Next session — start here
 
-1. Review `reports/tree_baselines.md` and `reports/tree_ablation.md`. Week 4 (E0, E1,
-   RF, LightGBM, E4a/E4b/E5, tuning) is done on validation; test was scored once.
-2. Open decision for the team: add the second train snapshot (85 positives instead of
-   45)? It is the only way to add real positives, but it requires rerunning everything and
-   treating the current test result as used. If yes, reserve a fresh evaluation plan first.
-3. Remaining core work: E6 alternative proxy label (Option A) for the best model,
-   label-shuffle checks for trees, error analysis of positives outside the Top 100
-   (STACK and CYCLE are the main gaps), SHAP explanations (advisor point 1), then the
-   dashboard and final report. Optional: centrality/community/neighborhood features.
-4. Explain, do not oversell: E4b (Entity/Bank KG) showed no value over the Account graph on
-   validation; report that as a finding.
+1. All planned core work is done (E0-E6, SHAP, dashboard, final report). Review
+   `reports/final_report.md` and the two result reports for wording before submission.
+2. Open decision for the team: add the second train snapshot (85 positives instead of 45)?
+   It is the only way to add real positives, but needs rerunning everything and a fresh
+   evaluation plan, since the current test result is used.
+3. Optional: richer graph features for STACK/CYCLE, a label definition that differs more from
+   Option B, human review of SHAP top cases, slide updates (check stale EDA figures).
 
 No feature inputs may include Patterns, typology, attempt membership,
 Is Laundering, proxy labels, raw identifiers or transactions after the

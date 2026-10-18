@@ -15,7 +15,7 @@ consistent; if they disagree, `CLAUDE.md` wins.
 ## Environment
 - Python in project-local `.venv` (do not pip install into system Python). Raw data in `data/raw/`
   and all of `data/processed/` are gitignored; regenerate locally.
-- Tests: `.venv/bin/python -m pytest -q` (latest: 48 passed, 1 skipped).
+- Tests: `.venv/bin/python -m pytest -q` (latest: 50 passed, 1 skipped).
 - Commits: small, scoped; never commit datasets.
 
 ## State as of 2026-10-17
@@ -38,6 +38,7 @@ consistent; if they disagree, `CLAUDE.md` wins.
 | Labels | `src/labels/`, `docs/labeling_protocol.md`, `reports/proxy_label_summary.md` |
 | Features | `src/features/{transaction,temporal_behavior,network,kg}.py`, `docs/feature_dictionary.md` |
 | Models and ablation | `src/models/`, `configs/tree_baselines.yml`, `reports/tree_baselines.md`, `reports/tree_ablation.md` |
+| Explainability, E6, dashboard | `src/models/{explain_and_errors,e6_label_robustness}.py`, `src/visualization/dashboard_data.py`, `app/streamlit_app.py`, `reports/{explain_and_robustness,final_report}.md` |
 | Metrics | `src/evaluation/metrics.py` (tie-safe Top-K), `uncertainty.py` (paired bootstrap) |
 
 Run order: notebook 03 (features, about 20-30 min) -> `python -m src.features.kg_tables` ->
@@ -48,6 +49,10 @@ Run order: notebook 03 (features, about 20-30 min) -> `python -m src.features.kg
 - Second train snapshot (45 -> 85 positives): not added; needs a fresh evaluation plan.
 - Advisor sign-off on Option E is not recorded; do not invent it.
 
+## Done since the first handoff
+E6 (Option A, near-identical labels), label-shuffle, error analysis, SHAP, dashboard
+(`streamlit run app/streamlit_app.py`, validation only) and `reports/final_report.md`.
+
 ## Next
-E6 alternative label, label-shuffle checks for trees, error analysis of positives outside the
-Top 100 (STACK and CYCLE gaps), SHAP explanations, dashboard and final report.
+Review wording in `reports/final_report.md`; team decision on a second train snapshot (needs a fresh
+evaluation plan); optional richer graph features for STACK/CYCLE; check slides for stale EDA figures.
