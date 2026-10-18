@@ -78,6 +78,12 @@ model, not causes; the top feature is label-adjacent in the dictionary (see E5).
 - Label shuffle: models trained on permuted labels fall to the random floor (AP 0.0006-0.0018).
 - E5: removing label-adjacent columns does not lower validation AP. E6: Option A labels give the same AP
   within noise (-0.001 [-0.015, +0.013]) but the labels are nearly identical.
+- Learning curve over real train positives (`reports/learning_curve.md`; Logistic Regression, E5 48 inputs,
+  SMOTE 2,250, validation): mean AP 0.039 / 0.056 / 0.068 / 0.089 and hits@100 5.9 / 8.5 / 9.8 / 11.0 with
+  15 / 25 / 35 / 45 positives. The pre-registered reading was "flat" (rise from 25 to 45 not above the subset
+  SD), but that rule was badly designed and the curve still rises at 45. Treat it as suggestive, not proof,
+  that more real positives would help; all subsets come from the same 45 positives and the curve cannot size
+  the gain at about 85.
 - Missed positives: 40 of 52 validation positives fall outside the top 100, mainly STACK (22 of 25) and
   CYCLE (13 of 15). Gather-scatter, fan-in and fan-out positives are all captured (small counts).
 
