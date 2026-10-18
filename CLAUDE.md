@@ -799,6 +799,261 @@ status and next-session sections for active work.
     disclaimer kept verbatim), `reports/explain_and_robustness.md` and a filled
     `reports/final_report.md`. The test set was not touched again.
 
+43. **Post-pull review, ranking inspection and false-positive analysis (2026-10-18,
+    validation only, no repo code changed).** After pulling items 40-42 the user (Romnalin)
+    reviewed what the teammate did and why. Nothing here was committed by the assistant.
+    - **Order of work vs. the earlier plan.** The 2026-10-16 plan said: train-2 first, then
+      RF/LightGBM on the final train set, then test once. The teammate instead ran trees, KG,
+      E6, SHAP, dashboard and the one-shot test on the 45-positive train set. So the train-2
+      question is now a conflict with the used test set (see "Open decisions").
+    - **Dataset decision re-confirmed: do not change dataset.** The PLAN §2 research questions
+      are all answerable on HI-Small: (1) label without circularity: yes (audit 40/40, E5,
+      label-shuffle); (2) temporal/behavioral helps: yes (E3 > E2 on test, RF AP +0.041
+      [+0.002, +0.132]); (3) Account graph helps: yes on validation (E4a > E3); (4) Entity/Bank
+      KG adds value: no (about zero; a negative result is a valid answer); (5) under a fixed
+      review capacity, RF + SMOTE finds about 20% of positives in Top 100 vs 0 for rule B (test
+      lift about 160). PLAN §3 makes Medium pull-on-demand only; wide intervals are a
+      documented limitation, not a reason to switch. LI-Small is not a replacement.
+    - **Explained to the user (useful framing for slides/advisor):** train = learn, validation
+      = choose, test = final one-shot measurement. For this project a clean test matters most,
+      because the deliverable is honest answers to the research questions. Train-2 would make
+      the model better (more real positives) but would NOT make measurement more precise,
+      because validation/test still have only 52/41 positives; a small real gain would likely
+      read "no evidence of a gain". Precise measurement needs more positives in
+      validation/test (a bigger dataset), which is not a project goal.
+      Plain-language version of the research questions: "which kinds of information actually
+      help find mule-like accounts?" One-sentence pitch: the system ranks risky accounts for
+      investigators, finds about 160x more than random in the top 100; transfer timing and the
+      transfer network help, ownership (Entity/Bank) data does not.
+    - **Reproduced locally (outputs gitignored):** `python -m src.features.kg_tables` and
+      `python -m src.models.tree_uncertainty` (about 4 min). Validation numbers match the
+      teammate's reports (E3_RF AP 0.0965, hits@100 12). `tree_test_eval` was NOT run.
+      Dashboard: `.venv/Scripts/streamlit run app/streamlit_app.py`.
+    - **Validation alert queue (E3 RF + SMOTE 2,250, 3-seed average; 82,412 accounts, 52
+      positives).** Top 20 contains 8 positives (ranks 4, 5, 6, 7, 9, 11, 13, 18). Capacity:
+      K=25 -> 8 found (precision 32%, recall 15%); 50 -> 12 (24%, 23%); 100 -> 12; 250 -> 12;
+      500 -> 13; 1,000 -> 14 (27%). The model finds its positives early, then almost nothing:
+      about 38 positives are scored like normal accounts (mostly STACK/CYCLE, as in item 42).
+    - **False-positive case study: ranks 1-3 (label 0) vs rank 4 (label 1).** Ranks 1-3 are
+      805D13150 (score 0.68), 809EC36F0 (0.58), 80FDBF100 (0.53); rank 4 is 812A09D40 (0.52,
+      positive). Higher score = higher rank; the ranking is correct, the issue is that normal
+      accounts outscore a positive. Validation observation window Sep 3-6:
+      - Ranks 1-3 have only 2-3 transactions each, all ACH, same pattern: one small outbound on
+        Sep 3, then a larger inbound late in the window (805D13150: out 70,467 Rupee, in
+        199,224 and 691,245 Rupee on Sep 5-6; 809EC36F0: out 4,362 CAD, in 56,187 CAD on Sep 6;
+        80FDBF100: out 12,233 Shekel, in 18,931 Shekel on Sep 6). Money arrives and is not
+        forwarded inside the window.
+      - Rank 4 has 22 transactions: repeated in/out with one counterparty (812A09CF0), five
+        outbound transfers on Sep 6, and identical repeated inbound amounts from 811EFA110
+        (2,234.88 / 4,289.02 twice). Clearly mule-like.
+    - **Per-account SHAP (seed 42 single model, so scores differ slightly from the 3-seed
+      queue; base value 0.016).** Script: scratchpad `shap4.py` using
+      `dashboard_data.fit_final_model` / `explain_account` (not in the repo).
+      - Ranks 1-3 are pushed up by the same features: `format_share_ach` = 1.0 (+0.08 to +0.11),
+        `recency_inbound` = last inbound 7-12 h before cutoff (+0.08 to +0.09),
+        `new_counterparty_rate` = 1.0 (+0.05 to +0.06), and `*_inter_arrival` features (gaps of
+        1.5-3 days computed from only 1-2 gaps; up to +0.15 combined).
+      - Rank 4 is pushed up by `format_share_ach` 0.82 (+0.18), `recent_vs_earlier_window_change`
+        2.43 (+0.08), `recency_inbound` 5 h (+0.06), `active_hours_share` and inbound amount
+        spread. In seed 42 its score (0.567) is above rank 3 (0.545): scores in ranks 1-4 are
+        close (0.52-0.68) and the order there is unstable; judge by Top-K hits, not rank 1.
+      - **Correction recorded:** the assistant first guessed `recent_vs_earlier_window_change`
+        drove ranks 1-3. That was wrong (their values are 1.5 / 1.0 / 1.0, lower than rank 4's
+        2.4); SHAP shows ACH share + recent inbound + all-new counterparties instead. Always
+        check SHAP before explaining a single account.
+    - **Global SHAP (from `reports/explain_and_robustness.md`):** `recent_vs_earlier_window_change`
+      0.055 mean |SHAP| (about 6x the next), then `recency_inbound` 0.010, `weekend_share` 0.008,
+      `format_share_ach` 0.006, `new_counterparty_rate` 0.006. Plain reading of what the model
+      treats as risky: "recently became active, just received money, mostly ACH, transacts with
+      new counterparties". Individual accounts can score high for different subsets of these.
+    - **Why few-transaction accounts score high (counted on validation):** the label rule only
+      requires at least one inbound and one outbound with another account in the observation
+      window, so 2-transaction accounts are eligible both as label 1 and label 0; whether an
+      account is positive depends on its role on the label day (Sep 8). Accounts with <= 3
+      window transactions: 3 of 52 positives (5.8%) vs 1,657 of 82,360 negatives (2.0%). Window
+      transaction count: positives min 2 / median 22 / max 71; negatives min 2 / median 16 /
+      max 94. So "few transactions + ACH + recent inbound + new counterparties" really is a
+      (weak) risk signal, about 3x more common among positives proportionally, but normal
+      accounts with it outnumber positives about 550 to 1. The model is not mistrained; 2-3
+      transactions are too little evidence to separate them. Conversely "frequent in/out" is
+      common among normal accounts too (median 16 vs 22), so rank 4's obvious-to-a-human
+      pattern earns only a moderate-high score. The model never sees labels at scoring time.
+    - **Conclusion given to the user:** the model is trained correctly (beats random about 160x
+      on test, beats rule B, label-shuffle falls to random, cutoff-safe). The features are not
+      wrong but incomplete and not specific enough. The false positives at ranks 1-3 come
+      mainly from *little data per account*, not from too few training positives, so train-2
+      would probably not fix them. Label 0 means "not in a simulator pattern", not "certainly
+      normal". False positives are expected at 0.06% prevalence; the system supports, not
+      replaces, investigators. (Partly superseded: see "Correction" below; few training
+      positives also contribute, so train-2 might help.)
+    - **Mechanism: sparse accounts get extreme feature values.** With 2 transactions, share and
+      rate features can only be 0% or 100% (both ACH -> `format_share_ach` = 1.0; both
+      counterparties new -> `new_counterparty_rate` = 1.0), and gap features come from a single
+      gap. The forest treats these extreme values as strong risk signals, and a sparse account
+      has no other behavior that could pull its score down. A 22-transaction account gets mixed
+      values (ACH 0.82, some cheque/credit card) plus some normal-looking behavior, so its score
+      is diluted. Analogy used with the user: a restaurant with 2 five-star reviews averages 5.0
+      and outranks one with 22 reviews averaging 4.5. The model never sees labels when scoring.
+    - **Confirmed on the whole validation top of the queue, not just ranks 1-3** (window
+      transactions = inbound + outbound counts; accounts with <= 3 are 2.0% of all validation
+      accounts):
+
+      | Queue | False positives | of which <= 3 transactions | True positives | TP median transactions |
+      |---|---:|---:|---:|---:|
+      | Top 25 | 17 | 16 (94%) | 8 (2 with <= 3) | 24.5 |
+      | Top 100 | 88 | 57 (65%) | 12 (3 with <= 3) | 23.5 |
+
+      False-positive median transactions: 2 (Top 25), 3 (Top 100). So almost all early false
+      positives are sparse accounts, while the positives the model does find are active ones.
+      This finding is not yet in `reports/final_report.md` and should be added there.
+      The teammate's live dashboard (screenshot of the Alert queue tab, 2026-10-18) shows the
+      same top 10 as the local run (scores differ in the third decimal, e.g. rank 1 0.6798 vs
+      0.6759 locally, run-to-run randomness; ranks identical): all five label-0 accounts in the
+      top 10 (ranks 1, 2, 3, 8, 10) have 1-2 inbound and 1 outbound transactions; four of the
+      five positives have 22-27 transactions. Minor UI note: the table shows a 0-based index
+      column next to `rank`; `hide_index=True` would remove it.
+    - **Why sparse positives exist: rank 6 (8027EC510, label 1) checked in
+      `HI-Small_Patterns.txt`.** It is an intermediary in a STACK attempt: received
+      10,705.02 EUR from 80F1C1CE0 on Sep 6 16:22 (inside the validation observation window)
+      and forwarded exactly 10,705.02 EUR to 8025DCE40 on Sep 8 15:43 (the label day). In the
+      window the model sees only that inbound plus one unrelated outbound (1 in / 1 out), so
+      it looks exactly like ranks 1-3: quiet, then money arrives at the end. The forwarding
+      happens after the cutoff and is invisible by design. This is why the model learned
+      "sparse + recent inbound = risky": the signal is genuine but weak (validation: 3 sparse
+      positives vs 1,657 sparse negatives). The problem in this item therefore stays open and
+      is not withdrawn: the model must separate sparse mules from sparse normal accounts
+      rather than lift the whole group, and sparse accounts must not simply be dropped.
+      Label 1 is proxy-positive (meets the Option-B rule), not a confirmed mule.
+    - **Fix options specific to this mechanism (none implemented):** A. dashboard "low evidence
+      (n transactions)" flag for accounts with <= 3 transactions (ranking unchanged; safest,
+      small); B. separate review queue for sparse accounts; C. leave share/rate/gap features
+      missing when <= 3 transactions (needs a rerun, validation-only). Caution for B/C: 3 of the
+      12 positives in Top 100 are sparse, so excluding sparse accounts would also drop real
+      positives. A was first recommended, but the user rejected it as a band-aid: the model
+      should learn correctly instead (see "Correction" below).
+    - **Correction: the small training set IS part of the cause (user's point, checked on
+      train).** The conclusion bullet above said the sparse false positives come "mainly from
+      little data per account, not from too few training positives". That was wrong. Train
+      accounts with <= 3 window transactions: 7 of 45 positives (15.6%) vs 12,873 of 141,321
+      negatives (9.1%); positive median 20 vs negative 14 transactions. So the model learned
+      "sparse = risky" from only 7 positive accounts, and SMOTE 2,250 (50x per positive) turns
+      those 7 into roughly 350 synthetic rows. Cause = both together: sparse accounts produce
+      extreme feature values AND the pattern was learned from a handful of positives,
+      amplified by SMOTE.
+    - **Sparse false positives differ by arm (validation Top 100, 3-seed-averaged scores from
+      `data/processed/tree_uncertainty/seed_averaged_scores.csv`; ties broken arbitrarily):**
+
+      | Arm | Hits@100 | False positives | of which <= 3 transactions |
+      |---|---:|---:|---:|
+      | E3 RF + SMOTE 2,250 (final model) | 12 | 88 | 57 |
+      | E3 LightGBM + class weight 50 (no SMOTE) | 10 | 90 | 33 |
+      | E2 RF + SMOTE | 8 | 92 | 34 |
+      | E2 LightGBM + SMOTE | 10 | 90 | 15 |
+      | E1 rule B | 0 | 100 | 0 |
+
+      The no-SMOTE arm has about half the sparse false positives of the final model, but model
+      type and imbalance method change together, so this does NOT show SMOTE is the cause.
+    - **"Then we can't measure anything with 45 positives?" (user's question) — answer:** not
+      quite. We can measure that the model beats random and rule B (intervals exclude zero) and
+      we can diagnose how it fails (this analysis). We cannot measure small differences between
+      models.
+    - **Ways to make the model learn correctly (to discuss with the team; none implemented;
+      all need reruns and validation-only reporting because test is used):**
+      1. Feature fix (option C): leave share/rate/gap features (`format_share_*`,
+         `new_counterparty_rate`, `*_inter_arrival`) missing when an account has <= 3 window
+         transactions, so the model never sees the misleading 100% values.
+      2. Class weight instead of SMOTE on the same model (E3 RF), so only the imbalance method
+         changes and the 7 sparse positives are not multiplied into synthetic rows.
+      3. Train-2 (about 85 positives): more examples may let the model see that most sparse
+         accounts are not risky. This gives train-2 a concrete, checkable goal beyond AP: does
+         the number of sparse false positives in the validation Top 100 fall from 57?
+      The user decided to record this first and discuss with the team before choosing.
+    - **Should the label decide the ranking? No.** Labels are used to train and to evaluate,
+      never to rank or as features: a real bank has no answer key, and using it would be
+      leakage (CONCEPT §22-23; the "No feature inputs may include..." rule at the end of this
+      file). The dashboard's `proxy_label (evaluation only)` column exists only so we can check
+      the ranking. When label and model disagree, the label wins *in this project*: the paper
+      states the simulator's labels are complete, and ranks 1-3 are label 0 because they are in
+      no attempt at all. So ranks 1-3 are model errors (false positives). On real bank data a
+      label 0 can mean "not caught yet", which is why the system only prioritises for human
+      review and uses "proxy-positive", never "confirmed mule".
+    - **Agreed reading: the model is wrong at ranks 1-3, and wrong in a ranking sense.** It does
+      not claim "this is a mule"; it claims "review this first", and the error is the order
+      (three normal accounts above an obvious mule at rank 4). Validation hits vs misses: Top 10
+      5 / 5, Top 25 8 / 17, Top 100 12 / 88. Expected at 0.06% prevalence (random Top 100 finds
+      under 1), but 16 of the 17 Top-25 errors share one cause, so it is fixable in principle.
+    - **How the conclusion was reached (chain of evidence, in order):**
+      1. Dashboard/queue: ranks 1-3 are label 0 yet outrank positive rank 4.
+      2. Raw transactions: ranks 1-3 have 2-3 transactions (one small out early, one larger in
+         late); rank 4 has 22 with repeated in/out.
+      3. Per-account SHAP: ranks 1-3 are lifted by ACH share 1.0, recent inbound, all-new
+         counterparties and one-gap inter-arrival features (first guess about
+         `recent_vs_earlier_window_change` was wrong and corrected).
+      4. Mechanism: with 2-3 transactions share/rate features become 0 or 100% and nothing
+         pulls the score down (restaurant analogy).
+      5. Whole top of queue: 16/17 Top-25 and 57/88 Top-100 false positives are sparse, while
+         sparse accounts are 2% of validation.
+      6. Train check (user challenged "not a training-size problem"): only 7 of 45 train
+         positives are sparse and SMOTE multiplies them, so the small train set contributes.
+      7. Arm comparison: the no-SMOTE LightGBM arm has 33 sparse false positives vs 57
+         (confounded with model type).
+      8. Rank 6 (sparse positive, STACK, forwards on the label day) shows the signal is real
+         but weak, so the problem stays open and sparse accounts must not be dropped.
+      9. A dashboard warning flag was rejected by the user as a band-aid; the model itself
+         should learn better.
+    - **Fix plan, try in this order, cheapest first (proposed to the team; NOT started; wait
+      for the user's explicit go-ahead):**
+      1. *Class weight instead of SMOTE*, same E3 RF and inputs, only the imbalance method
+         changes (weights 1/5/10/50 as in `configs/tree_baselines.yml`). Why: SMOTE multiplies
+         the 7 sparse train positives into about 350 rows. Effort: config/arm change and a rerun
+         of minutes; no feature changes. Early hint: 33 vs 57 sparse false positives in the
+         no-SMOTE LightGBM arm (confounded).
+      2. *Feature fix*, if 1 is not enough: set `format_share_*`, `new_counterparty_rate` and
+         `*_inter_arrival` to missing when an account has <= 3 window transactions, so the model
+         never sees the misleading 100% values. Effort: edit `src/features/transaction.py` /
+         `temporal_behavior.py`, add tests, rerun notebook 03 and the tree modules (about half a
+         day, unmeasured). Imputation is train-fitted median, so also consider an explicit
+         "sparse" indicator; decide before running.
+      3. *Train-2* (about 85 positives), the largest: full rerun (about a day, unmeasured);
+         steps and caveats in "Open decisions".
+      **Success criteria for every option (validation only, fixed before running):** sparse
+      false positives in the validation Top 100 fall below 57; hits@100 does not fall below 12;
+      AP difference vs the current final model reported with the paired, class-stratified
+      500-draw bootstrap (PLAN §7/§10 rule: "helps" only if the interval is entirely above
+      zero and AP improves in every seed). Report any result as a validation-only
+      supplementary experiment; the existing test result stays the main result and test is
+      not re-scored.
+    - **Two kinds of "too little data":** (1) per-account data (2-3 transactions; extreme
+      feature values); (2) few training positives (45; train-2 or a bigger dataset). The rank
+      1-3 false positives come from both acting together (see "Correction" above).
+    - **Fix options for per-account sparsity (none implemented; user chose to defer):**
+      1. Longer observation window (for example 7 days): more evidence per account, but only
+         Sep 1-10 is usable, so fewer snapshots, and everything must be rerun.
+      2. Use neighbors' behavior (the multi-hop features below): compensates for thin own data
+         and also targets STACK/CYCLE. Most promising for future work.
+      3. Leave `*_inter_arrival` missing when an account has fewer than 3 transactions: needs a
+         rerun; may help little because counts are already inputs.
+      4. Show a "low evidence (n transactions)" flag in the dashboard: does not change ranking,
+         small change, fits the "support investigators" framing.
+      5. Accept and document as a limitation.
+      Recommended for submission: 5, plus 4 if time allows. 1-3 would be validation-only
+      supplementary experiments because test is used.
+    - **Multi-hop money-path features (deferred by the user, "เก็บไว้ก่อน"; future work).**
+      Current six graph features look only one hop (who the account transacts with), not what
+      counterparties do next. Candidates, easiest first:
+      1. Downstream forwarding share: share of the account's recipients that forward money
+         within 24 h (targets STACK; start here; STACK is the biggest miss, 22/25).
+      2. Longest time-respecting path through the account (each hop after the previous one).
+      3. Cycle membership: money returns to the account within 3-4 hops (CYCLE).
+      4. Amount preservation along the path (forwarded amount close to received amount).
+      Plan: reuse the cutoff-safe graph in `src/features/network.py`, compute with NetworkX,
+      add tests for no post-cutoff data and no neighbor labels, score on validation only, compare
+      with paired bootstrap, check whether missed STACK/CYCLE positives move up. Caveats: these
+      resemble how the simulator defines STACK/CYCLE, so treat them as label-adjacent (report
+      with and without, E5-style) and do not over-claim a gain; bound cycle length (graph has
+      about 250k nodes); rough unmeasured estimate half a day for 1 and 4, another half to one
+      day for 2 and 3.
+
 ## Current status (2026-10-18)
 
 **Best test result (one shot, 41 positives): E3 RF + SMOTE 2,250, AP 0.052, 8 of 41
@@ -807,6 +1062,17 @@ adds AP, Entity/Bank KG adds nothing over it. The test set is now used: do not r
 after changing config, features or training data. Low class weight is the default for
 LR; SMOTE 2,250 is the comparison arm. Teammate results merged: E0/E1 baselines (item 38)
 match ours; learning curve (item 39) shows AP rising with real positives up to 45.**
+
+**Latest (2026-10-18, item 43): main open problem = sparse-account false positives.** Normal
+accounts with only 2-3 window transactions are ranked above real positives (16 of 17
+false positives in the validation Top 25, 57 of 88 in Top 100; ranks 1-3 are examples).
+Cause: share/rate features become extreme (0 or 100%) for sparse accounts, and the pattern
+was learned from only 7 sparse train positives, multiplied by SMOTE. The signal is real but
+weak (sparse positives exist, e.g. rank 6, STACK), so sparse accounts must not be dropped.
+Fix plan, cheapest first, none started: (1) class weight instead of SMOTE on the same E3 RF;
+(2) leave share/rate/gap features missing for <= 3 transactions; (3) train-2. Success =
+sparse false positives in validation Top 100 below 57, hits@100 not below 12, bootstrap AP
+rule; validation-only, test not re-scored. Dataset stays HI-Small.
 
 | Feature set | Numeric inputs | Status |
 |---|---:|---|
@@ -1025,6 +1291,20 @@ Dashboard/explanations use the final model E3 RF + SMOTE 2,250, frozen before th
 - **Slides:** check for stale EDA figures/claims. Current full-period medians
   are 7 vs 6 counterparties and 29 vs 34 transactions; the previous
   "positives are more active/move more money" claim was an artifact.
+  Concrete checklist (Canva deck "Project Project DSI314", design ID `DAHWTZQ9u0A`;
+  page numbers from 2026-10-05, not re-checked since):
+  - p.11 account aggregation shows 735 / 399,454 / 112,456 / 2,435; current full-period
+    values after Option E are 735 positives, 164,923 negative/unknown, 346,987
+    insufficiently observed (`reports/proxy_label_summary.md`).
+  - p.12 suspicious vs normal: "counterparties 7 vs 4" -> 7 vs 6; drop "positives are more
+    active"; replace `account_activity_by_label.png` and `amount_distribution.png` with
+    the regenerated files in `reports/figures/`.
+  - p.10 says HI-Small and LI-Small both pass 10/10; LI-Small item 10 (human audit) was
+    never done (known, user chose not to fix yet).
+  - The deck predates all model results (built before 2026-10-12); it likely lacks the
+    test result, baselines comparison, E4a/E4b finding and limitations. Not verified.
+- **Teammate commits carry `Co-Authored-By: Claude` lines** (items 40-42), against this
+  repo's convention. Do not rewrite history; just mention it for future commits.
 
 - **Synthetic-data caveats from the dataset paper (2026-10-16):** `Is Laundering`
   is transitive and includes some "natural" laundering; laundering entities
@@ -1079,6 +1359,24 @@ Dashboard/explanations use the final model E3 RF + SMOTE 2,250, frozen before th
    Option B, human review of SHAP top cases, slide updates (stale EDA numbers).
 4. Only if train-2 results are indistinguishable from noise: consider HI-Medium (count attempts
    in its Patterns file first).
+
+Current problem list agreed with the user on 2026-10-18 (see item 43), most important first
+(this list supersedes items 2-4 above where they differ):
+1. **Sparse-account false positives (main problem).** Discuss with the team, then run the fix
+   plan in item 43 in order: class weight instead of SMOTE (same E3 RF) -> feature fix for
+   <= 3 transactions -> train-2. Success criteria are fixed in item 43. Do not start until the
+   user explicitly says go ahead. A dashboard warning flag was rejected as the main fix.
+2. **Train-2.** Earlier the assistant recommended not doing it (test already used). It is now
+   fix step 3 with a concrete goal (fewer sparse false positives), so decide it together with
+   problem 1. If done: validation-only supplementary experiment; current test stays the main
+   result; test is not re-scored.
+3. Advisor questions still unasked: is 45 enough; confirm Option E; (train-2 look-ahead only if
+   train-2 is done). Worth showing the advisor the sparse false-positive finding as well.
+4. Fix stale slide numbers (checklist under "Open decisions" -> Slides) and add model results to
+   the deck.
+5. Add the item-43 findings to `reports/final_report.md` / error analysis (sparse accounts are
+   16/17 false positives in Top 25 and 57/88 in Top 100; capacity curve plateaus after K=50).
+6. Keep multi-hop money-path features as future work (deferred by the user).
 
 No feature inputs may include Patterns, typology, attempt membership,
 Is Laundering, proxy labels, raw identifiers or transactions after the
