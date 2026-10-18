@@ -77,8 +77,10 @@ Primary: **IBM AMLworld** (NeurIPS 2023, arXiv:2306.16424), from Kaggle
 the official `IBM/AML-Data` GitHub repo recommends over the original IBM
 Box link. License: CDLA-Sharing-1.0.
 
-Currently downloaded into `data/raw/` (not committed): **HI-Small** and
-**LI-Small** variants only. Medium/Large variants (31M-180M rows,
+Originally downloaded into `data/raw/` (not committed): **HI-Small** and
+**LI-Small** variants. **HI-Medium was supplied by the user on 2026-10-19**;
+see item 46, docs/data_catalog.yml and reports/hi_medium_profile.md.
+Other Medium/Large variants (31M-180M rows,
 multi-GB each) are available on Kaggle but not yet pulled — only fetch
 them if Small-scale results justify the compute/storage cost.
 
@@ -1055,7 +1057,94 @@ status and next-session sections for active work.
       about 250k nodes); rough unmeasured estimate half a day for 1 and 4, another half to one
       day for 2 and 3.
 
-## Current status (2026-10-18)
+44. **Item-43 step 1 executed after explicit user go-ahead (2026-10-18).**
+    Same E3 RF (300 trees, leaf=5, sqrt), 67 features, seeds 42/43/44; only
+    imbalance handling changes: class weight 1/5/10/50 vs SMOTE 2,250. All 15
+    fits completed. Reproduced reference ensemble: AP 0.096537, Top-100 hits
+    12, sparse FP 57; Top-25 hits 8, sparse FP 16. Weight 5: AP 0.096355,
+    hits 12, sparse FP 50; Top-25 hits 8, sparse FP 11; all three sparse
+    positives retained. Total FP@100 is still 88 (composition changes).
+    Weights 1/10/50: AP 0.093536/0.090537/0.071018; hits 12/11/10;
+    sparse FP 64/54/54. Five hundred paired stratified account bootstraps:
+    weight-5 AP difference -0.000182 [-0.058674, +0.052573]; sparse-FP@100
+    difference -7 [-17.525, +3]. No arm improves AP in every seed, and no AP
+    interval is entirely positive. Weight 5 passes the point operational
+    criteria only; **no arm passes all predeclared success criteria**.
+    Reference false positives at ranks 1/2/3 move to 9/4/10 with weight 5;
+    positive reference rank 4 moves to 7, so those case errors persist.
+    New CLI: `python -m src.models.rf_sparse_balance`; config/report:
+    `configs/rf_sparse_balance.yml`, `reports/rf_sparse_balance.md`; notebook
+    08; outputs gitignored under data/processed/rf_sparse_balance. Full suite
+    61 passed (three existing SHAP pending-deprecation warnings). No feature
+    edits, dataset change, train-2, main-model config change or test scoring.
+    User authorized step 1 first; steps 2/3 remain separate follow-up work.
+
+45. **Item-43 step 2 executed after user go-ahead (2026-10-19).**
+    Validation-only RF+SMOTE reliability ablation, same RF/SMOTE2250/seeds
+    42/43/44 and original 45 train positives. For <=3 external transactions,
+    mask seven format_share columns, new_counterparty_rate and three
+    inter-arrival columns before train-only imputation/scaling. Primary arm:
+    masked (67 columns); secondary: masked + indicator (68). All 9 fits done.
+    Original AP/hits100/sparseFP100/sparseTP100 = .096537/12/57/3;
+    masked = .039662/11/79/2; indicator = .041928/10/81/2.
+    Both reduce AP in every seed and fail all predeclared success gates.
+    Paired 500-draw conditional AP differences: masked -.056875
+    [-.133903,-.010361], indicator -.054608 [-.131451,-.002594]. Sparse FP
+    differences +22 [14,31] and +24 [17,32]. Both candidates are rejected.
+    Reference inputs reproduce NPZ and scores match step 1 within 1.11e-16.
+    This does not prove the original hypothesized causal mechanism. SMOTE
+    may interpolate the indicator to fractional synthetic values. CLI:
+    python -m src.models.rf_sparse_features; config/report with same basename;
+    notebook 09. Outputs in data/processed/rf_sparse_features. Full suite:
+    65 passed (three existing SHAP warnings). Test not loaded, core feature
+    extraction/main-model/app unchanged, no train-2 or new dataset. Next
+    planned experiment is train-2, with a separately fixed validation-only
+    evaluation. User commits changes themselves.
+
+46. **User requested a single HI-Medium experiment notebook and supplied files
+    (2026-10-19).** Created notebooks/10_hi_medium_experiment.ipynb as a single
+    repo entry point (depends on src/). Fixed a leading Thai character in the
+    raw Patterns filename only. Real-data profile executed: 31,898,238 rows,
+    2,076,999 account numbers, 2,756 attempts, 24 ambiguous account numbers.
+    Same original train/validation windows and Option E: train 562,984 rows,
+    247 positive /562,737 negative; validation 327,935 rows,203/327,732.
+    Sparse train18 positive/51,398 negative; validation24/6,956. More positives,
+    still severe imbalance; no evidence yet of ranking improvement. Daily
+    activity collapses after Sep16, with a tail through Sep28; early windows
+    avoid the tail. Source hashes/catalog recorded. MODE='profile' is default;
+    MODE='experiment' runs original67 features, RF baseline/positive bootstrap/
+    SMOTE/class-weight5, seeds42/43/44, paired500 draws within Medium and
+    descriptive Small comparisons (Top100 and equal review fraction). No
+    paired cross-dataset inference or reuse of Small's absolute success gates.
+    Real Medium feature/model run NOT started; full workflow tested with
+    synthetic fixtures. Medium human audit/dataset gate pending. Actual profile
+    outputs: data/processed/hi_medium_experiment/20261019_003446_661159.
+    Profile streams the source but feature stage materializes a window (9.15M
+    raw train transactions), so RAM remains a material limitation. Tests cover
+    streamed label agreement, future cutoffs, train-only medians and independent
+    comparison populations. No test scoring, main-model change or commit.
+    This Medium task supersedes the previous train-2-first ordering for current
+    work; train-2 remains unimplemented. See reports/hi_medium_profile.md.
+
+47. **User completed real HI-Medium notebook run; outputs reviewed (2026-10-19).**
+    Run data/processed/hi_medium_experiment/20261019_004438_990243: manifest
+    experiment_complete, no Test. Verified saved IDs/labels, all 12 per-seed
+    and 4 ensemble metrics, and 2,000 bootstrap rows preserving 203/327935.
+    Baseline/bootstrap2250/SMOTE2250/CW5 AP .091263/.072105/.111098/.087994;
+    hits100 26/23/30/22; sparseFP100 32/26/48/21; sparseTP100 7/5/9/5.
+    SMOTE improves AP in all seeds but paired difference +.019835
+    [-.005669,+.047788] crosses zero; sparseFP vs baseline +16 [3,24]. CW5
+    reduces sparseFP but loses4 hits. Bootstrap AP difference -.019158
+    [-.031889,-.005015]. Cross-dataset comparisons descriptive, not causal:
+    Small SMOTE12/52Top100 vs Medium30/203; equal0.1%review Small12/83
+    (recall23.08%) vs Medium41/328 (20.20%). Sparse errors are not solved.
+    Report reports/hi_medium_experiment.md. Main model/Test unchanged; Medium
+    audit pending. Next useful analysis: Medium sparse FP/TP cases and seed
+    stability before further experiments. One fit has elapsed-time outlier
+    2623s; no diagnosis or new fitting during this review. Preserve user's
+    notebook outputs/edits; no commits.
+
+## Current status (2026-10-19)
 
 **Best test result (one shot, 41 positives): E3 RF + SMOTE 2,250, AP 0.052, 8 of 41
 positives in Top 100 (19.5% recall); rule B 0.0013. Validation ablation: Account graph
@@ -1064,14 +1153,18 @@ after changing config, features or training data. Low class weight is the defaul
 LR; SMOTE 2,250 is the comparison arm. Teammate results merged: E0/E1 baselines (item 38)
 match ours; learning curve (item 39) shows AP rising with real positives up to 45.**
 
-**Latest (2026-10-18, item 43): main open problem = sparse-account false positives.** Normal
+**Latest (2026-10-19, items 43-45): main open problem = sparse-account false positives.** Normal
 accounts with only 2-3 window transactions are ranked above real positives (16 of 17
 false positives in the validation Top 25, 57 of 88 in Top 100; ranks 1-3 are examples).
-Cause: share/rate features become extreme (0 or 100%) for sparse accounts, and the pattern
-was learned from only 7 sparse train positives, multiplied by SMOTE. The signal is real but
+Working hypothesis (not established causally): share/rate features become extreme
+(0 or 100%) for sparse accounts, and the pattern may be learned from only 7 sparse
+train positives, multiplied by SMOTE. The signal is real but
 weak (sparse positives exist, e.g. rank 6, STACK), so sparse accounts must not be dropped.
-Fix plan, cheapest first, none started: (1) class weight instead of SMOTE on the same E3 RF;
-(2) leave share/rate/gap features missing for <= 3 transactions; (3) train-2. Success =
+Fix step 1 completed: class weight 5 reduces sparse FP 57 -> 50 with 12 hits,
+but no AP improvement/evidence; full success rule not met (item 44). Step 2 is now
+complete: masking 11 share/rate/gap columns, with/without indicator, worsens AP,
+sparse FP and hits; reject both (item 45, reports/rf_sparse_features.md). Next
+planned: (3) train-2. Success =
 sparse false positives in validation Top 100 below 57, hits@100 not below 12, bootstrap AP
 rule; validation-only, test not re-scored. Dataset stays HI-Small.
 
@@ -1363,10 +1456,12 @@ Dashboard/explanations use the final model E3 RF + SMOTE 2,250, frozen before th
 
 Current problem list agreed with the user on 2026-10-18 (see item 43), most important first
 (this list supersedes items 2-4 above where they differ):
-1. **Sparse-account false positives (main problem).** Discuss with the team, then run the fix
-   plan in item 43 in order: class weight instead of SMOTE (same E3 RF) -> feature fix for
-   <= 3 transactions -> train-2. Success criteria are fixed in item 43. Do not start until the
-   user explicitly says go ahead. A dashboard warning flag was rejected as the main fix.
+1. **Sparse-account false positives (main problem).** Step 1 (same-RF class weights) was
+   explicitly authorized and completed; see item 44 and reports/rf_sparse_balance.md.
+   It does not pass the full success rule. Step 2 was subsequently authorized and
+   completed (item 45): masking 11 columns with/without indicator worsens ranking;
+   reject both arms. Train-2 remains the next planned experiment. A dashboard warning
+   flag was rejected as the main fix. Keep the main model and used test result unchanged.
 2. **Train-2.** Earlier the assistant recommended not doing it (test already used). It is now
    fix step 3 with a concrete goal (fewer sparse false positives), so decide it together with
    problem 1. If done: validation-only supplementary experiment; current test stays the main

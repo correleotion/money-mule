@@ -141,3 +141,57 @@ positive training oversampling. Intervals are conditional on frozen models and
 observed class counts and exclude model-selection and graph/time dependence.
 Outputs are gitignored under `data/processed/robustness/`; test is not evaluated.
 See `reports/robustness.md` for results and remaining limitations.
+
+## Same-RF imbalance comparison for sparse false positives
+
+Run `notebooks/08_rf_sparse_balance.ipynb`, or from the repository root:
+
+```powershell
+.venv\Scripts\python.exe -m src.models.rf_sparse_balance
+```
+
+Uses existing notebook-03 train/validation outputs. The same E3 RF is compared
+with class weights 1/5/10/50 and SMOTE 2,250, with unchanged features and seeds.
+`configs/rf_sparse_balance.yml` fixes the sparse threshold and success gates.
+Outputs under gitignored `data/processed/rf_sparse_balance/` include tie-neutral
+sparse-FP/TP counts and 500 paired conditional bootstrap draws. Test is not loaded.
+See `reports/rf_sparse_balance.md`: weight 5 reduces observed sparse FP from
+57 to 50 while retaining 12 hits, but total FP remains 88 and the full AP evidence
+criteria are not met. Main-model configuration is unchanged.
+
+## Sparse-account feature reliability experiment
+
+Run `notebooks/09_rf_sparse_features.ipynb` or:
+
+```powershell
+.venv\Scripts\python.exe -m src.models.rf_sparse_features
+```
+
+Compares original E3 RF + SMOTE with masking 11 share/rate/inter-arrival columns
+for accounts with <=3 observation-window transactions, and masking plus a sparse
+indicator. Imputation/scaling is fitted on train only; all accounts remain.
+The main comparison uses 67 columns; the indicator arm uses 68. Seeds, RF and
+SMOTE target stay fixed. Config: `configs/rf_sparse_features.yml`; local outputs:
+`data/processed/rf_sparse_features/`. Test is not loaded. Results and limitations:
+`reports/rf_sparse_features.md`.
+Both variants worsen validation ranking: sparse FP@100 rises 57 -> 79/81 and
+hits fall 12 -> 11/10. Neither candidate is promoted; the main model is unchanged.
+
+## HI-Medium experiment in one notebook
+
+Open `notebooks/10_hi_medium_experiment.ipynb` using the repository `.venv`
+kernel. It requires `data/raw/HI-Medium_Trans.csv` and
+`data/raw/HI-Medium_Patterns.txt`. Run All with the default `MODE = 'profile'`
+to scan time coverage and count Option-E positives with bounded CSV chunks.
+Set `MODE = 'experiment'` and Run All to build E3 67 features and compare the
+same RF with baseline, positive bootstrap, SMOTE and class weight 5, using
+three seeds and 500 paired conditional validation-account bootstrap draws.
+
+Each run creates a new folder under `data/processed/hi_medium_experiment/`.
+The notebook reuses `src/`; it is a single entry point within this repository,
+not a standalone notebook that can be copied without its dependencies.
+Feature extraction still materializes one observation window and can use much
+more RAM than HI-Small. Cross-dataset comparisons are descriptive; equal review
+fractions and class prevalence are reported alongside Top-100 metrics. No Test
+is evaluated and no existing HI-Small result is overwritten. HI-Medium has not
+yet completed its human dataset audit.

@@ -77,7 +77,41 @@ datasets:
         FAN-IN: 12
         CYCLE: 12
 
+  - name: ibm_amlworld_hi_medium
+    variant: HI-Medium
+    source: kaggle
+    kaggle_ref: ealtman2019/ibm-transactions-for-anti-money-laundering-aml
+    license: CDLA-Sharing-1.0
+    local_verification_date: "2026-10-19"
+    acquisition_note: User supplied the downloaded files; hashes describe local bytes, not an upstream checksum comparison.
+    files:
+      - path: data/raw/HI-Medium_Trans.csv
+        size_bytes: 3031783420
+        sha256: 3126afb8155e7c8815d62bc5370549a7b5ae6bf7dfe872b3cd7813e66a3d7ff5
+        row_count: 31898238
+      - path: data/raw/HI-Medium_Patterns.txt
+        size_bytes: 2310583
+        sha256: e90819263bfab2b62e7eb362b87fa7b9aade863fc0464ff9ea9fd6cb39443e48
+        note: Renamed to remove an accidental leading Thai character; contents unchanged.
+      - path: data/raw/HI-Medium_accounts.csv
+        size_bytes: 145008642
+        note: Present locally; not used by the E3 notebook.
+    attempts: 2756
+    accounts_in_transactions: 2076999
+    ambiguous_account_numbers: 24
+    typology_counts:
+      STACK: 336
+      CYCLE: 367
+      FAN-IN: 355
+      GATHER-SCATTER: 322
+      BIPARTITE: 369
+      FAN-OUT: 345
+      SCATTER-GATHER: 331
+      RANDOM: 331
+    status: Real E3 validation experiment completed; human dataset audit and remaining gate checks pending.
+    notebook: notebooks/10_hi_medium_experiment.ipynb
+
 # Not yet downloaded (available on Kaggle, larger scale):
-# HI-Medium (32M txns), HI-Large (180M txns),
+# HI-Large (180M txns),
 # LI-Medium (31M txns), LI-Large (176M txns)
 # Download on demand once Small-variant modeling/EDA validates the approach.

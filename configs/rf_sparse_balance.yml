@@ -1,0 +1,13 @@
+# Item 43, step 1 only: change imbalance handling, not features or train data.
+feature_set: transaction_temporal_behavior
+random_forest: {n_estimators: 300, min_samples_leaf: 5, max_features: sqrt}
+seeds: [42, 43, 44]
+class_weights: [1, 5, 10, 50]
+smote_target_positive_count: 2250
+smote_k_neighbors: 5
+sparse_max_transactions: 3
+capacity_k_values: [25, 50, 100]
+bootstrap_repeats: 500
+bootstrap_seed: 42
+reference_sparse_false_positives_at_100: 57
+minimum_hits_at_100: 12

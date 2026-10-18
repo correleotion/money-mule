@@ -1,0 +1,13 @@
+# Step 2: predeclared feature reliability experiment, validation only.
+feature_set: transaction_temporal_behavior
+random_forest: {n_estimators: 300, min_samples_leaf: 5, max_features: sqrt}
+seeds: [42, 43, 44]
+variants: [original, masked, masked_indicator]
+smote_target_positive_count: 2250
+smote_k_neighbors: 5
+sparse_max_transactions: 3
+capacity_k_values: [25, 50, 100]
+bootstrap_repeats: 500
+bootstrap_seed: 42
+reference_sparse_false_positives_at_100: 57
+minimum_hits_at_100: 12
