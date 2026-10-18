@@ -847,8 +847,9 @@ status and next-session sections for active work.
         outbound transfers on Sep 6, and identical repeated inbound amounts from 811EFA110
         (2,234.88 / 4,289.02 twice). Clearly mule-like.
     - **Per-account SHAP (seed 42 single model, so scores differ slightly from the 3-seed
-      queue; base value 0.016).** Script: scratchpad `shap4.py` using
-      `dashboard_data.fit_final_model` / `explain_account` (not in the repo).
+      queue; base value 0.016).** Script: a temporary scratchpad `shap4.py` (not in the repo,
+      lost after the session); reproduce with `dashboard_data.fit_final_model(42)` then
+      `explain_account(model, columns, idx, account_id)` for each account.
       - Ranks 1-3 are pushed up by the same features: `format_share_ach` = 1.0 (+0.08 to +0.11),
         `recency_inbound` = last inbound 7-12 h before cutoff (+0.08 to +0.09),
         `new_counterparty_rate` = 1.0 (+0.05 to +0.06), and `*_inter_arrival` features (gaps of
