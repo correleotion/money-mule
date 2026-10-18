@@ -53,3 +53,16 @@ tuning:
     num_leaves: [7, 15, 31]
     min_child_samples: [20, 100]
     n_estimators: [100, 200, 400]
+
+# E6 label robustness (pre-registered Option A positives; same negatives/observability as Option B).
+# Validation only. Model: RF + SMOTE 2,250 (the arm used for the E3/E4 comparisons).
+e6:
+  feature_sets: [E4b, E4b_E5]
+  arm: {model: random_forest, arm: smote_2250}
+  bootstrap_repeats: 500
+
+# Error analysis, SHAP explanations and label-shuffle diagnostics. Validation only.
+final_model: {name: E3_RF, feature_set: E3, model: random_forest, arm: smote_2250}   # frozen before the test run
+review_k: 100
+shuffle: {repeats: 5, feature_sets: [E3, E4b], arms: [random_forest_smote_2250]}
+shap: {seed: 42, negative_sample: 3000, top_cases: 10}
