@@ -731,7 +731,25 @@ preprocessing pipelines and the example ego graph PNG. NPZ files contain
 X, y, account_ids and feature_names; read with `allow_pickle=False`.
 Load preprocessing pickle files only from trusted local runs.
 Validate with `.venv/Scripts/python -m pytest -q` (Windows) or
-`.venv/bin/python -m pytest -q`; latest completed result is 47 passed.
+`.venv/bin/python -m pytest -q`; latest completed result is 50 passed, 1 skipped.
+
+Model stages, after notebook 03 (all validation only unless noted; outputs are gitignored):
+
+```
+python -m src.features.kg_tables            # E4b Entity/Bank KG features + 81-input NPZs (~1 min)
+python -m src.models.tree_baselines         # E0/E1 + RF/LightGBM grid (~7 min)
+python -m src.models.tree_uncertainty       # paired bootstrap of the best arms (~2 min)
+python -m src.models.tree_ablation --stage ablation   # E2/E3/E4a/E4b/E5 (~10 min)
+python -m src.models.tree_ablation --stage tuning     # hyperparameter grid
+python -m src.models.e6_label_robustness    # Option A labels (~6 min)
+python -m src.models.explain_and_errors     # error analysis, SHAP, label shuffle (~4 min)
+streamlit run app/streamlit_app.py          # dashboard, validation snapshot only
+python -m src.models.tree_test_eval         # ONE-SHOT test scoring; already used, do not rerun
+```
+
+Where results live: `reports/tree_baselines.md`, `tree_ablation.md`,
+`explain_and_robustness.md`, `final_report.md`; settings in `configs/tree_baselines.yml`.
+Dashboard/explanations use the final model E3 RF + SMOTE 2,250, frozen before the test run.
 
 ## Open decisions and limitations
 
