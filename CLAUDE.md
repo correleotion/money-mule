@@ -1183,6 +1183,31 @@ status and next-session sections for active work.
     positives and ambiguous-ID exclusions; human gate audit still pending.
     No fitting, Test evaluation, notebook edits or commits during review.
 
+50. **Large pass criteria and work split drafted (2026-10-19, draft, not agreed).**
+    `docs/large_pass_criteria.md` holds the draft; read it there, do not treat
+    it as decided. Summary: Gate 1 (data) before any Large test: human audit of
+    40 Large attempts, check of the 16,496 excluded ambiguous account numbers
+    (positives lost), test dates fixed beforehand. Gate 2 (frozen Large RF +
+    SMOTE 2,250, scored once on a new Large test): primary metric AP with a 95%
+    class-stratified bootstrap interval; pass = paired AP difference vs rule B
+    entirely above zero; a crossing interval is reported as "no evidence of a
+    gain". Precision@100, Lift@100 and per-seed AP are supporting, with no
+    minimum numbers; sparse-positive recall and sparse FP are reported as
+    limitations, with no thresholds (only 6 sparse validation positives).
+    "AP improves in every seed" was dropped as a pass condition (it was our own
+    reading of PLAN's "consistently"). Small's 57 FP / 12 hits are not used for
+    Large. Sources: Dwork et al. arXiv:1506.02629 (fix analysis before the holdout,
+    score once); web docs for stratified bootstrap; two AML arXiv papers
+    (2604.23494, 2608.15447) found by search and NOT read in full, so confirm
+    before citing. No source sets a minimum hits, K or sparse-recall target;
+    those are team decisions. Rule B and random baselines for Large do not exist
+    yet. Work split: the friend (holds raw Large) checks the 6 missed sparse
+    positives, the 16,496 exclusions and seed stability, builds the Large audit
+    pack, computes rule B/random on validation and sends the small result files;
+    a team member reviews the audit pack by eye. Medium is out of scope for this
+    plan. The sign-off table in the doc is empty; advisor not yet consulted.
+    No code run, no Test scored, nothing committed.
+
 ## Current status (2026-10-19)
 
 **Best test result (one shot, 41 positives): E3 RF + SMOTE 2,250, AP 0.052, 8 of 41
