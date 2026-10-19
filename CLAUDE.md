@@ -1144,6 +1144,45 @@ status and next-session sections for active work.
     2623s; no diagnosis or new fitting during this review. Preserve user's
     notebook outputs/edits; no commits.
 
+48. **User requested the HI-Large experiment notebook (2026-10-19).** Created
+    notebooks/11_hi_large_experiment.ipynb, preserving notebook10 and its saved
+    outputs. Local Large files exist: Trans17,052,760,651 bytes, Patterns
+    13,994,808, accounts147,691,860 (optional). Header/sample rows checked only;
+    NO real full-source Large profile, FX/features or model run executed.
+    Default MODE='profile'; experiment mode uses original67 E3, same RF/seeds,
+    baseline/bootstrap2250/SMOTE2250/CW5, 500 paired draws within Large. New
+    output root data/processed/hi_large_experiment. Large has August rows but
+    Sep1-4/labelSep6 and Sep3-6/labelSep8 are retained for calendar alignment;
+    this is a phase/population confound, not a causal training-size experiment.
+    Full-source hashes/coverage/positives are computed only when run. CSV
+    chunks bound input batches, not the retained account-bank set or feature
+    stage RAM. Small results are read only; newest compatible complete Medium
+    reference auto-selected (currently20261019_004438_990243), with optional
+    MEDIUM_REFERENCE_DIR override, configuration checks and score/hash checks.
+    Synthetic end-to-end tests cover all arms, train-only medians, exclusion of
+    August from observation features, reference preservation/selection and no
+    test outputs. Main model/Test remain unchanged; no commits.
+
+49. **User completed real HI-Large run; saved outputs verified (2026-10-19).**
+    Run data/processed/hi_large_experiment/20261019_031756_011235 is complete,
+    12 fits/4 ensembles/500paired draws per arm, no Test. Independently checked
+    finite67-column inputs, IDs/labels, all per-seed/ensemble metrics and2000
+    bootstrap rows; Medium reference hashes unchanged. Raw179,702,229 rows,
+    2,099,541 IDs,16,467 attempts,16,496 ambiguous IDs excluded (audit this
+    much higher count vs Medium24). Train407,676/222 positives; val297,155/209;
+    sparse train10pos/34,492neg; val6pos/6,865neg. Baseline/bootstrap/SMOTE/CW5
+    AP .169319/.148564/.179409/.171163; hits100 36/34/38/36; sparseFP1/2/5/2.
+    SparseTP100=0 in ALL arms (missed all6); lower sparse FP is not proof that
+    sparse detection is solved. SMOTE AP gain+.010090[-.009371,+.028675], all
+    seeds positive but interval crosses0. Bootstrap degrades AP. Equal0.1%
+    SMOTE Small12/83 recall23.08%, Medium41/328 20.20%, Large45/298 21.53%.
+    Large highest point AP/precision, but fewer real train positives than Medium
+    (222 vs247), different populations/calendar phase and resampling ratios.
+    Do not claim source size caused gains or replace used Small Test. Report:
+    reports/hi_large_experiment.md. Next read-only work: six missed sparse
+    positives and ambiguous-ID exclusions; human gate audit still pending.
+    No fitting, Test evaluation, notebook edits or commits during review.
+
 ## Current status (2026-10-19)
 
 **Best test result (one shot, 41 positives): E3 RF + SMOTE 2,250, AP 0.052, 8 of 41
@@ -1153,7 +1192,12 @@ after changing config, features or training data. Low class weight is the defaul
 LR; SMOTE 2,250 is the comparison arm. Teammate results merged: E0/E1 baselines (item 38)
 match ours; learning curve (item 39) shows AP rising with real positives up to 45.**
 
-**Latest (2026-10-19, items 43-45): main open problem = sparse-account false positives.** Normal
+**Latest supplemental runs (items 46-49): Medium and Large validation experiments
+are complete. Large has highest point AP/precision, but misses all six sparse
+positives in Top100. See reports/hi_large_experiment.md. Main result remains the
+original Small Test; these are descriptive cross-dataset experiments.**
+
+**Original Small problem (items 43-45): sparse-account false positives.** Normal
 accounts with only 2-3 window transactions are ranked above real positives (16 of 17
 false positives in the validation Top 25, 57 of 88 in Top 100; ranks 1-3 are examples).
 Working hypothesis (not established causally): share/rate features become extreme
@@ -1163,8 +1207,9 @@ weak (sparse positives exist, e.g. rank 6, STACK), so sparse accounts must not b
 Fix step 1 completed: class weight 5 reduces sparse FP 57 -> 50 with 12 hits,
 but no AP improvement/evidence; full success rule not met (item 44). Step 2 is now
 complete: masking 11 share/rate/gap columns, with/without indicator, worsens AP,
-sparse FP and hits; reject both (item 45, reports/rf_sparse_features.md). Next
-planned: (3) train-2. Success =
+sparse FP and hits; reject both (item 45, reports/rf_sparse_features.md). Earlier
+proposed step3 train-2 remains unimplemented; user pursued Medium/Large instead.
+For the original Small follow-up only, success =
 sparse false positives in validation Top 100 below 57, hits@100 not below 12, bootstrap AP
 rule; validation-only, test not re-scored. Dataset stays HI-Small.
 

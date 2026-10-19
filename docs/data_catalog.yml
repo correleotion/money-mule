@@ -111,7 +111,31 @@ datasets:
     status: Real E3 validation experiment completed; human dataset audit and remaining gate checks pending.
     notebook: notebooks/10_hi_medium_experiment.ipynb
 
+  - name: ibm_amlworld_hi_large
+    variant: HI-Large
+    source: kaggle
+    kaggle_ref: ealtman2019/ibm-transactions-for-anti-money-laundering-aml
+    license: CDLA-Sharing-1.0
+    local_presence_check_date: "2026-10-19"
+    files:
+      - path: data/raw/HI-Large_Trans.csv
+        size_bytes: 17052760651
+        row_count: 179702229
+        sha256: d13635e297c64673826217631fb88d635c4f506052e1bde833895eda2a65c3f2
+      - path: data/raw/HI-Large_Patterns.txt
+        size_bytes: 13994808
+        sha256: fbe0425b5fc48a6cb27d93d5efeca25df3c9a79a6f4e2b450b43c7dc8b19b203
+      - path: data/raw/HI-Large_accounts.csv
+        size_bytes: 147691860
+        note: Present locally; optional and not used by E3.
+    accounts_in_transactions: 2099541
+    ambiguous_account_numbers: 16496
+    attempts: 16467
+    status: Real E3 validation experiment complete; human audit and remaining gate checks pending.
+    verification_note: Source hashes from completed local notebook run; no upstream checksum comparison.
+    report: reports/hi_large_experiment.md
+    notebook: notebooks/11_hi_large_experiment.ipynb
+
 # Not yet downloaded (available on Kaggle, larger scale):
-# HI-Large (180M txns),
 # LI-Medium (31M txns), LI-Large (176M txns)
 # Download on demand once Small-variant modeling/EDA validates the approach.

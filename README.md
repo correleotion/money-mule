@@ -195,3 +195,35 @@ more RAM than HI-Small. Cross-dataset comparisons are descriptive; equal review
 fractions and class prevalence are reported alongside Top-100 metrics. No Test
 is evaluated and no existing HI-Small result is overwritten. HI-Medium has not
 yet completed its human dataset audit.
+
+## HI-Large experiment in one notebook
+
+Open `notebooks/11_hi_large_experiment.ipynb` with the repository `.venv` kernel.
+The downloaded `HI-Large_Trans.csv` and `HI-Large_Patterns.txt` must be in
+`data/raw/`. The default `MODE = 'profile'` scans coverage and counts Option-E
+positives. Change to `MODE = 'experiment'` and Run All for E3's 67 features,
+the same four RF balancing arms, three seeds and 500 paired validation bootstrap
+draws. Each run writes a new folder under `data/processed/hi_large_experiment/`.
+
+The notebook includes saved HI-Small results and the latest compatible completed
+HI-Medium run in descriptive comparison tables. Set `MEDIUM_REFERENCE_DIR` to
+freeze a specific Medium run; selected configurations must match. References are
+read-only and their hashes are recorded. Top-100 and Top-0.1% results use each
+dataset's own validation population; bootstrap pairing stays within Large.
+
+Large includes August transactions; the notebook deliberately keeps the same
+September calendar windows as Small/Medium. This changes the phase of the
+simulation being sampled. It does not train on the entire source history or
+isolate dataset size as the cause of performance differences. Profile reads in
+chunks but retains account-bank pairs and count aggregates; feature extraction
+still materializes a full observation window and can need substantial RAM.
+Hashing/scanning the 17 GB source can take time. No Large results or completed
+dataset audit are claimed before running it. Test and existing models are unchanged.
+
+Completed real-data results are now recorded in `reports/hi_large_experiment.md`:
+SMOTE AP 0.179409, 38 hits and 5 sparse FP in Top 100, but no sparse positives
+retrieved (0/6), and the within-Large AP improvement interval crosses zero.
+Compare populations and review fractions before interpreting cross-dataset gains.
+
+Thai consolidated tables and recommended next steps:
+`reports/dataset_comparison_summary.md`.
