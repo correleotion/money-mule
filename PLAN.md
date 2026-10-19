@@ -1,4 +1,4 @@
-# Money Mule Intelligence — Execution Plan
+# AML Investigation Prioritization System — Execution Plan
 
 > Detailed, execution-ready plan derived from the project's Google Doc.
 > See `CONCEPT.md` for the high-level project overview. This document is

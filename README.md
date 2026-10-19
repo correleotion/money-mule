@@ -1,4 +1,4 @@
-# Money Mule Intelligence
+# AML Investigation Prioritization System
 
 Risk-based detection and investigation prioritization of potential
 money-mule / intermediary accounts in transaction networks.

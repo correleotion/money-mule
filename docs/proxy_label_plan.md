@@ -1,4 +1,4 @@
-# แผนสร้าง Proxy Labels — Money Mule Intelligence
+# แผนสร้าง Proxy Labels — ระบบจัดลำดับการตรวจสอบบัญชีที่เสี่ยงต่อการฟอกเงิน (AML Investigation Prioritization System)
 
 เอกสารนี้อธิบายขั้นตอนสร้าง `proxy_intermediary_label` สำหรับจัดอันดับบัญชีที่มีบทบาทคล้ายตัวกลางในเส้นทางฟอกเงินจำลอง โดยยึดกติกาที่เลือกแล้วใน [Labeling Protocol](labeling_protocol.md) และแผนดำเนินงานใน [PLAN.md](../PLAN.md)
 

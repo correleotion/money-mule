@@ -1,4 +1,4 @@
-"""Money Mule Intelligence investigation dashboard (Streamlit).
+"""AML Investigation Prioritization System dashboard (Streamlit).
 
 Panels: alert queue, account profile, network explorer, transaction
 timeline, portfolio monitoring, limitations disclaimer.
@@ -51,8 +51,8 @@ def model_data():
 
 def main():
     from src.visualization import dashboard_data as data
-    st.set_page_config(page_title="Money Mule Intelligence", layout="wide")
-    st.title("Money Mule Intelligence - investigation prioritization")
+    st.set_page_config(page_title="AML Investigation Prioritization System", layout="wide")
+    st.title("AML Investigation Prioritization System")
     st.warning(DISCLAIMER)
     queue = queue_data()
     snapshot = data.load_snapshot("validation")

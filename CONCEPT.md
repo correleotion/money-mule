@@ -1,4 +1,4 @@
-# Money Mule Intelligence
+# AML Investigation Prioritization System
 
 > **Risk-based detection and investigation prioritization of potential money-mule / intermediary accounts in transaction networks.**
 
@@ -6,7 +6,7 @@
 
 ## 1. Project Overview
 
-**Money Mule Intelligence** is a machine-learning and network-analytics project designed to identify and prioritize accounts that exhibit behavioral patterns consistent with **money-mule or intermediary accounts** within money-laundering transaction networks.
+**AML Investigation Prioritization System** is a machine-learning and network-analytics project designed to identify and prioritize accounts that exhibit behavioral patterns consistent with **money-mule or intermediary accounts** within money-laundering transaction networks.
 
 The system is **not intended to determine whether an account is definitively a money mule**.
 

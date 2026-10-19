@@ -1,4 +1,4 @@
-# Money Mule Intelligence — Final Report
+# AML Investigation Prioritization System — Final Report
 
 Account-level AML risk ranking to prioritize investigations. This is **not** a money-mule
 identification system: labels are proxy-positive, derived from simulated laundering patterns.

@@ -5,8 +5,10 @@ Read this first, then `README.md` -> `PLAN.md` -> `CONCEPT.md` as needed.
 
 ## What this project is
 
-Money Mule Intelligence: an account-level AML risk-ranking / investigation
-prioritization system, not a money-mule identification system. See
+AML Investigation Prioritization System (Thai: ระบบจัดลำดับการตรวจสอบบัญชีที่เสี่ยงต่อการฟอกเงิน;
+renamed from "Money Mule Intelligence" on 2026-10-19): an account-level AML
+risk-ranking / investigation prioritization system, not a money-mule
+identification system. See
 `CONCEPT.md` Section 22-23 for the non-negotiable framing rules
 (proxy-positive, never "confirmed mule"; leakage prevention; business
 metrics over raw accuracy). Any code or writing in this repo must follow
