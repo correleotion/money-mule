@@ -139,3 +139,12 @@ datasets:
 # Not yet downloaded (available on Kaggle, larger scale):
 # LI-Medium (31M txns), LI-Large (176M txns)
 # Download on demand once Small-variant modeling/EDA validates the approach.
+
+# Independent local download (2026-10-20):
+# Transactions match the team SHA256. Local LF Patterns: 13807473 bytes,
+# SHA256 bcf815a1931cfdcefd5d6d9feaa8f95dbc33cfd6ef8cd52d9a41e8d994c22820.
+# Local accounts: 147691860 bytes, 2126855 rows, SHA256
+# c799ad2527e90b439147942518ae9a19f660e70ae6c3b78029ecb380a2d81cf4.
+# Independent August experiment: reports/hi_large_august_validation.md.
+# Converting local Patterns LF to CRLF and removing the final CRLF reproduces
+# the team Patterns SHA256 fbe0425b5fc48a6cb27d93d5efeca25df3c9a79a6f4e2b450b43c7dc8b19b203 exactly.

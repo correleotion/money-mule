@@ -1,0 +1,22 @@
+# Independent Large experiment. Frozen before fitting; no test scoring.
+dataset: HI-Large
+transaction_bytes: 17052760651
+snapshots:
+  train:
+    observation_start: '2022-08-01 00:00:00'
+    observation_end: '2022-08-04 23:59:59'
+    label_start: '2022-08-06 00:00:00'
+    label_end: '2022-08-06 23:59:59'
+  validation:
+    observation_start: '2022-08-03 00:00:00'
+    observation_end: '2022-08-06 23:59:59'
+    label_start: '2022-08-08 00:00:00'
+    label_end: '2022-08-08 23:59:59'
+feature_set: transaction_temporal_behavior
+seeds: [42, 43, 44]
+smote_target: 2250
+random_repeats: 200
+review_k: 100
+# Operational definition, fixed before results; also export every positive.
+sparse_max_external_transactions: 4
+partitions: 32

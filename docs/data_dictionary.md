@@ -58,7 +58,7 @@ destination) per `docs/labeling_protocol.md`.
 |---------|-----|------------------|-------------|
 | HI-Small | 5M | 1 in 981 | Yes |
 | HI-Medium | 32M | 1 in 905 | No |
-| HI-Large | 180M | 1 in 807 | No |
+| HI-Large | 180M | 1 in 807 | Yes (179,702,229 local rows; see data catalog) |
 | LI-Small | 7M | 1 in 1,942 | Yes |
 | LI-Medium | 31M | 1 in 1,948 | No |
 | LI-Large | 176M | 1 in 1,750 | No |

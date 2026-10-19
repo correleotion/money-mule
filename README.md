@@ -30,7 +30,7 @@ Week 1 validation and the 40-attempt HI-Small human audit are complete. Week
 | Model inputs | Train-only imputation/scaling; 33/39/67/73-column X, separate labels and account IDs; notebook 03 |
 | Visualization | One-hop account graph PNG via notebook 03 step 7 |
 | Model training, evaluation modules | L2 Logistic Regression: baseline vs positive bootstrap vs SMOTE; validation AP and Precision/Recall/Lift@K |
-| Dataset Medium/Large variants (31M-180M rows) | Not downloaded; available on demand |
+| Dataset Medium/Large variants (31M-180M rows) | HI-Large downloaded; isolated validation experiment in `src/models/hi_large_experiment.py`; team September results remain in notebook 11 |
 
 ## Repository layout
 
@@ -55,12 +55,18 @@ arXiv:2306.16424), downloaded from Kaggle
 IBM-recommended mirror per the `IBM/AML-Data` GitHub repo), license
 CDLA-Sharing-1.0.
 
-`data/raw/` currently holds the **HI-Small** and **LI-Small** variants
-(~1.16 GB total): `*_Trans.csv` (transaction ledger), `*_accounts.csv`
+`data/raw/` currently holds **HI-Small**, **LI-Small**, and **HI-Large**:
+`*_Trans.csv` (transaction ledger), `*_accounts.csv`
 (account/entity metadata), `*_Patterns.txt` (ground-truth laundering
 subgraphs labeled by typology). Raw files are gitignored — see
 `docs/data_catalog.yml` for source, license, and checksums, and
 `docs/data_dictionary.md` for the confirmed schema.
+
+The separate HI-Large validation experiment uses 34 train / 33 validation positives
+in early-August snapshots. E3 RF + SMOTE found 0/33 positives in Top 100 for all three
+seeds. See [the August review](reports/hi_large_august_validation.md) for baselines, exclusions,
+SHAP, seed stability and the unsigned 40-attempt audit pack. This does not train on
+Large's full calendar or re-evaluate the used Small test set.
 
 See `docs/dataset_landscape.md` for every other AML dataset considered
 during planning (Tide, AMLGentex, TransXion, SAML-D, AMLNet, Elliptic2),
@@ -227,3 +233,26 @@ Compare populations and review fractions before interpreting cross-dataset gains
 
 Thai consolidated tables and recommended next steps:
 `reports/dataset_comparison_summary.md`.
+
+## Large results dashboard (local August reference)
+
+The team September run remains authoritative in [reports/hi_large_experiment.md](reports/hi_large_experiment.md)
+(209 validation positives, six sparse cases, threshold <=3). The independent August
+reference has 33 validation positives and threshold <=4; these results are not interchangeable.
+The requested audit of the September six cases still needs the matching run artifacts or a
+September rerun. The four-snapshot calendar extension is prepared locally but not yet fitted.
+
+Only the compact review ZIP is tracked, including CSV/NPZ scores, metrics and the unsigned
+40-attempt audit. Full raw transactions, interim caches and feature pickles stay ignored.
+To inspect results after cloning, from the repository root:
+
+```bash
+unzip -n data/processed/hi_large_experiment/hi_large_review_pack.zip -d data/processed/hi_large_experiment
+.venv/bin/python -m streamlit run app/large_dashboard.py --server.address 127.0.0.1 --server.port 8501 --server.headless true
+# Optional temporary public sharing (keep both processes running):
+cloudflared tunnel --url http://127.0.0.1:8501
+```
+
+The dashboard reads saved artifacts only. It does not fit models or load the full raw ledger.
+Calendar configuration/protocol are experimental and have no model results yet. Human audit
+reviewer fields remain unsigned; no Large test has been evaluated.

@@ -1,0 +1,113 @@
+"""Read-only Large experiment results; never loads raw transactions or fits models."""
+from pathlib import Path
+import json
+import sys
+
+import numpy as np
+import pandas as pd
+import streamlit as st
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+DISCLAIMER = ('Research prototype using synthetic data and proxy labels. A high score indicates '
+              'similarity to simulated suspicious intermediary behavior; it does not establish '
+              'that an account or person is a money mule or has committed wrongdoing. Human review is required.')
+OLD = ROOT / 'data/processed/hi_large_experiment'
+CALENDAR = ROOT / 'data/processed/hi_large_calendar'
+
+
+def read_csv(directory, name):
+    path = directory / name
+    return pd.read_csv(path, dtype={'account_id': str}) if path.exists() else pd.DataFrame()
+
+
+def score_queue(path, score_name, k):
+    with np.load(path, allow_pickle=False) as values:
+        scores = values[score_name]
+        ids = values['account_ids']
+        labels = values['y']
+    order = np.argsort(-scores, kind='stable')[:k]
+    table = pd.DataFrame({'account_id': ids[order], 'score': scores[order],
+                          'proxy_positive': labels[order]})
+    table.index = np.arange(1, len(table) + 1)
+    return table
+
+
+def main():
+    st.set_page_config(page_title='HI-Large experiment review', layout='wide')
+    st.title('HI-Large · Experiment review')
+    st.warning(DISCLAIMER)
+    selected = st.sidebar.radio('Experiment', ['August validation · completed', 'Calendar · four training snapshots'])
+    directory = OLD if selected.startswith('August') else CALENDAR
+    st.caption('E3 Random Forest · SMOTE 2,250 · seeds 42 / 43 / 44 · validation only; reserved test untouched')
+    if not (directory / 'metadata.json').exists():
+        st.info('Calendar experiment is running. Completed August results and the 40-attempt audit are available from the sidebar.')
+        protocol = ROOT / 'reports/hi_large_calendar_protocol.md'
+        if protocol.exists():
+            st.markdown(protocol.read_text())
+        return
+    metadata = json.loads((directory / 'metadata.json').read_text())
+    st.json(metadata.get('config', {}).get('snapshots', {}), expanded=False)
+    metrics = read_csv(directory, 'validation_metrics.csv')
+    best = metrics.loc[metrics.model.str.contains('mean')].iloc[-1]
+    cards = st.columns(3)
+    cards[0].metric('Validation accounts', f"{int(best['rows']):,}")
+    cards[1].metric('Proxy positives', str(int(best.positives)))
+    cards[2].metric('Seed-mean hits @ 100', f"{best.hits_at_100:g}")
+    tabs = st.tabs(['Metrics & uncertainty', 'Ranked accounts', 'Errors & exclusions', 'Human audit · 40', 'Downloads'])
+    with tabs[0]:
+        st.subheader('Validation comparison')
+        columns = [c for c in ['model', 'seed', 'rows', 'positives', 'pr_auc_ap', 'hits_at_25', 'hits_at_50', 'hits_at_100', 'recall_at_100'] if c in metrics]
+        st.dataframe(metrics[columns], hide_index=True, width='stretch')
+        chart = metrics.assign(series=metrics.model + ' / ' + metrics.seed.astype(str))
+        st.bar_chart(chart.set_index('series')[['pr_auc_ap']], horizontal=True)
+        st.caption('AP = average precision. Top-K metrics account for tied scores. Random rows are means across 200 rankings.')
+        for name, title in [('bootstrap_vs_ruleB.csv', 'Paired bootstrap: model − Rule B'), ('bootstrap_comparison.csv', 'Paired bootstrap: four snapshots − one'), ('seed_stability.csv', 'Seed stability'), ('label_shuffle_metrics.csv', 'Label-shuffle sanity check')]:
+            frame = read_csv(directory, name)
+            if not frame.empty:
+                st.subheader(title)
+                st.dataframe(frame, hide_index=True, width='stretch')
+        st.info('August: every model finds 0 of 33 proxy positives in Top 100; the AP improvement CI crosses zero. This does not meet an improvement claim. Human audit remains unsigned.' if directory == OLD else 'Interpret the calendar comparison using its paired confidence interval and all three seeds. A label-shuffle check does not prove absence of leakage.')
+    with tabs[1]:
+        path = directory / 'validation_scores.npz'
+        if path.exists():
+            with np.load(path, allow_pickle=False) as values:
+                names = [name for name in values.files if name not in ['account_ids', 'y']]
+            model = st.selectbox('Score', names, index=names.index('seed_mean') if 'seed_mean' in names else 0)
+            k = st.slider('Review queue K', 25, 1000, 100, 25)
+            st.dataframe(score_queue(path, model, k), width='stretch')
+            st.caption('Queue ties use file order for display only; a tied boundary is not a unique ranking. Scores are not calibrated real-world probabilities.')
+    with tabs[2]:
+        for name, title in [('six_lowest_activity_missed_positives.csv', 'Six lowest-activity misses (descriptive; not the previously claimed six sparse cases)'), ('sparse_missed_seed_mean.csv', 'Sparse misses: at most four external transactions'), ('population_summary.csv', 'Population coverage'), ('excluded_high_flow_accounts.csv', 'Excluded high-flow candidates'), ('positive_seed_mean_ranks.csv', 'All proxy positives and rank ranges')]:
+            frame = read_csv(directory, name)
+            if not frame.empty:
+                st.subheader(title)
+                st.dataframe(frame, hide_index=True, width='stretch')
+        if directory == OLD:
+            st.write('16,496 globally ambiguous account numbers occur at multiple banks. 63 ever qualify under Option B; zero positives are lost on the August train/validation label days. Combined flows flag candidates for review, not confirmed bank-specific accounts.')
+    with tabs[3]:
+        audit = OLD / 'human_audit'
+        samples = read_csv(audit, 'human_audit_sample.csv')
+        st.write('40 attempts · 5 per typology · same sampling method as Small. Suggestions are automated; reviewer fields remain blank until a person signs them.')
+        typology = st.selectbox('Typology', sorted(samples.typology.unique()))
+        subset = samples.loc[samples.typology.eq(typology)]
+        attempt = st.selectbox('Attempt ID', subset.attempt_id.tolist())
+        row = subset.loc[subset.attempt_id.eq(attempt)].iloc[0]
+        st.image(str(audit / row.diagram), caption=f'{typology} · attempt {attempt}')
+        st.dataframe(subset, hide_index=True, width='stretch')
+        st.download_button('Download audit CSV', (audit / 'human_audit_sample.csv').read_bytes(), 'human_audit_sample.csv', 'text/csv')
+    with tabs[4]:
+        st.write('Small artifacts only: scores, metrics, evidence and audit diagrams. No full raw dataset.')
+        names = ['hi_large_review_pack.zip', 'human_audit_pack.zip', 'validation_metrics.csv', 'validation_scores.npz', 'bootstrap_vs_ruleB.csv', 'bootstrap_comparison.csv', 'label_shuffle_metrics.csv', 'positive_error_analysis.csv']
+        for name in names:
+            path = directory / name
+            if path.exists():
+                st.download_button(name, path.read_bytes(), name, key=f'download_{name}')
+        report = directory / 'README.md'
+        if report.exists():
+            with st.expander('Full report'):
+                st.markdown(report.read_text())
+
+
+if __name__ == '__main__':
+    main()

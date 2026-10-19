@@ -79,12 +79,11 @@ Primary: **IBM AMLworld** (NeurIPS 2023, arXiv:2306.16424), from Kaggle
 the official `IBM/AML-Data` GitHub repo recommends over the original IBM
 Box link. License: CDLA-Sharing-1.0.
 
-Originally downloaded into `data/raw/` (not committed): **HI-Small** and
-**LI-Small** variants. **HI-Medium was supplied by the user on 2026-10-19**;
-see item 46, docs/data_catalog.yml and reports/hi_medium_profile.md.
-Other Medium/Large variants (31M-180M rows,
-multi-GB each) are available on Kaggle but not yet pulled — only fetch
-them if Small-scale results justify the compute/storage cost.
+Raw-data history: the team reports HI-Medium/HI-Large runs on 2026-10-19.
+This checkout independently downloaded HI-Large on 2026-10-20 (179,702,229 rows).
+The team September experiment and local August validation use different dates;
+keep their metrics separate. See reports/hi_large_experiment.md (team September)
+and reports/hi_large_august_validation.md (local August).
 
 Schema (confirmed against the actual downloaded files, documented in
 `docs/data_dictionary.md`):
@@ -1550,3 +1549,96 @@ No feature inputs may include Patterns, typology, attempt membership,
 Is Laundering, proxy labels, raw identifiers or transactions after the
 observation cutoff. IDs are join keys only. A still covers Feature Engineer B
 (vacant); C owns modeling/evaluation, D explainability/product per PLAN §17.
+
+## Independent August HI-Large reference (2026-10-20, completed validation run)
+
+The user explicitly authorized downloading and running Large locally. Separate entry point:
+`python -m src.models.hi_large_experiment --stage audit|prepare|features|evaluate`
+(run each stage in order, not the literal pipe-delimited string). Config:
+`configs/hi_large_experiment.yml`; outputs: `data/processed/hi_large_experiment/`;
+bounded-memory partitions, feature pickles and logs: `data/interim/hi_large_experiment/`.
+Do not start a second prepare process over incomplete partitions. Prepare follows the Kaggle
+download and verifies its exact byte count before writing `prepared.json`.
+Run `python -m src.evaluation.hi_large_review` afterward to verify saved scores/SHAP,
+independently check six low-activity ledgers, and build the report/ZIP without refitting.
+
+This is an independent validation-only experiment, not a new score on the used Small test.
+Frozen before fitting: train observation Aug 1-4, label Aug 6; validation observation Aug 3-6,
+label Aug 8, 2022; E3 67 inputs, RF/SMOTE 2,250, seeds 42/43/44. Sparse means at most four
+external observation transactions, an operational definition rather than a label rule.
+Large's longer calendar is not fully used for training in this first comparison.
+
+Verified: 179,702,229 transaction rows, no missing cells, valid timestamps and finite/nonnegative
+amounts; local SHA256 and exact byte sizes in `docs/data_catalog.yml`. 16,467 patterns;
+16,496 account numbers shared across banks in BOTH ownership and transactions; 63 ever
+qualify under Option B, none on the selected train/validation label days. Train is 403,658
+rows / 34 positives; validation 404,185 / 33. Ambiguity drops 10,876 otherwise-eligible train
+rows and 856 validation rows, zero positives; 12/8 dropped account numbers have aggregate
+flow >= included-population P99 (ambiguous merged totals, not a single bank-account balance).
+Another 16 train / 11 validation horizon-qualified accounts are unlabeled due to insufficient
+external in/out observation; these are NOT losses caused by ambiguity.
+
+Validation AP: rule B 0.000239773; random mean 0.000113026 (200 draws, seed 0); RF seeds
+42/43/44: 0.000303588 / 0.000359382 / 0.000393952; seed-mean score AP 0.000353420.
+All model seeds AND their score mean have 0/33 hits@100. Top-100 overlaps are 57/58/65,
+Spearman about 0.87–0.88. No gain claim or Large test scoring. The old "six sparse misses"
+was NOT reproduced: <=4 external transactions identifies one positive, 82F84EDC0 (score 0,
+tied ranks 374,719–404,185). A separate six-lowest-activity table is explicitly descriptive,
+not the original six IDs. Do not change the sparse threshold to force a count of six.
+
+The unsigned human-audit pack is complete (40 attempts, five per typology, 40 PNGs, sampled
+transaction and cross-attempt outflow evidence). Any nonempty human review field prevents
+audit regeneration. Report: `reports/hi_large_august_validation.md`; small files and both ZIPs:
+`data/processed/hi_large_experiment/`. Scores NPZ is pickle-free; large partitions, feature
+pickles and raw data are excluded from the review ZIP. Human sign-off and training on the
+longer calendar have NOT been done. Bootstrap/label-shuffle were completed below. Core Small results
+and configs are unchanged; do not turn this into a claim that more real training positives
+have been tested (Large run has 34, versus 45 in Small).
+
+Latest local suite: 59 passed, 1 skipped, 5 font/platform warnings (2026-10-20).
+The three local Small all-feature CSVs still have Oct 12 mtimes; their MD5 values
+do NOT match the historical Oct 16 reference checksums above, even after LF/CRLF
+normalization. Local train/validation/test MD5: `fbb3b49633aa5bc66d4d714de28922a6`,
+`facc5a1da8d382fc638549c7b8791efd`, `ed8ddf6256e7467391891702358fe54b`.
+This task did not regenerate them, and their exact equivalence to the historical
+reference artifacts was not established. Do not assert a historical checksum match.
+
+**Large follow-up (2026-10-20):** `python -m src.evaluation.hi_large_diagnostics`
+adds a 500-draw paired, class-stratified validation-account bootstrap, seed 42, using
+frozen E3 seed-mean vs Rule B scores. AP difference +0.000113647, conditional 95% CI
+[-0.000174602, +0.000612411]: no evidence of an AP gain. Hits@100 difference CI is [0,0],
+a conditional fixed-score result, not certainty about future recall. Intervals exclude
+training/selection uncertainty, prevalence uncertainty, and temporal/network dependence.
+
+Five train-label permutations (1001–1005), fixed RF/SMOTE seed 42, keep 34 positives.
+Actual seed-42 AP 0.000303588 exceeds all five shuffle APs (0.000065216–0.000123249).
+This passes the negative-control sanity check but does not prove no leakage or establish
+gain vs Rule B. Every shuffle also has 0 hits@100. CSV/NPZ scores, bootstrap draws/CIs and
+diagnostic metadata are in the same output directory; regenerate the verified report and
+ZIP with `python -m src.evaluation.hi_large_review`. No test evaluation or retuning.
+
+
+## Team sync and dashboard (2026-10-20)
+
+User explicitly authorized pull, commit and push this turn, overriding the earlier
+no-commit agreement for this handoff. Pulled six team commits through 6e7f6b9.
+Keep the team's reports/hi_large_experiment.md (September, 209 positives, six sparse
+cases, <=3 threshold) separate from reports/hi_large_august_validation.md
+(August, 33 positives, <=4 threshold). The earlier failure to reproduce six was a
+window mismatch, not evidence against the team's six cases. Their exact audit is pending.
+Local Patterns converted to CRLF and with the final CRLF removed exactly reproduces
+the team's fbe0425b5fc48a6cb27d93d5efeca25df3c9a79a6f4e2b450b43c7dc8b19b203 hash.
+
+app/large_dashboard.py reads small saved artifacts only, with metrics, uncertainty,
+ranked accounts, exclusions, unsigned 40-attempt audit and downloads. On a fresh
+clone unpack the tracked review ZIP (README commands) before launching Streamlit.
+Local port 8501; temporary Cloudflare quick tunnel verified via health and browser.
+URLs depend on running local processes and are not persistent deployments.
+Calendar preparation completed for configs/hi_large_calendar.yml; features/fits
+have not run. The protocol is exploratory and does not override the team's draft
+Large pass criteria or authorize test evaluation. No Large test has been scored.
+
+Post-sync verification: 76 passed, 1 skipped, 5 dependency/platform warnings.
+Notebook 11 now defaults to profile as its instructions and workflow test require;
+existing experiment outputs are unchanged. The compact ZIP has 78 verified entries
+including 40 audit PNGs and pickle-free score NPZs. Raw/interim remain ignored.
