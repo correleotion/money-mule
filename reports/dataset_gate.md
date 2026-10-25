@@ -50,3 +50,41 @@ part of the current 40-attempt sign-off.
 - No fallback to Tide/AMLGentex is needed. LI-Small remains available for
   secondary robustness checks, with a separate human audit required only if
   the project promotes it to a separately validated modeling dataset.
+
+## HI-Large: item 10 human audit (2026-10-25)
+
+Scope: item 10 only. Automated items 1-9 were not run for HI-Large with
+`src/data/validate.py`; source-level data checks for HI-Large are in
+`reports/hi_large_august_validation.md`. This section does not claim a full
+10/10 gate for HI-Large.
+
+| # | Item | HI-Large | Evidence |
+|---|------|----------|----------|
+| 10 | Sanity audit (manual, 40 patterns) | ☑ Pass | Human reviewer Romnalin reviewed all 40 sampled HI-Large attempts (five per typology) on 2026-10-25: 40 agreements, 0 disagreements, and 0 label corrections. Signed checklist: `reports/hi_large_human_audit_sample.csv`. |
+
+- Review pack: `data/processed/hi_large_experiment/hi_large_review_pack.zip`
+  (`human_audit/`: 40 diagrams, `sample_transactions.csv`,
+  `qualification_evidence.csv`, `qualification_outflow_transactions.csv`).
+  Sampling matches Small: five attempts per typology at evenly spaced
+  transaction-count positions, including the smallest and largest.
+- The first seven columns of the signed checklist are byte-identical to the
+  unsigned pack; only the five reviewer columns were filled.
+- Observations recorded in the row notes, none of which changed an Option-B
+  decision:
+  - 10 of 40 attempts contain a single transaction (rows 1, 3, 6, 11, 16, 21,
+    26, 29, 31, 36), so their typology shape is not visible. The same account
+    pair appears in attempt 1599 (SCATTER-GATHER) and 13744 (RANDOM).
+  - FAN-IN/FAN-OUT intermediaries can qualify through an outflow in another
+    attempt; in rows 11 and 16 that outflow returns funds to the original
+    sender. Option B does not restrict the recipient, so both were accepted.
+  - Some accounts recur across attempts (e.g. 800ED43D0, 804682F80 and
+    824BF4150 in attempts 3335, 6444, 6709, 6810 and 8970).
+  - The three multi-transaction RANDOM attempts (rows 27, 28, 30) are linear
+    forwarding chains; their 21 middle accounts are not positive from these
+    attempts because Option B excludes RANDOM.
+  - Amount outliers: row 24 (a 3,975,323,527.53 EUR outflow from 8003BFBB0)
+    and row 34 (8047F0AB0 receives 83,202,529.38 USD). Possible simulator
+    artefacts; they do not affect Option-B roles but may affect amount
+    features.
+- Option B does not test amounts or forwarding delay; several accepted
+  intermediaries forward a different amount or after weeks (see notes).

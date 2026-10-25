@@ -21,6 +21,16 @@ If any item fails, do not evaluate the Large test.
 3. Test dates are fixed and written down before any result is seen.
    *Source: general practice, see references.*
 
+### Gate 1 status (2026-10-25)
+
+| Item | Status | Evidence |
+|---|---|---|
+| 1. Human audit | ☑ Done | Romnalin reviewed all 40 attempts on 2026-10-25: 40 agreements, 0 disagreements, 0 corrections. `reports/hi_large_human_audit_sample.csv`; summary and observations in `reports/dataset_gate.md` (HI-Large section). |
+| 2. Ambiguous account numbers | ◐ Partly | Checked for the August windows only (`reports/hi_large_august_validation.md` Section 3): 10,876 train / 856 validation eligible rows excluded, 0 positives lost on those label days. Must be repeated for the chosen test window; "material" is still undefined. |
+| 3. Test dates fixed | ☐ Not yet | `reports/hi_large_calendar_protocol.md` reserves observation Oct 30 - Nov 2 / label Nov 4 as a test, but the team has not chosen between that design and the September design in `reports/hi_large_experiment.md`. |
+
+Gate 1 is therefore not complete; do not evaluate the Large test.
+
 ## 2. Gate 2: model result on the new Large test (frozen model, scored once)
 
 Frozen model: Large RF + SMOTE 2,250 (E3, 67 features). Large RF baseline is the
@@ -67,6 +77,13 @@ check them before citing.
 2. Build the Large human audit pack (40 attempts, CSV and images) and send it.
 3. Compute rule B and random baselines for Large on validation.
 4. Send the small result files from `data/processed/hi_large_experiment/`.
+
+Progress (2026-10-25): item 2 is done (pack built in the August run,
+`hi_large_review_pack.zip`, and reviewed, see Gate 1 status). Item 3 is done for
+the August validation only (`reports/hi_large_august_validation.md` Section 1).
+Item 1 is partly done for August: the six missed sparse positives from the
+September run were not reproduced there because the window differs; their exact
+review is still pending.
 
 **Not yet:** do not run the Large test until Gate 1 is complete and Section 5 is
 signed.
