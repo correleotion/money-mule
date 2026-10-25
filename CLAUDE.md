@@ -1209,6 +1209,39 @@ status and next-session sections for active work.
     plan. The sign-off table in the doc is empty; advisor not yet consulted.
     No code run, no Test scored, nothing committed.
 
+51. **Team sync check, HI-Large human audit and Gate 1 status (2026-10-25).**
+    Commit ccd3ef3 (teammate, 2026-10-20) added the independent August Large run,
+    the review pack ZIP, `app/large_dashboard.py` and the calendar protocol; see the
+    two sections at the end of this file. `reports/small_md5_check.md` (commit
+    468a40c, not yet pushed at time of writing): the Small all-feature CSVs on the
+    user's machine match the 2026-10-16 MD5 values; the teammate's Mac copies
+    (mtime Oct 12) do not, cause unverified (probably an older run).
+    `reports/advisor_summary.md` was deleted at the user's request (a copy was kept
+    only in a session scratchpad, not in the repo).
+    - **Large human audit done.** Romnalin reviewed all 40 attempts on 2026-10-25
+      from the pack extracted to gitignored `data/interim/hi_large_audit/human_audit/`:
+      40 agree, 0 disagree, 0 corrections. Signed copy
+      `reports/hi_large_human_audit_sample.csv` (first seven columns byte-identical
+      to the pack). Recorded in a new HI-Large section of `reports/dataset_gate.md`
+      (item 10 only; items 1-9 were not run on Large with `validate.py`).
+    - **Audit observations (no Option-B decision changed):** 10/40 attempts have a
+      single transaction, so their typology shape is not visible (attempts 1599
+      SCATTER-GATHER and 13744 RANDOM are the same account pair); FAN-IN/FAN-OUT
+      reds may qualify via an outflow in another attempt, sometimes back to the
+      original sender (rows 11, 16); accounts recur across attempts (800ED43D0,
+      804682F80, 824BF4150 in 3335/6444/6709/6810/8970); multi-transaction RANDOM
+      attempts are linear forwarding chains (21 middle accounts not positive from
+      them); amount outliers 3,975,323,527.53 EUR (attempt 8375) and
+      83,202,529.38 USD (attempt 15984). Option B does not test amount or delay.
+    - **Reviewer traps:** the CSV must not be saved from Excel without care (Excel
+      turned `2026-10-25` into `/` dates and can turn IDs into `8.22E+08`; final
+      file verified clean); a file open in Excel is locked on Windows.
+    - **`docs/large_pass_criteria.md` updated** (still DRAFT): Gate 1 status table
+      (audit done; ambiguous-account check done for August only; test dates not
+      fixed) and work-split progress.
+    - **Team decision pending** (message drafted, see "Large test plan: team
+      decision pending" below). Nothing about the Large test was run.
+
 ## Current status (2026-10-19)
 
 **Best test result (one shot, 41 positives): E3 RF + SMOTE 2,250, AP 0.052, 8 of 41
@@ -1642,3 +1675,47 @@ Post-sync verification: 76 passed, 1 skipped, 5 dependency/platform warnings.
 Notebook 11 now defaults to profile as its instructions and workflow test require;
 existing experiment outputs are unchanged. The compact ZIP has 78 verified entries
 including 40 audit PNGs and pickle-free score NPZs. Raw/interim remain ignored.
+
+## Large test plan: team decision pending (2026-10-25)
+
+Gate 1 of `docs/large_pass_criteria.md` is blocked on choosing the Large test
+design before any result is seen. The August design (A) was dropped by the user
+(34/33 positives, 0 hits@100). Remaining options:
+
+| | B. September (teammate run, `reports/hi_large_experiment.md`) | C. Four snapshots (`reports/hi_large_calendar_protocol.md`, `configs/hi_large_calendar.yml`) |
+|---|---|---|
+| Train / validation | label Sep 6 / Sep 8 (same dates as Small) | labels Sep 5/12/19/26 / Oct 10 |
+| Test | not fixed; proposed obs Sep 5-8, label Sep 10 (as Small) | reserved obs Oct 30 - Nov 2, label Nov 4 |
+| Status | validation done (SMOTE 38/209 hits@100) | prepare done; features/fits not run |
+| Pros | ready; directly comparable with Small | more training data; test far from train (closer to deployment); dates fixed before results; answers "do more real training positives help" |
+| Cons | test adjacent to train; test dates not pre-registered yet | full rerun on the raw-data machine; unmeasured, roughly half to one day of compute; may score lower |
+
+Neither design's result is predictable; choose on time and research question, not on
+expected score. Ambiguous account numbers (Gate 1 item 2), two options proposed:
+(a) keep excluding them and run a worst/best-case bounds check (lost positives all
+missed vs all found; "material" only if the conclusion versus rule B changes; no
+refit, minutes); (b) key labels by (bank, account) as real banking systems do, so
+nothing is dropped, at the cost of changing label code and rerunning. Features and
+rule B are already bank/account-keyed; only the label is account-number-keyed (item 24).
+No source sets a numeric "material" threshold; the earlier 5% idea was dropped.
+
+Message drafted for the user to send to the team (Thai; sending not confirmed):
+
+> **B. ช่วงกันยายน** / **C. 4 snapshot** (pros/cons as above), then:
+> 1. ทุกคนโอเคกับ B หรือ C?
+> 2. รอบสิงหาคมใช้เวลาสร้าง feature กับ fit อย่างละประมาณเท่าไร และถ้าเลือก C ใครว่างรันบ้าง
+> 3. ถ้าเลือก B ต้องกำหนดวัน test ก่อนรัน เสนอให้ใช้แบบเดียวกับ test ของ Small
+>    คือดูธุรกรรม 5–8 ก.ย. แล้วเฉลยวันที่ 10 ก.ย. โอเคไหม
+> 4. Large มีเลขบัญชีซ้ำข้ามธนาคาร 16,496 เลข ตอนนี้เราตัดทิ้งหมด ถ้าในนั้นมีบัญชีตัวกลาง
+>    test จะวัดไม่ครบ มี 2 ทาง: ก. ตัดทิ้งเหมือนเดิม แล้วเช็กว่าผลสรุปยังเหมือนเดิมไหม
+>    ถ้าบัญชีที่หายไปหาเจอทั้งหมดหรือหาไม่เจอเลย (ไม่ต้อง fit ใหม่); ข. ระบุบัญชีด้วย
+>    ธนาคาร + เลขบัญชีแทน จะไม่ต้องตัดอะไรทิ้ง แต่ต้องแก้โค้ดสร้าง label แล้วรันใหม่
+>
+> The message also summarised the audit result and observations (item 51) and asked
+> the team to decide on time and research question, not on expected score.
+
+Next: wait for the team's answers; then fix test dates in `docs/large_pass_criteria.md`
+Section 5, rerun the ambiguity check (or relabel) for the chosen window, compute rule
+B/random on that validation, sign off, and score the Large test once. Other open items:
+rebuild an advisor summary if needed, add sparse-FP and Large results to
+`reports/final_report.md`, refresh stale slides.
