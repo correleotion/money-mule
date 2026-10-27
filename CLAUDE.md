@@ -1719,3 +1719,47 @@ Section 5, rerun the ambiguity check (or relabel) for the chosen window, compute
 B/random on that validation, sign off, and score the Large test once. Other open items:
 rebuild an advisor summary if needed, add sparse-FP and Large results to
 `reports/final_report.md`, refresh stale slides.
+
+## September Plan B execution (2026-10-27)
+
+Poom instructed completing B first, then reconsidering C separately. This
+supersedes the pending B/C selection above; no broader team/advisor approval
+is inferred. Frozen design: `configs/hi_large_september.yml`; runbook:
+`docs/hi_large_september_runbook.md`. Test observation Sep 5-8, embargo Sep 9,
+label Sep 10 (2022), selected after September validation and before test scores.
+Keep ambiguous-account exclusion, sparse <=3, train-only preprocessing/FX,
+RF 300 trees / leaf 5 / sqrt, SMOTE 2,250 and seeds 42/43/44. Original September
+reference and the user's existing notebook edits must remain intact.
+
+Separate module `src.models.hi_large_september` supplies prepare/audit/validation/
+test-features/test/report stages. Full-source preparation uses installed PyArrow;
+verified partitions live under `data/interim/hi_large_september/arrow_prepare/`.
+Incomplete original/64MB preparation files are retained separately and not reused.
+All six reconstructed validation score vectors have matched the saved reference
+within 1e-12. Audit must check September train/validation/test separately;
+any excluded eligible proxy positive blocks automatic test scoring pending review.
+This conservative gate is an execution default, not a universal materiality rule.
+Test is protected by an exclusive marker; never remove it to rerun or retune.
+Report/bootstrap can be regenerated from completed frozen scores. C remains
+unexecuted and the November test reserved. Do not claim B complete until its
+report/score artifacts confirm completion; do not commit/push automatically.
+
+### B completion (2026-10-27)
+
+B is now complete. Report: `reports/hi_large_september_completion.md`; pre-test
+review: `reports/hi_large_september_pretest.md`. September exclusion audit:
+train/validation/test drop 849/395/424 eligible negative/unknown rows, zero
+eligible positives in every split, with high-flow flags 5/2/3. All six model/seed
+validation vectors reproduced within 1e-12; original reference hashes retained.
+Test: 296,450 accounts, 189 positives, 10 sparse positives. RF+SMOTE seed mean
+AP 0.11382573 / 20 hits@100; RF baseline 0.12683272 / 28; Rule B 0.00235541 / 0.
+SMOTE minus Rule B AP +0.11147032 [0.07091877, 0.16185337], meeting the frozen
+criterion. SMOTE minus RF -0.01300698 [-0.03537000, 0.00463456]; no gain over RF
+established. Both learned arms retrieve zero sparse test positives.
+Scores are sealed in `data/processed/hi_large_september/test_scores.npz` and
+`test_scored.json`; `test_started.txt` exists. Do not score or tune this test again.
+Use only `--stage report` for saved-score diagnostics. C was not run. Small and
+original Large artifacts, and the user's notebook edits, were retained. Targeted
+checks: 21 passed (3 existing SHAP deprecation warnings). No commit or push.
+The audit stage's historical failure was Markdown formatting only; saved data
+checks/gate had passed and `review` recovered the report without refit/rescoring.

@@ -239,8 +239,9 @@ Thai consolidated tables and recommended next steps:
 The team September run remains authoritative in [reports/hi_large_experiment.md](reports/hi_large_experiment.md)
 (209 validation positives, six sparse cases, threshold <=3). The independent August
 reference has 33 validation positives and threshold <=4; these results are not interchangeable.
-The requested audit of the September six cases still needs the matching run artifacts or a
-September rerun. The four-snapshot calendar extension is prepared locally but not yet fitted.
+The September six-case audit is now complete using the matching frozen run artifacts;
+see [Plan B pre-test review](reports/hi_large_september_pretest.md). The four-snapshot
+calendar extension remains separate and has not been run by the Plan B workflow.
 
 Only the compact review ZIP is tracked, including CSV/NPZ scores, metrics and the unsigned
 40-attempt audit. Full raw transactions, interim caches and feature pickles stay ignored.
@@ -254,5 +255,21 @@ cloudflared tunnel --url http://127.0.0.1:8501
 ```
 
 The dashboard reads saved artifacts only. It does not fit models or load the full raw ledger.
-Calendar configuration/protocol are experimental and have no model results yet. Human audit
-reviewer fields remain unsigned; no Large test has been evaluated.
+Calendar configuration/protocol are experimental and have no model results yet. The original
+review ZIP keeps its unsigned checklist; the completed signed audit is in
+`reports/hi_large_human_audit_sample.csv`.
+
+## HI-Large September Plan B completion
+
+Poom selected B on 2026-10-27 before test scoring. September test (observation
+Sep 5-8 / label Sep 10, 2022): RF+SMOTE AP 0.113826 and 20/189 hits@100;
+RF baseline AP 0.126833 and 28/189; Rule B AP 0.002355 and zero hits.
+SMOTE exceeds Rule B under the frozen conditional AP-interval rule, but no gain
+over RF baseline is established; both learned arms retrieve 0/10 sparse positives.
+Ambiguity exclusion loses no eligible proxy positives in any September split,
+while other coverage limitations remain.
+
+[Full result](reports/hi_large_september_completion.md) ·
+[Frozen plan and execution commands](docs/hi_large_september_runbook.md).
+The test has been scored once; use the `report` stage for saved-score diagnostics.
+Original Small/Large artifacts are retained; C and its reserved November test remain separate.

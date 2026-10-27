@@ -109,3 +109,34 @@ at 100 reviews), and structured patterns such as STACK and CYCLE remain hard. Ac
 and temporal features carry most of the signal; Account graph features help on validation; typed Entity/Bank
 relations did not add value here. Next steps: a second training snapshot with a fresh evaluation plan,
 richer graph features for STACK/CYCLE, and labels that differ more from the simulator's patterns.
+
+## 12. Separate HI-Large September follow-up (Plan B, 2026-10-27)
+
+This supplements the original Small results; it does not replace or re-score
+Small. Plan B was selected after September validation, before its test scores.
+Test observation is Sep 5-8, 2022, with Sep 10 labels. The original Large train,
+FX/preprocessing, 67 inputs, RF settings, SMOTE 2,250 and seeds 42/43/44 were
+retained. All six reconstructed model/seed validation vectors matched the
+frozen September reference before one-shot test evaluation.
+
+On 296,450 eligible accounts / 189 proxy positives, RF+SMOTE has AP 0.113826,
+20 hits@100 (precision 20%, recall 10.58%); RF baseline has AP 0.126833 and
+28 hits@100 (28%, 14.81%). Rule B AP is 0.002355 with zero hits@100. SMOTE
+minus Rule B AP is +0.111470, conditional paired-bootstrap 95% CI
+[0.070919, 0.161853], meeting the frozen primary rule. SMOTE minus RF is
+-0.013007 [-0.035370, 0.004635], so no SMOTE gain over RF is established.
+Both learned arms miss all 10 sparse test positives (<=3 external observation
+transactions). The original six sparse validation misses are now fully reviewed.
+
+Ambiguity exclusion removes 849/395/424 otherwise eligible negative/unknown
+train/validation/test rows and zero eligible positives in each split. High-flow
+flags remain (5/2/3); these may merge bank identities and are coverage limitations.
+Results apply to the retained cohort, with synthetic labels and close,
+overlapping observation windows. Conditional account bootstrap omits training,
+selection and network/time uncertainty. No Large Dataset Gate 10/10 claim is made.
+
+Details: [Plan B completion](hi_large_september_completion.md) and
+[pre-test review](hi_large_september_pretest.md). Plan C was not run. Its
+one-versus-four-snapshot comparison on a common October validation remains a
+separate way to study added training snapshots; the B test does not establish
+that more snapshots will help. November test remains reserved.

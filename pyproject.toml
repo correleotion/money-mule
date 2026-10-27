@@ -5,6 +5,7 @@ description = "Risk-based detection and investigation prioritization of money-mu
 requires-python = ">=3.10"
 dependencies = [
     "pandas",
+    "pyarrow",
     "numpy",
     "scikit-learn",
     "imbalanced-learn>=0.14,<0.15",

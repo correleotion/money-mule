@@ -1,0 +1,40 @@
+# Plan B selected by Poom on 2026-10-27, after September validation,
+# before computing September test scores. Not a study-start preregistration.
+dataset: HI-Large
+transaction_bytes: 17052760651
+reference_dir: data/processed/hi_large_experiment/20261019_031756_011235
+snapshots:
+  train:
+    observation_start: '2022-09-01 00:00:00'
+    observation_end: '2022-09-04 23:59:59'
+    label_start: '2022-09-06 00:00:00'
+    label_end: '2022-09-06 23:59:59'
+  validation:
+    observation_start: '2022-09-03 00:00:00'
+    observation_end: '2022-09-06 23:59:59'
+    label_start: '2022-09-08 00:00:00'
+    label_end: '2022-09-08 23:59:59'
+  test:
+    observation_start: '2022-09-05 00:00:00'
+    observation_end: '2022-09-08 23:59:59'
+    label_start: '2022-09-10 00:00:00'
+    label_end: '2022-09-10 23:59:59'
+feature_set: transaction_temporal_behavior
+seeds: [42, 43, 44]
+smote_target: 2250
+smote_k_neighbors: 5
+random_repeats: 200
+bootstrap_repeats: 500
+bootstrap_seed: 42
+capacity_k: [25, 50, 100]
+sparse_max_external_transactions: 3
+partitions: 32
+ambiguity_policy: exclude_shared_account_numbers
+gate_max_excluded_eligible_positives: 0
+primary_reference: rule_B
+primary_endpoint: seed_mean_AP_difference
+pass_rule: paired_class_stratified_95pct_AP_difference_lower_bound_above_zero
+random_forest:
+  n_estimators: 300
+  min_samples_leaf: 5
+  max_features: sqrt
