@@ -35,6 +35,17 @@ AP from October directly with the earlier August validation.
   records and original configs intact. New outputs: `data/processed/hi_large_calendar/`;
   cache/logs: `data/interim/hi_large_calendar/`. Do not commit or push automatically.
 
-The human audit remains unsigned; this experiment cannot supply human sign-off or
-claim a completed Dataset Gate. If resource or data validation fails, retain stage
+Historical audit status at protocol freeze: the pack was unsigned. Update
+2026-10-27: the signed 40-attempt audit is now recorded in
+`reports/hi_large_human_audit_sample.csv`; the original ZIP checklist remains
+unsigned and is retained. C cannot itself supply human sign-off or claim a
+completed Dataset Gate. If resource or data validation fails, retain stage
 logs/checkpoints and report the actual failure rather than silently subsampling.
+
+Execution authorized by Poom on 2026-10-27 after completing B. Dates, snapshot
+membership, RF/SMOTE settings, seeds, sparse <=4, and the primary rule above
+remain unchanged. Execution uses disk-backed float64 preprocessing and exact
+minority-only synthetic generation followed by copying every original row.
+Tests compare this with the original sklearn/imblearn recipe. RF concurrency is
+capped at eight jobs (four with low available RAM); checkpoints retain each completed seed and
+label permutation. See `docs/hi_large_calendar_runbook.md`.

@@ -16,6 +16,17 @@ def test_calendar_freezes_temporal_boundary():
     bad['snapshots']['validation']['observation_start'] = '2022-09-01 00:00:00'
     with pytest.raises(AssertionError):
         validate_design(bad)
+    bad = deepcopy(config)
+    bad['reserved_test']['observation_start'] = '2022-10-09 00:00:00'
+    with pytest.raises(AssertionError):
+        validate_design(bad)
+
+
+def test_conflicting_labels_across_snapshots_are_rejected():
+    tables = {'a': pd.DataFrame({'account_id': ['same'], 'label': [0]}),
+              'b': pd.DataFrame({'account_id': ['same'], 'label': [1]})}
+    with pytest.raises(ValueError, match='Conflicting'):
+        stack_training(tables, ['a', 'b'])
 
 
 @pytest.mark.skipif(not Path('data/processed/HI-Small_train_transaction_features.csv').exists(), reason='Local Small feature fixture unavailable')

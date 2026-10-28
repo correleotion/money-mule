@@ -1,0 +1,26 @@
+{
+  "config_sha256": "24a5409c729708efa6c2d2c4ea4843289cf8d3315d279432bd351bd7c2bb4b15",
+  "feature_table_hashes": {
+    "train": "710588cd368c71beae51d6daa09026e3f1f6773b3052e09a39246294cede1bf1",
+    "train_2": "5f0c4ce359493e4c10e9a63741fbcce291dbb6c051ec10dc2c3292d5ba3b8005",
+    "train_3": "f7edeb0f1224f2e308aa37ef79dd3773b34ddb83191dbcc5f454f5c50e6ee6b6",
+    "train_4": "4f4171ef0d7782fba7a63221724b2ffa32e6d7be89863146a6f871d23b549021",
+    "validation": "1c4ffa89049bf92d5d039974e0f26d74b7983db36f4854ecd09bc673ec558330"
+  },
+  "diagnostics_complete": true,
+  "validation_scores_sha256": "a40b30e684306fcc6e15bdd2f930d6bd9dd758642e60198d3cde0a4092e6e293",
+  "reserved_test_features_built": false,
+  "reserved_test_label_counts_inspected": false,
+  "reserved_test_evaluated": false,
+  "raw_source_sha256": "d13635e297c64673826217631fb88d635c4f506052e1bde833895eda2a65c3f2",
+  "protected_reference_hashes": {
+    "configs\\hi_large_calendar.yml": "24a5409c729708efa6c2d2c4ea4843289cf8d3315d279432bd351bd7c2bb4b15",
+    "data\\processed\\hi_large_experiment\\20261019_031756_011235\\manifest.json": "244048c0bf772b6849edbd94771620bc6f50304ca7971d6d57f0a9f05c4b3005",
+    "reports\\hi_large_human_audit_sample.csv": "3ec69cce9c51eb66f2be29de4303640255239c21b304fee36ce065a58114f0cf",
+    "data\\processed\\hi_large_september\\test_scores.npz": "5f8c2adc5bb2adb5b04edab097ff0360e7752c0c2b9649079a0b0440affae17c",
+    "data\\processed\\hi_large_september\\test_scored.json": "0f6512656387f5b11457dc8d582b65d3dd613c5f6db4c86ba446d7cfcb856ca2",
+    "data\\processed\\HI-Small_train_all_features.csv": "24417073b13ab659b5ac62e510d90643e894159c8525926931a0ba60a082b5ef",
+    "data\\processed\\HI-Small_validation_all_features.csv": "d2afa2421c0364686b64716a692111d818dbc95bae51c620cb6faf948c4cbffe",
+    "data\\processed\\HI-Small_test_all_features.csv": "dcaee293f94fc078c1f3d93de64c43a9e3e9100e98dddb6f2db9fb7a184f76a7"
+  }
+}

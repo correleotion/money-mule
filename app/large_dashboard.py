@@ -67,12 +67,12 @@ def main():
             if not frame.empty:
                 st.subheader(title)
                 st.dataframe(frame, hide_index=True, width='stretch')
-        st.info('August: every model finds 0 of 33 proxy positives in Top 100; the AP improvement CI crosses zero. This does not meet an improvement claim. Human audit remains unsigned.' if directory == OLD else 'Interpret the calendar comparison using its paired confidence interval and all three seeds. A label-shuffle check does not prove absence of leakage.')
+        st.info('August: every model finds 0 of 33 proxy positives in Top 100; the AP improvement CI crosses zero. This does not meet an improvement claim. See the signed audit checklist in the audit tab.' if directory == OLD else 'Interpret the calendar comparison using its paired confidence interval and all three seeds. A label-shuffle check does not prove absence of leakage.')
     with tabs[1]:
         path = directory / 'validation_scores.npz'
         if path.exists():
             with np.load(path, allow_pickle=False) as values:
-                names = [name for name in values.files if name not in ['account_ids', 'y']]
+                names = [name for name in values.files if name not in ['account_ids', 'y', 'counts']]
             model = st.selectbox('Score', names, index=names.index('seed_mean') if 'seed_mean' in names else 0)
             k = st.slider('Review queue K', 25, 1000, 100, 25)
             st.dataframe(score_queue(path, model, k), width='stretch')
@@ -87,15 +87,24 @@ def main():
             st.write('16,496 globally ambiguous account numbers occur at multiple banks. 63 ever qualify under Option B; zero positives are lost on the August train/validation label days. Combined flows flag candidates for review, not confirmed bank-specific accounts.')
     with tabs[3]:
         audit = OLD / 'human_audit'
-        samples = read_csv(audit, 'human_audit_sample.csv')
-        st.write('40 attempts · 5 per typology · same sampling method as Small. Suggestions are automated; reviewer fields remain blank until a person signs them.')
-        typology = st.selectbox('Typology', sorted(samples.typology.unique()))
-        subset = samples.loc[samples.typology.eq(typology)]
-        attempt = st.selectbox('Attempt ID', subset.attempt_id.tolist())
-        row = subset.loc[subset.attempt_id.eq(attempt)].iloc[0]
-        st.image(str(audit / row.diagram), caption=f'{typology} · attempt {attempt}')
-        st.dataframe(subset, hide_index=True, width='stretch')
-        st.download_button('Download audit CSV', (audit / 'human_audit_sample.csv').read_bytes(), 'human_audit_sample.csv', 'text/csv')
+        signed = ROOT / 'reports/hi_large_human_audit_sample.csv'
+        checklist = signed if signed.exists() else audit / 'human_audit_sample.csv'
+        samples = read_csv(checklist.parent, checklist.name)
+        if samples.empty:
+            st.info('Audit checklist unavailable; unpack the review ZIP or restore the signed checklist.')
+        else:
+            st.write('40 attempts · 5 per typology · signed reviewer checklist.' if signed.exists()
+                     else '40 attempts · 5 per typology · original review-pack checklist; inspect reviewer fields for sign-off.')
+            typology = st.selectbox('Typology', sorted(samples.typology.unique()))
+            subset = samples.loc[samples.typology.eq(typology)]
+            attempt = st.selectbox('Attempt ID', subset.attempt_id.tolist())
+            row = subset.loc[subset.attempt_id.eq(attempt)].iloc[0]
+            if (audit / row.diagram).exists():
+                st.image(str(audit / row.diagram), caption=f'{typology} · attempt {attempt}')
+            else:
+                st.info('Unpack the review ZIP to view the corresponding audit diagram.')
+            st.dataframe(subset, hide_index=True, width='stretch')
+            st.download_button('Download audit CSV', checklist.read_bytes(), checklist.name, 'text/csv')
     with tabs[4]:
         st.write('Small artifacts only: scores, metrics, evidence and audit diagrams. No full raw dataset.')
         names = ['hi_large_review_pack.zip', 'human_audit_pack.zip', 'validation_metrics.csv', 'validation_scores.npz', 'bootstrap_vs_ruleB.csv', 'bootstrap_comparison.csv', 'label_shuffle_metrics.csv', 'positive_error_analysis.csv']

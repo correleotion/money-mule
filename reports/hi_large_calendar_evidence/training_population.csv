@@ -1,0 +1,3 @@
+arm,rows,positives,unique_accounts,unique_positive_accounts,repeated_account_rows,negative_rows,synthetic_positive_rows,smote_multiplier,resampled_positive_fraction
+single,501690,214,501690,214,0,501476,2036,10.514018691588785,0.004466714046922335
+four,1645982,829,623916,759,1022066,1645153,1421,2.7141133896260556,0.0013657860280696344

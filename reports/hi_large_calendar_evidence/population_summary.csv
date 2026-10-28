@@ -1,0 +1,6 @@
+snapshot,rows,positives,sparse_positives,excluded_eligible_rows,excluded_eligible_positives
+train,501690,214,15,10097,0
+train_2,371025,214,15,826,0
+train_3,403418,218,16,848,0
+train_4,369849,183,16,803,0
+validation,372099,232,13,794,0

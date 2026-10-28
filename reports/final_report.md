@@ -136,7 +136,57 @@ overlapping observation windows. Conditional account bootstrap omits training,
 selection and network/time uncertainty. No Large Dataset Gate 10/10 claim is made.
 
 Details: [Plan B completion](hi_large_september_completion.md) and
-[pre-test review](hi_large_september_pretest.md). Plan C was not run. Its
-one-versus-four-snapshot comparison on a common October validation remains a
-separate way to study added training snapshots; the B test does not establish
-that more snapshots will help. November test remains reserved.
+[pre-test review](hi_large_september_pretest.md). At B completion, Plan C had not
+been run. The subsequent, separate comparison is reported in Section 13 below;
+the B test itself does not establish that more snapshots will help.
+
+## 13. HI-Large calendar follow-up (Plan C, 2026-10-28)
+
+The October 20 frozen protocol compares one training snapshot (Sep 5 labels)
+with four (Sep 5/12/19/26), using the same Oct 5-8 observations / Oct 10 labels
+for validation. Both arms use 67 E3 features, first-train-only FX, preprocessing
+fitted within their own train rows, RF 300 trees / leaf 5 / sqrt, SMOTE target
+2,250, seeds 42/43/44, and all eligible negatives. Small and B are unchanged.
+
+Single training contains 501,690 rows / 214 positives. Four snapshots contain
+1,645,982 account-time rows / 829 positive rows, representing 623,916 unique
+accounts / 759 unique positive accounts; 1,022,066 rows repeat an account across
+snapshots. Validation has 372,099 accounts / 232 positives, including 13 sparse
+positives (C threshold <=4 external observation transactions). Ambiguity
+exclusion removes zero otherwise eligible positives in every C snapshot.
+
+| Common October validation | Single snapshot | Four snapshots |
+|---|---:|---:|
+| AP of seed-averaged scores | 0.106495 | 0.147170 |
+| Hits@25 / 50 / 100 | 18 / 23 / 27 | 23 / 33 / 34 |
+| Precision@100 | 27% | 34% |
+| Recall@100 | 11.64% | 14.66% |
+| Sparse TP@100 | 2/13 | 4/13 |
+| Sparse FP@100 | 32 | 12 |
+
+The primary AP difference is +0.040674, conditional paired class-stratified
+account-bootstrap 95% CI [0.019284, 0.063974] (500 paired draws, seed 42).
+Each of seeds 42/43/44 improves, satisfying the frozen criterion. Hits@100 gain
+is +7 [1,14]. Rule B has AP 0.002274 and zero hits@100; the 200-draw random
+baseline has mean AP 0.000660 and 0.075 hits@100. Five train-label permutation
+diagnostics yield AP 0.001102-0.001335, below the actual four-snapshot seed-42
+AP 0.145755 in all five cases. Their full metrics are in the linked report/evidence; they are
+negative controls, not a formal significance test or proof of no leakage.
+
+This supports adding these training snapshots on this common synthetic proxy
+validation. It does not isolate positive count: recency, negatives and repeated
+accounts also change. The fixed absolute SMOTE target changes the oversampling
+multiplier (10.51 versus 2.71) and resampled positive proportion (0.447% versus
+0.137%). Both arms use SMOTE; no comparison with plain RF is established here.
+Account bootstrap conditions on fixed models and class counts, excluding training,
+selection and graph/time uncertainty. Sparse definitions and validation cohorts
+differ from B, so B/C AP values must not be read as a paired gain.
+
+November 4 test (observations Oct 30-Nov 2) remains reserved: no feature table,
+label-count inspection or scoring. Next, freeze a separate November evaluation
+plan and complete the remaining Dataset Gate checks before any test evaluation.
+No Large Dataset Gate 10/10 claim is made.
+
+Details: [Plan C report](hi_large_calendar.md),
+[evidence manifest](hi_large_calendar_evidence/manifest.json), and
+[runbook](../docs/hi_large_calendar_runbook.md).

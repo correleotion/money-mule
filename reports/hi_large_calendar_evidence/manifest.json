@@ -1,0 +1,62 @@
+{
+  "bootstrap_comparison.csv": {
+    "bytes": 1913,
+    "sha256": "a58b3c66233e82bbdd01f4a0b7ff0989f4b2e903344f3b9bc035fced504c8de6"
+  },
+  "bootstrap_draws.csv": {
+    "bytes": 247608,
+    "sha256": "04340513cadefce15973c3736c218d763ba6ad03ef7ac02e67c8cb04f864c8bc"
+  },
+  "bootstrap_intervals.csv": {
+    "bytes": 2011,
+    "sha256": "1cbe32a684bff98d748eec25d5e94a16fb5e625626029c40d827fda59fd2e47e"
+  },
+  "bootstrap_vs_ruleB.csv": {
+    "bytes": 906,
+    "sha256": "ab48ad1ae0aa3d4ff453d15ea29e8a3433892d742f1c96cd1f7dc421c88e8088"
+  },
+  "diagnostics_metadata.json": {
+    "bytes": 168,
+    "sha256": "a4d14e383e36960d1b0e30e28078e6f006a606ee3e34ca8e3a1c431a08a9005b"
+  },
+  "fit_checkpoints.json": {
+    "bytes": 10354,
+    "sha256": "c0551865420f0fa512d03cfd8e1208ddca464851c1b7c3c6c2ce6eb44c7361ce"
+  },
+  "frozen_config.yml": {
+    "bytes": 1476,
+    "sha256": "e86de39ac1960530eb91c2f8a54f57e57ee19356c075b389e6c3b592a8a25d82"
+  },
+  "label_shuffle_metrics.csv": {
+    "bytes": 819,
+    "sha256": "fb991c323c0528d246567fa1bd968e8fc1d7b1b8816d06aff43b2bde04e171c9"
+  },
+  "metadata.json": {
+    "bytes": 3265,
+    "sha256": "e556bf602c46402bcf16c678b9577049cd6f6c10a68810bfb2e7841df6d56c41"
+  },
+  "population_summary.csv": {
+    "bytes": 235,
+    "sha256": "7770d8b517897c612d4e7271b952ab904136d146bf8aed3ab2aa2085aca70c83"
+  },
+  "provenance.json": {
+    "bytes": 1928,
+    "sha256": "ec66d5c43b943c443cfa46678e95dfac1ea5e4ee055d843e4ee58d597576b353"
+  },
+  "runtime_versions.json": {
+    "bytes": 134,
+    "sha256": "6799a81bee8f9633dc9538bfd108260ccb7fa356ad729250d6ac28a31df9e853"
+  },
+  "training_population.csv": {
+    "bytes": 338,
+    "sha256": "2d02dcd9df3bdd2022a1ae1b48fc6c8963f5ada1c0e37687bc1c633ba67c0dae"
+  },
+  "validation_metrics.csv": {
+    "bytes": 2941,
+    "sha256": "b93e0429a71d7104e6335d81e73b5c5b1410ea5decd9059118a4b2671a952981"
+  },
+  "verification_real_scores.json": {
+    "bytes": 551,
+    "sha256": "c7b0e3a1539976e8eb2364d5a582c09efb349d89a587826fdb0978a1f9a4d02d"
+  }
+}

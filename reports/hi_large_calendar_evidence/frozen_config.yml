@@ -1,0 +1,47 @@
+# Frozen 2026-10-20 before reading scores/positive counts for these dates.
+dataset: HI-Large
+transaction_bytes: 17052760651
+snapshots:
+  train:
+    observation_start: '2022-08-31 00:00:00'
+    observation_end: '2022-09-03 23:59:59'
+    label_start: '2022-09-05 00:00:00'
+    label_end: '2022-09-05 23:59:59'
+  train_2:
+    observation_start: '2022-09-07 00:00:00'
+    observation_end: '2022-09-10 23:59:59'
+    label_start: '2022-09-12 00:00:00'
+    label_end: '2022-09-12 23:59:59'
+  train_3:
+    observation_start: '2022-09-14 00:00:00'
+    observation_end: '2022-09-17 23:59:59'
+    label_start: '2022-09-19 00:00:00'
+    label_end: '2022-09-19 23:59:59'
+  train_4:
+    observation_start: '2022-09-21 00:00:00'
+    observation_end: '2022-09-24 23:59:59'
+    label_start: '2022-09-26 00:00:00'
+    label_end: '2022-09-26 23:59:59'
+  validation:
+    observation_start: '2022-10-05 00:00:00'
+    observation_end: '2022-10-08 23:59:59'
+    label_start: '2022-10-10 00:00:00'
+    label_end: '2022-10-10 23:59:59'
+train_names: [train, train_2, train_3, train_4]
+reserved_test:
+  observation_start: '2022-10-30 00:00:00'
+  observation_end: '2022-11-02 23:59:59'
+  label_start: '2022-11-04 00:00:00'
+  label_end: '2022-11-04 23:59:59'
+feature_set: transaction_temporal_behavior
+seeds: [42, 43, 44]
+smote_target: 2250
+random_repeats: 200
+review_k: 100
+sparse_max_external_transactions: 4
+partitions: 64
+
+random_forest:
+  n_estimators: 300
+  min_samples_leaf: 5
+  max_features: sqrt

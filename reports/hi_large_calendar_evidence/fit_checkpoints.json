@@ -1,0 +1,277 @@
+{
+  "four_42": {
+    "signature": {
+      "config_sha256": "24a5409c729708efa6c2d2c4ea4843289cf8d3315d279432bd351bd7c2bb4b15",
+      "input_sha256": "e628b892dca91c0a7856bd844f56fc90e53ef338987ae68192c94ed6e59722d2",
+      "preprocessing_sha256": "59a80c4da085efde41d51b4e50406af610dff76920a90325d654f2dd1b3ccab0",
+      "training_code_sha256": "9c68d82f57c97711844b62549a303fd629c82b5e539fe4f0b907bec01b0e0534",
+      "seed": 42,
+      "permutation_seed": null,
+      "runtime_versions": {
+        "python": "3.12.4",
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "sklearn": "1.9.1",
+        "imblearn": "0.14.2",
+        "pyarrow": "25.0.1"
+      }
+    },
+    "score_sha256": "b2bc1ce88d68de710b1d5de79d0d25d034f417e7db772338a625dc68a0c04115",
+    "seconds": 745.7594046000158,
+    "original_rows": 1645982,
+    "resampled_rows": 1647403,
+    "original_positives": 829,
+    "resampled_positives": 2250,
+    "n_jobs": 8
+  },
+  "four_43": {
+    "signature": {
+      "config_sha256": "24a5409c729708efa6c2d2c4ea4843289cf8d3315d279432bd351bd7c2bb4b15",
+      "input_sha256": "e628b892dca91c0a7856bd844f56fc90e53ef338987ae68192c94ed6e59722d2",
+      "preprocessing_sha256": "59a80c4da085efde41d51b4e50406af610dff76920a90325d654f2dd1b3ccab0",
+      "training_code_sha256": "9c68d82f57c97711844b62549a303fd629c82b5e539fe4f0b907bec01b0e0534",
+      "seed": 43,
+      "permutation_seed": null,
+      "runtime_versions": {
+        "python": "3.12.4",
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "sklearn": "1.9.1",
+        "imblearn": "0.14.2",
+        "pyarrow": "25.0.1"
+      }
+    },
+    "score_sha256": "797ed027a3dcdc4e3c044ea1338c853f1f2aa2c122f5de19da59884e8d269976",
+    "seconds": 748.0514926000033,
+    "original_rows": 1645982,
+    "resampled_rows": 1647403,
+    "original_positives": 829,
+    "resampled_positives": 2250,
+    "n_jobs": 8
+  },
+  "four_44": {
+    "signature": {
+      "config_sha256": "24a5409c729708efa6c2d2c4ea4843289cf8d3315d279432bd351bd7c2bb4b15",
+      "input_sha256": "e628b892dca91c0a7856bd844f56fc90e53ef338987ae68192c94ed6e59722d2",
+      "preprocessing_sha256": "59a80c4da085efde41d51b4e50406af610dff76920a90325d654f2dd1b3ccab0",
+      "training_code_sha256": "9c68d82f57c97711844b62549a303fd629c82b5e539fe4f0b907bec01b0e0534",
+      "seed": 44,
+      "permutation_seed": null,
+      "runtime_versions": {
+        "python": "3.12.4",
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "sklearn": "1.9.1",
+        "imblearn": "0.14.2",
+        "pyarrow": "25.0.1"
+      }
+    },
+    "score_sha256": "4710aca5540a23868b59daf0de433c093ed6459ae5aa1bd91b1fbb98bf5efa0f",
+    "seconds": 820.3870451999828,
+    "original_rows": 1645982,
+    "resampled_rows": 1647403,
+    "original_positives": 829,
+    "resampled_positives": 2250,
+    "n_jobs": 8
+  },
+  "shuffle_1001": {
+    "signature": {
+      "config_sha256": "24a5409c729708efa6c2d2c4ea4843289cf8d3315d279432bd351bd7c2bb4b15",
+      "input_sha256": "e628b892dca91c0a7856bd844f56fc90e53ef338987ae68192c94ed6e59722d2",
+      "preprocessing_sha256": "59a80c4da085efde41d51b4e50406af610dff76920a90325d654f2dd1b3ccab0",
+      "training_code_sha256": "9c68d82f57c97711844b62549a303fd629c82b5e539fe4f0b907bec01b0e0534",
+      "seed": 42,
+      "permutation_seed": 1001,
+      "runtime_versions": {
+        "python": "3.12.4",
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "sklearn": "1.9.1",
+        "imblearn": "0.14.2",
+        "pyarrow": "25.0.1"
+      }
+    },
+    "score_sha256": "05ae3cdf60666ef809962792772f89c42d6efb5c5311b20a9fd182bfbd6bde39",
+    "seconds": 756.6834990999196,
+    "original_rows": 1645982,
+    "resampled_rows": 1647403,
+    "original_positives": 829,
+    "resampled_positives": 2250,
+    "n_jobs": 8
+  },
+  "shuffle_1002": {
+    "signature": {
+      "config_sha256": "24a5409c729708efa6c2d2c4ea4843289cf8d3315d279432bd351bd7c2bb4b15",
+      "input_sha256": "e628b892dca91c0a7856bd844f56fc90e53ef338987ae68192c94ed6e59722d2",
+      "preprocessing_sha256": "59a80c4da085efde41d51b4e50406af610dff76920a90325d654f2dd1b3ccab0",
+      "training_code_sha256": "9c68d82f57c97711844b62549a303fd629c82b5e539fe4f0b907bec01b0e0534",
+      "seed": 42,
+      "permutation_seed": 1002,
+      "runtime_versions": {
+        "python": "3.12.4",
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "sklearn": "1.9.1",
+        "imblearn": "0.14.2",
+        "pyarrow": "25.0.1"
+      }
+    },
+    "score_sha256": "afc02c73cf616d52cd09e74611a100714526c30e4815b3c7d9aaef1460285118",
+    "seconds": 768.473027799977,
+    "original_rows": 1645982,
+    "resampled_rows": 1647403,
+    "original_positives": 829,
+    "resampled_positives": 2250,
+    "n_jobs": 8
+  },
+  "shuffle_1003": {
+    "signature": {
+      "config_sha256": "24a5409c729708efa6c2d2c4ea4843289cf8d3315d279432bd351bd7c2bb4b15",
+      "input_sha256": "e628b892dca91c0a7856bd844f56fc90e53ef338987ae68192c94ed6e59722d2",
+      "preprocessing_sha256": "59a80c4da085efde41d51b4e50406af610dff76920a90325d654f2dd1b3ccab0",
+      "training_code_sha256": "9c68d82f57c97711844b62549a303fd629c82b5e539fe4f0b907bec01b0e0534",
+      "seed": 42,
+      "permutation_seed": 1003,
+      "runtime_versions": {
+        "python": "3.12.4",
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "sklearn": "1.9.1",
+        "imblearn": "0.14.2",
+        "pyarrow": "25.0.1"
+      }
+    },
+    "score_sha256": "b8a4d61a8623d13d45ef84997920659c70091cdef5cf08b443b597b150aa292a",
+    "seconds": 715.661338099977,
+    "original_rows": 1645982,
+    "resampled_rows": 1647403,
+    "original_positives": 829,
+    "resampled_positives": 2250,
+    "n_jobs": 8
+  },
+  "shuffle_1004": {
+    "signature": {
+      "config_sha256": "24a5409c729708efa6c2d2c4ea4843289cf8d3315d279432bd351bd7c2bb4b15",
+      "input_sha256": "e628b892dca91c0a7856bd844f56fc90e53ef338987ae68192c94ed6e59722d2",
+      "preprocessing_sha256": "59a80c4da085efde41d51b4e50406af610dff76920a90325d654f2dd1b3ccab0",
+      "training_code_sha256": "9c68d82f57c97711844b62549a303fd629c82b5e539fe4f0b907bec01b0e0534",
+      "seed": 42,
+      "permutation_seed": 1004,
+      "runtime_versions": {
+        "python": "3.12.4",
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "sklearn": "1.9.1",
+        "imblearn": "0.14.2",
+        "pyarrow": "25.0.1"
+      }
+    },
+    "score_sha256": "d7099a8fe55000f468508e5c8c531f44538728945a2c3094d87c7d068e760de7",
+    "seconds": 734.1249821999809,
+    "original_rows": 1645982,
+    "resampled_rows": 1647403,
+    "original_positives": 829,
+    "resampled_positives": 2250,
+    "n_jobs": 8
+  },
+  "shuffle_1005": {
+    "signature": {
+      "config_sha256": "24a5409c729708efa6c2d2c4ea4843289cf8d3315d279432bd351bd7c2bb4b15",
+      "input_sha256": "e628b892dca91c0a7856bd844f56fc90e53ef338987ae68192c94ed6e59722d2",
+      "preprocessing_sha256": "59a80c4da085efde41d51b4e50406af610dff76920a90325d654f2dd1b3ccab0",
+      "training_code_sha256": "9c68d82f57c97711844b62549a303fd629c82b5e539fe4f0b907bec01b0e0534",
+      "seed": 42,
+      "permutation_seed": 1005,
+      "runtime_versions": {
+        "python": "3.12.4",
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "sklearn": "1.9.1",
+        "imblearn": "0.14.2",
+        "pyarrow": "25.0.1"
+      }
+    },
+    "score_sha256": "70937f3dc1160acc7f4b0bf31a63c98baab135eea59eccbf54c03b5366dc975d",
+    "seconds": 779.302345000091,
+    "original_rows": 1645982,
+    "resampled_rows": 1647403,
+    "original_positives": 829,
+    "resampled_positives": 2250,
+    "n_jobs": 8
+  },
+  "single_42": {
+    "signature": {
+      "config_sha256": "24a5409c729708efa6c2d2c4ea4843289cf8d3315d279432bd351bd7c2bb4b15",
+      "input_sha256": "e433bac44251c52d454cc0404766f2a7469307ddeb2a3e0cc422bb3423304e07",
+      "preprocessing_sha256": "40688eeec3919db349f61a1fa2ba02a25f8183e70a170bd13a696fe8426ea048",
+      "training_code_sha256": "9c68d82f57c97711844b62549a303fd629c82b5e539fe4f0b907bec01b0e0534",
+      "seed": 42,
+      "permutation_seed": null,
+      "runtime_versions": {
+        "python": "3.12.4",
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "sklearn": "1.9.1",
+        "imblearn": "0.14.2",
+        "pyarrow": "25.0.1"
+      }
+    },
+    "score_sha256": "c5fd151e6b8c00c1b9edae44751807f51554faff0feae0a2970fc1cbbeec03f0",
+    "seconds": 167.634401599993,
+    "original_rows": 501690,
+    "resampled_rows": 503726,
+    "original_positives": 214,
+    "resampled_positives": 2250,
+    "n_jobs": 8
+  },
+  "single_43": {
+    "signature": {
+      "config_sha256": "24a5409c729708efa6c2d2c4ea4843289cf8d3315d279432bd351bd7c2bb4b15",
+      "input_sha256": "e433bac44251c52d454cc0404766f2a7469307ddeb2a3e0cc422bb3423304e07",
+      "preprocessing_sha256": "40688eeec3919db349f61a1fa2ba02a25f8183e70a170bd13a696fe8426ea048",
+      "training_code_sha256": "9c68d82f57c97711844b62549a303fd629c82b5e539fe4f0b907bec01b0e0534",
+      "seed": 43,
+      "permutation_seed": null,
+      "runtime_versions": {
+        "python": "3.12.4",
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "sklearn": "1.9.1",
+        "imblearn": "0.14.2",
+        "pyarrow": "25.0.1"
+      }
+    },
+    "score_sha256": "56c50f4c308cb150f3bb7ef859690ac7fa977971b3a6b44340d34f43f6f0d72a",
+    "seconds": 166.70742500002962,
+    "original_rows": 501690,
+    "resampled_rows": 503726,
+    "original_positives": 214,
+    "resampled_positives": 2250,
+    "n_jobs": 8
+  },
+  "single_44": {
+    "signature": {
+      "config_sha256": "24a5409c729708efa6c2d2c4ea4843289cf8d3315d279432bd351bd7c2bb4b15",
+      "input_sha256": "e433bac44251c52d454cc0404766f2a7469307ddeb2a3e0cc422bb3423304e07",
+      "preprocessing_sha256": "40688eeec3919db349f61a1fa2ba02a25f8183e70a170bd13a696fe8426ea048",
+      "training_code_sha256": "9c68d82f57c97711844b62549a303fd629c82b5e539fe4f0b907bec01b0e0534",
+      "seed": 44,
+      "permutation_seed": null,
+      "runtime_versions": {
+        "python": "3.12.4",
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "sklearn": "1.9.1",
+        "imblearn": "0.14.2",
+        "pyarrow": "25.0.1"
+      }
+    },
+    "score_sha256": "e3e86c2072d479d24856fbde4e413afe100f360de375a39938ca63491796090d",
+    "seconds": 162.93908529996406,
+    "original_rows": 501690,
+    "resampled_rows": 503726,
+    "original_positives": 214,
+    "resampled_positives": 2250,
+    "n_jobs": 8
+  }
+}

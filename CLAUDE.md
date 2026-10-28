@@ -1763,3 +1763,70 @@ original Large artifacts, and the user's notebook edits, were retained. Targeted
 checks: 21 passed (3 existing SHAP deprecation warnings). No commit or push.
 The audit stage's historical failure was Markdown formatting only; saved data
 checks/gate had passed and `review` recovered the report without refit/rescoring.
+
+## Plan C validation completed (2026-10-28)
+
+Poom explicitly asked to proceed with C after committing B (4fca440). Keep the
+October 20 config/protocol: one vs four train snapshots, common Oct 10 validation,
+seeds 42/43/44, SMOTE 2,250, sparse <=4, 500 paired draws and all-seed improvement
+criterion, five train-label shuffles 1001-1005 with RF seed 42. Reserved Nov 4
+test must have no feature table, label-count inspection, or scores in this run.
+
+Data CLI: `python -m src.models.hi_large_calendar_data --stage prepare|features`
+(stages separately); model CLI: `python -m src.models.hi_large_calendar --stage
+evaluate|diagnostics|report` or `--stage all`. New runbook:
+`docs/hi_large_calendar_runbook.md`. Data/cache: `data/interim/hi_large_calendar/`;
+outputs: `data/processed/hi_large_calendar/`. Preparation completed: 39,734,654
+observation rows, first-train-only FX, no reserved-test extraction. A measured
+feature profile peaked at 0.647 GB; all 64 feature partitions completed using four
+workers. Five final tables and hashes are saved in features_complete.json. Do not
+launch competing data/fit processes. It uses the verified native exact-date extractor from B with
+separate C paths and only C train/validation snapshots.
+
+Model stage `--stage all` completed successfully: all six real fits, bootstrap
+and all five train-label shuffles finished. No model process remains active.
+Single seed APs:
+0.10487253 / 0.10534466 / 0.10160602; four: 0.14575550 / 0.14150631 / 0.14274652.
+Seed-mean AP single 0.106495, four 0.147170; AP delta +0.04067438 with conditional
+95% CI [0.01928401, 0.06397361], all seeds improve, frozen primary criterion met.
+Hits@100 27 -> 34, delta CI [1,14]. Sparse TP@100 2/13 -> 4/13, sparse FP 32 -> 12.
+Train single:
+501,690 rows / 214 positives. Four: 1,645,982 rows / 829 positive rows / 759 unique
+positive accounts / 623,916 unique accounts / 1,022,066 repeated account-time rows.
+Validation: 372,099 accounts / 232 positives / 13 sparse positives. Exclusion loses
+zero eligible positives in every snapshot. Data prep ~2513s; feature profile ~227s;
+feature pool/aggregation ~1422s. Shuffle AP range 0.00110163-0.00133487;
+actual four seed-42 AP exceeds all five controls. This is a diagnostic, not a
+formal significance test or proof of no leakage.
+
+After fitting completed, `--stage report` regenerated the narrow report and
+reports/hi_large_calendar_evidence/ (small CSV/JSON only; no NPZ/models/raw).
+Saved-score readback verified all 11 fit checkpoints, IDs/labels, AP/hits,
+original/resampled populations, all five feature hashes and protected references.
+Earlier readback verified nine real score vectors, exact seed means and all
+1,500 bootstrap rows/paired intervals. Verification is exported in
+verification_real_scores.json. Integration test covers 11 fit checkpoints,
+500x3 bootstrap rows, evidence export and resume without refitting. Calendar
+dashboard smoke check passed (5 tabs, no exceptions); audit tab now supports the
+signed checklist even when original diagrams have not been unpacked.
+
+`calendar_training.py` uses disk-backed float64 median/scaling and exact SMOTE
+synthetics followed by every original row; no negative subsampling. Tests compare
+preprocessing to sklearn and bit-for-bit SMOTE output for all three seeds. A full
+synthetic lifecycle test covers evaluate/bootstrap/five shuffles/checkpoint reuse
+without refitting. RF uses at most eight jobs, four if available RAM is <2 GB or
+resource telemetry is absent. Feature workers default to two. Never change frozen
+dates/hyperparameters based on emerging counts/scores. If frozen SMOTE is invalid
+or resources fail, retain checkpoints and report the actual issue.
+
+`protected_reference_hashes.json` records unchanged C config, B scores/metadata,
+Small feature files, September manifest and signed human audit; all reverified.
+November reserved test has no feature artifact, label-count inspection or scores.
+README and final_report Section 13 now summarize C. Latest C-specific tests:
+9 passed, 1 skipped (optional unpacked August dashboard artifacts absent), three
+existing SHAP warnings. The broader targeted suite previously passed 16 with one
+skip. Next work is a separately frozen November evaluation plan and remaining
+Dataset Gate checks; do not automatically score November or tune on B test.
+Human-audit status text updated to acknowledge the signed 40/40 review without
+altering the numerical protocol. Notebook 03 kernel-crash output, .vscode and
+output/ remain the user's pre-existing changes. No automatic commit/push.

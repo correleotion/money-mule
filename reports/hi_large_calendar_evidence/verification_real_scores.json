@@ -1,0 +1,16 @@
+{
+  "real_score_vectors_verified": 9,
+  "validation_rows": 372099,
+  "validation_positives": 232,
+  "bootstrap_rows_verified": 1500,
+  "paired_draws": 500,
+  "all_primary_intervals_verified": true,
+  "seed_means_verified": true,
+  "protected_references_unchanged": true,
+  "validation_scores_sha256": "a40b30e684306fcc6e15bdd2f930d6bd9dd758642e60198d3cde0a4092e6e293",
+  "diagnostics_complete": true,
+  "shuffle_score_vectors_verified": 5,
+  "fit_checkpoints_verified": 11,
+  "feature_tables_reverified": 5,
+  "reserved_test_artifacts_absent": true
+}

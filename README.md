@@ -241,7 +241,7 @@ The team September run remains authoritative in [reports/hi_large_experiment.md]
 reference has 33 validation positives and threshold <=4; these results are not interchangeable.
 The September six-case audit is now complete using the matching frozen run artifacts;
 see [Plan B pre-test review](reports/hi_large_september_pretest.md). The four-snapshot
-calendar extension remains separate and has not been run by the Plan B workflow.
+calendar extension is reported separately below; it does not re-score the B test.
 
 Only the compact review ZIP is tracked, including CSV/NPZ scores, metrics and the unsigned
 40-attempt audit. Full raw transactions, interim caches and feature pickles stay ignored.
@@ -255,7 +255,7 @@ cloudflared tunnel --url http://127.0.0.1:8501
 ```
 
 The dashboard reads saved artifacts only. It does not fit models or load the full raw ledger.
-Calendar configuration/protocol are experimental and have no model results yet. The original
+Calendar validation results are now available in [the Plan C report](reports/hi_large_calendar.md). The original
 review ZIP keeps its unsigned checklist; the completed signed audit is in
 `reports/hi_large_human_audit_sample.csv`.
 
@@ -273,3 +273,22 @@ while other coverage limitations remain.
 [Frozen plan and execution commands](docs/hi_large_september_runbook.md).
 The test has been scored once; use the `report` stage for saved-score diagnostics.
 Original Small/Large artifacts are retained; C and its reserved November test remain separate.
+
+## HI-Large calendar Plan C completion (2026-10-28)
+
+The frozen one-versus-four training-snapshot comparison is complete on the same
+October 10 validation (372,099 accounts / 232 proxy positives). Both arms use
+RF+SMOTE 2,250, 67 features and seeds 42/43/44, retaining all eligible negatives.
+AP of seed-averaged scores rises from 0.106495 to 0.147170: delta +0.040674,
+conditional paired-bootstrap 95% CI [0.019284, 0.063974]. All three seeds improve,
+meeting the frozen primary criterion. Hits@100 rise from 27 to 34 (gain CI [1,14]);
+sparse positives retrieved rise from 2/13 to 4/13 (C threshold <=4).
+
+Adding snapshots also changes recency, negative counts, repeated accounts and the
+SMOTE multiplier; this does not isolate the effect of positive count or establish
+SMOTE superiority over plain RF. B uses a different cohort and sparse threshold.
+The November 4 test remains reserved: no features, label counts or scores built.
+
+[Full report](reports/hi_large_calendar.md) ·
+[Reviewable evidence manifest](reports/hi_large_calendar_evidence/manifest.json) ·
+[Execution runbook](docs/hi_large_calendar_runbook.md).
