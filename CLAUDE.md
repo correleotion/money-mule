@@ -1242,6 +1242,56 @@ status and next-session sections for active work.
     - **Team decision pending** (message drafted, see "Large test plan: team
       decision pending" below). Nothing about the Large test was run.
 
+52. **Small dashboard review and ideas for friends/teammates (2026-10-29,
+    nothing implemented, nothing committed).** `app/streamlit_app.py` (Small,
+    validation only) was run locally and its top-10 queue read back from
+    `dashboard_data.alert_queue()`.
+    - **Layout:** six tabs: Alert queue (slider K, default 100; table with
+      rank, account_id, score, proxy_label (evaluation only), inbound/outbound
+      counts, totals, unique counterparties), Account profile (sidebar Account
+      ID, SHAP button), Network explorer (one-hop ego graph), Transaction
+      timeline, Portfolio monitoring, Limitations. The proxy_label column is
+      for checking only; a real investigator would not have it.
+    - **Real top 10 (validation):** label 0 at ranks 1, 2, 3, 8, 10, each with
+      1-2 inbound and 1 outbound transaction; label 1 at ranks 4, 5, 6, 7, 9,
+      mostly 22-27 transactions, except rank 6 (1 in / 1 out). Same finding as
+      item 43. Counts are already visible in the queue table, so a reviewer can
+      see which accounts have little data.
+    - **Why label-0 accounts rank 1-3:** the model never sees labels. It scores
+      only the 4-day observation window. Ranks 1-3 look like the early stage of
+      a pass-through account (ACH share 1.0, recent inbound, all-new
+      counterparties, gap features from 1-2 gaps). Label 1 depends on what
+      happens after the cutoff (e.g. rank 6 forwards on Sep 8), which the model
+      cannot see. About 1,657 sparse normal accounts vs 3 sparse positives in
+      validation, so 2-3 transactions cannot separate them.
+    - **Dashboard to-do:** (a) add `hide_index=True` at
+      `app/streamlit_app.py:67` to remove the pandas index next to `rank`
+      (cosmetic, one line). (b) A "low data" flag is NOT a to-do: the user
+      rejected it as a band-aid (item 43); the counts are already shown.
+    - **Fix options for sparse false positives** (tried: class weight 5, partly
+      helps, items 44; masking 11 columns, worse, item 45). Not yet tried, in
+      suggested order: multi-hop / neighbor features (compensates for thin own
+      data, also targets STACK/CYCLE; label-adjacent, report with and without);
+      train-2 (about 85 positives; validation-only supplementary experiment
+      since test is used); longer observation window (fewer snapshots, full
+      rerun); or accept and document as a limitation. Bigger data alone is not
+      expected to fix it: Large September misses all sparse positives in
+      Top 100 in every arm.
+    - **Network explorer idea (not implemented):** today it is an Account-only,
+      one-hop graph, not the typed Entity -> Account -> Bank graph in PLAN §6.1.
+      Options, easiest first: (1) add Entity and Bank nodes with different
+      shapes/colors (data exists from `kg_tables`); (2) two hops, time-respecting,
+      observation window only, with a node limit; (3) color roles from
+      observed behavior (receives only / receives then forwards / sends only),
+      computed from pre-cutoff data and described as an approximation that is
+      unreliable for sparse accounts; (4) interactive graph (pyvis or
+      streamlit-agraph, new dependency); (5) an evaluation-only overlay of true
+      roles from Patterns.txt, clearly labeled like proxy_label and never a
+      feature. **The dataset has no "victim" concept**; do not draw or name
+      victims. Use "upstream sender" / "downstream recipient". Entity ownership
+      may look better than real data (simulator artifact, item 38). Suggested
+      start: 1 + 2 + 3. Awaiting the user's go-ahead.
+
 ## Current status (2026-10-19)
 
 **Best test result (one shot, 41 positives): E3 RF + SMOTE 2,250, AP 0.052, 8 of 41
