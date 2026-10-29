@@ -1292,6 +1292,36 @@ status and next-session sections for active work.
       may look better than real data (simulator artifact, item 38). Suggested
       start: 1 + 2 + 3. Awaiting the user's go-ahead.
 
+## Wording for the course report (วข314), agreed 2026-10-29
+
+Applies **only** when writing or discussing the course report
+(`reports/Template_รายงานฉบับสมบูรณ์_วข314_Full.docx`, chapters 4-7, and its
+appendices) or documents for the teacher/advisor. Code, tests, reports in
+`reports/*.md`, this file and team chat keep the internal names (rule B, Option
+B/E, E0-E6), because the whole repo uses them. In the course report, teachers
+cannot decode them, so use plain Thai and explain jargon once where it first
+appears.
+
+| Internal name | Write in the course report |
+|---|---|
+| rule B (E1) | วิธีที่ไม่ใช้โมเดล (จัดอันดับตามจำนวนคู่ค้าของบัญชี) |
+| Option B / Option E / Option A | เงื่อนไขกำหนด label (บัญชีที่รับเงินแล้วส่งต่อให้บัญชีอื่น) |
+| E0 | การสุ่มจัดอันดับ |
+| E2 / E3 | features ธุรกรรมอย่างเดียว / เพิ่มจังหวะเวลาและพฤติกรรมการโอน |
+| E4a / E4b | เพิ่มเครือข่ายการโอนระหว่างบัญชี / เพิ่มข้อมูลเจ้าของบัญชีและธนาคาร |
+| E5 / E6 | ตัด features ที่ใกล้นิยาม label / เปลี่ยนนิยาม label |
+| SMOTE / class weight | สร้างตัวอย่างบวกสังเคราะห์ / ให้น้ำหนักตัวอย่างบวกมากขึ้น |
+| AP | ความแม่นยำเฉลี่ยของการจัดอันดับ (ยิ่งสูงยิ่งดี) |
+| Hits@100 / Lift | จำนวนบัญชีที่เจอใน 100 อันดับแรก / เจอมากกว่าการสุ่มกี่เท่า |
+| bootstrap interval | ช่วงความไม่แน่นอนของผล |
+| cutoff / leakage | จุดตัดเวลา / ข้อมูลอนาคตหลุดเข้าโมเดล |
+| sparse account | บัญชีที่มีธุรกรรมน้อยมาก (2-3 รายการ) |
+| STACK / CYCLE | เงินไหลต่อเป็นทอด / เงินวนกลับที่เดิม |
+| mule | ห้ามใช้ ให้เขียน "พฤติกรรมคล้ายตัวกลางฟอกเงิน" |
+
+Keep "label" and "positive" as the team's chosen words. Always say
+proxy-positive, never "confirmed mule" (see top of this file).
+
 ## Current status (2026-10-19)
 
 **Best test result (one shot, 41 positives): E3 RF + SMOTE 2,250, AP 0.052, 8 of 41
