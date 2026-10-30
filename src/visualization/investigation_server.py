@@ -115,6 +115,19 @@ def api_payload(path, params):
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         url = urlparse(self.path)
+        if url.path == '/api/layout':
+            try:
+                from src.visualization.system_catalog import bank_layout_bytes
+                dataset = parse_qs(url.query).get('dataset', ['HI-Small'])[0]
+                self.reply(200, bank_layout_bytes(dataset), 'application/octet-stream')
+            except ValueError as error:
+                self.reply(400, json.dumps({'error': str(error)}).encode(), 'application/json')
+            except FileNotFoundError:
+                self.reply(503, b'{"error":"Local dataset artifacts are missing; see README."}', 'application/json')
+            except Exception:
+                self.log_error('Layout request failed')
+                self.reply(500, b'{"error":"Unable to build the node layout."}', 'application/json')
+            return
         if url.path.startswith('/api/'):
             try:
                 payload = api_payload(url.path, parse_qs(url.query))

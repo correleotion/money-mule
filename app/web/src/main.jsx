@@ -4,6 +4,7 @@ import cytoscape from 'cytoscape';
 import {Network, Search, ArrowUpRight, ArrowDownLeft, ChevronRight, SlidersHorizontal, Focus, Plus, Minus, Download, Building2, UserRound, WalletCards, Layers3, Info, LoaderCircle, X, ArrowRight, List, RotateCcw} from 'lucide-react';
 import './style.css';
 import SystemOverview from './SystemOverview.jsx';
+import {graphStyle, startFlow} from './theme.js';
 
 const number = value => new Intl.NumberFormat('en-US', {maximumFractionDigits:0}).format(value ?? 0);
 const money = value => new Intl.NumberFormat('en-US', {maximumFractionDigits:2}).format(value ?? 0);
@@ -61,26 +62,15 @@ function App() {
     groups.forEach((group,column)=>group.forEach((element,row)=>positions.set(element.data.id,{x:column*245,y:(row+(rows-group.length)/2)*105})));
     const elements=payload.elements.map(element=>positions.has(element.data.id)?{...element,position:positions.get(element.data.id)}:element);
     const cy=cytoscape({container:graphRef.current,elements,minZoom:.15,maxZoom:3,wheelSensitivity:.2,
-      style:[
-        {selector:'node',style:{label:e=>`${e.data('kind')}\n${e.data('label')}`,'font-size':13,'font-family':'Arial, sans-serif','font-weight':600,'text-wrap':'wrap','text-valign':'center','text-halign':'center','background-color':'#edf2f7',color:'#274058',width:108,height:58,'border-width':1.5,'border-color':'#bad0df',shape:'round-rectangle','text-outline-width':0}},
-        {selector:'node[kind="Entity"]',style:{'background-color':'#f4efff','border-color':'#c8b5ec',color:'#74539e',shape:'round-hexagon',width:112,height:62}},
-        {selector:'node[kind="Bank"]',style:{'background-color':'#edf6f1','border-color':'#a6cbbb',color:'#35735d',shape:'round-rectangle',width:100,height:58}},
-        {selector:'node[?focal]',style:{'background-color':'#173d65',color:'#ffffff','border-color':'#86aacc','border-width':4,width:126,height:72}},
-        {selector:'node:selected',style:{'border-color':'#0969b0','border-width':4,'overlay-opacity':0}},
-        {selector:'edge',style:{label:'data(label)','curve-style':'bezier','target-arrow-shape':'triangle','target-arrow-color':'#adb7b2','line-color':'#bbc6d0',width:1.3,'font-size':10,color:'#657687','text-background-color':'#ffffff','text-background-opacity':.95,'text-background-padding':4,'text-rotation':'autorotate','text-margin-y':-6,'arrow-scale':.8}},
-        {selector:'edge[relation="TRANSFERRED_TO"]',style:{'line-color':'#3676a6','target-arrow-color':'#3676a6',color:'#285d85',width:2.5,'font-weight':600,'font-size':10}},
-        {selector:'edge:selected',style:{'line-color':'#0c548c','target-arrow-color':'#0c548c','font-size':12}},
-        {selector:'.muted',style:{opacity:.15}},
-        {selector:'.hidden',style:{display:'none'}}
-      ],layout:{name:layout,animate:false,padding:45,randomize:true,nodeRepulsion:()=>6500,idealEdgeLength:()=>90,gravity:1,componentSpacing:60,avoidOverlap:true}});
-    cyRef.current=cy;
+      style:graphStyle(),layout:{name:layout,animate:false,padding:45,randomize:true,nodeRepulsion:()=>6500,idealEdgeLength:()=>90,gravity:1,componentSpacing:60,avoidOverlap:true}});
+    cyRef.current=cy;const stopFlow=startFlow(cy);
     cy.on('tap','node',event=>{setSelected(event.target.data());cy.elements().removeClass('muted');cy.elements().difference(event.target.closedNeighborhood()).addClass('muted');});
     cy.on('tap','edge',event=>{setSelected({...event.target.data(),kind:'Transfer'});cy.elements().removeClass('muted');});
     cy.on('tap',event=>{if(event.target===cy)cy.elements().removeClass('muted');});
     cy.on('zoom',()=>setZoom(Math.round(cy.zoom()*100)));
     const observer=new ResizeObserver(()=>cy.resize());observer.observe(graphRef.current);
     setZoom(Math.round(cy.zoom()*100));
-    return ()=>{observer.disconnect();cy.destroy();cyRef.current=null;};
+    return ()=>{stopFlow();observer.disconnect();cy.destroy();cyRef.current=null;};
   },[payload,layout,view,page]);
   useEffect(()=>{
     const cy=cyRef.current;if(!cy)return;
@@ -107,7 +97,7 @@ function App() {
         <div className="view-toolbar"><div className="view-tabs"><button className={view==='graph'?'active':''} onClick={()=>setView('graph')}><Network size={15}/> กราฟ</button><button className={view==='activity'?'active':''} onClick={()=>setView('activity')}><List size={15}/> ธุรกรรม <span>{payload?.transaction_count ?? '—'}</span></button></div><div className="graph-options">{view==='graph'&&<><label><SlidersHorizontal size={14}/><select aria-label="จำนวนบัญชีในกราฟ" value={limit} onChange={e=>setLimit(Number(e.target.value))}><option value={6}>6 บัญชี</option><option value={12}>12 บัญชี</option><option value={24}>24 บัญชี</option><option value={30}>30 บัญชี</option></select></label><label><Layers3 size={14}/><select aria-label="รูปแบบการจัดกราฟ" value={layout} onChange={e=>setLayout(e.target.value)}><option value="preset">แยกชนิดโหนด</option><option value="cose">กระจาย</option><option value="circle">วงกลม</option><option value="breadthfirst">ลำดับชั้น</option></select></label></>}</div></div>
         <div className="canvas-wrap">
           {view==='graph'?<><div ref={graphRef} className="graph-canvas" role="region" aria-label="Knowledge Graph ของบัญชีที่เลือก"/><div className="graph-legend"><span><i className="legend-account"/>Account</span><button className={!showOwners?'off':''} aria-pressed={showOwners} onClick={()=>setShowOwners(v=>!v)}><i className="legend-entity"/>Entity</button><button className={!showBanks?'off':''} aria-pressed={showBanks} onClick={()=>setShowBanks(v=>!v)}><i className="legend-bank"/>Bank</button><span className="legend-transfer">→ โอนเงิน</span></div><div className="canvas-hint">ลากโหนดเพื่อจัดตำแหน่ง · คลิกเพื่อดูรายละเอียด</div><div className="zoom-controls"><button aria-label="ซูมเข้า" onClick={()=>{const cy=cyRef.current;if(cy)cy.zoom({level:cy.zoom()*1.2,renderedPosition:{x:cy.width()/2,y:cy.height()/2}});}}><Plus size={17}/></button><span>{zoom}%</span><button aria-label="ซูมออก" onClick={()=>{const cy=cyRef.current;if(cy)cy.zoom({level:cy.zoom()/1.2,renderedPosition:{x:cy.width()/2,y:cy.height()/2}});}}><Minus size={17}/></button><button aria-label="แสดงกราฟพอดีจอ" onClick={()=>cyRef.current?.fit(cyRef.current.elements(':visible'),55)}><Focus size={17}/></button><button aria-label="ยกเลิกการเน้นโหนด" onClick={()=>{cyRef.current?.elements().removeClass('muted');setSelected(focal);}}><RotateCcw size={15}/></button></div></>:<div className="activity-view"><div className="activity-title"><h3>ธุรกรรมของบัญชี {account}</h3><span>{number(payload?.transaction_count)} รายการในช่วงสังเกต</span></div><table><thead><tr><th>วันและเวลา</th><th>ทิศทาง / คู่ธุรกรรม</th><th>ยอดที่ผู้ส่งจ่าย</th><th>ช่องทาง</th></tr></thead><tbody>{payload?.transactions.map((t,i)=><tr key={i}><td>{t.timestamp}</td><td><span className={`direction ${t.direction}`}>{t.direction==='in'?<ArrowDownLeft size={14}/>:<ArrowUpRight size={14}/>}</span>{t.direction==='in'?t.sender:t.receiver}</td><td>{money(t.amount)}<small>{t.currency}</small></td><td>{t.format}</td></tr>)}</tbody></table>{payload?.transaction_count>100&&<p className="subtle">แสดง 100 รายการล่าสุดจาก {number(payload.transaction_count)} รายการ</p>}</div>}
-          {payload?.ownership_only&&!loading&&<div className="ownership-notice">บัญชีนี้ไม่มีธุรกรรมในช่วงเวลาที่แสดง — แสดงเจ้าของและธนาคารจากทะเบียนต้นทาง</div>}{loading&&<div className="loading-overlay"><div className="loading-emblem"><Network size={29}/></div><h3>กำลังเชื่อมความสัมพันธ์</h3><p>อ่านธุรกรรมและเจ้าของบัญชีในช่วงสังเกต</p><LoaderCircle className="spin" size={21}/><small>ครั้งแรกอาจใช้เวลาสักครู่ในการโหลดข้อมูล</small></div>}
+          {payload?.ownership_only&&!loading&&<div className="ownership-notice">บัญชีนี้ไม่มีธุรกรรมในช่วงเวลาที่แสดง — แสดงเจ้าของและธนาคารจากทะเบียนต้นทาง</div>}{loading&&<div className="loading-overlay"><div className="loading-emblem"><Network size={29}/></div><h3>กำลังเชื่อมเครือข่าย…</h3><p>อ่านธุรกรรมและเจ้าของบัญชีในช่วงสังเกต</p><LoaderCircle className="spin" size={21}/><small>ครั้งแรกอาจใช้เวลาสักครู่ในการโหลดข้อมูล</small></div>}
           {error&&<div className="loading-overlay"><Info size={32}/><h3>ยังเปิดบัญชีนี้ไม่ได้</h3><p>{error}</p><small>เลือกบัญชีอื่นในคิวด้านซ้ายเพื่อดำเนินการต่อ</small></div>}
         </div><footer className="graph-footer"><span><i className="status-dot"/>{payload?`${payload.coverage.displayed_accounts} / ${payload.coverage.available_accounts} บัญชีในเครือข่ายตรง`:'Observation-window graph'}</span><span>{payload?.coverage.omitted_accounts>0?`ซ่อน ${payload.coverage.omitted_accounts} บัญชี · เลือกจากยอดโอนรวม USD สูงสุด`:'ความสัมพันธ์ตรง · เฉพาะช่วงสังเกต'}</span></footer>
       </section>

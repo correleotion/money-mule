@@ -301,3 +301,39 @@ def system_network(dataset,account,bank='',limit=12):
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--build',action='store_true');args=parser.parse_args()
     if args.build:build()
+
+
+@lru_cache(maxsize=3)
+def bank_layout_bytes(dataset, database=None):
+    """Binary little-endian int32 layout feed for the 3D inventory.
+
+    Account ordinals are ordered by (bank, account) and bank ordinals by bank, so the accounts of bank k
+    are one contiguous run. Payload: [n_banks, n_entities, accounts_per_bank * n_banks,
+    primary_bank_index_per_entity * n_entities]. An entity's primary bank is the bank holding most of its
+    accounts (ties: lowest bank id); 30-40% of entities hold accounts at several banks, so this is one
+    placement per entity, not all of its relationships.
+    """
+    if dataset not in VARIANTS:
+        raise ValueError('Invalid dataset')
+    with connect(database) as db:
+        banks = [r[0] for r in db.execute('SELECT bank FROM banks WHERE dataset=? ORDER BY bank', [dataset])]
+        if not banks:
+            raise ValueError('Dataset has no indexed banks')
+        index = {bank: i for i, bank in enumerate(banks)}
+        counts = [0] * len(banks)
+        for bank, n in db.execute('SELECT bank, count(*) FROM accounts WHERE dataset=? GROUP BY bank', [dataset]):
+            if bank not in index:
+                raise ValueError('An account references a bank that is missing from the bank table')
+            counts[index[bank]] = n
+        total = db.execute('SELECT count(*) FROM accounts WHERE dataset=?', [dataset]).fetchone()[0]
+        if sum(counts) != total:
+            raise ValueError('Account counts per bank do not reconcile to the account total')
+        entities = [r[0] for r in db.execute('SELECT entity FROM entities WHERE dataset=? ORDER BY entity', [dataset])]
+        best = {}
+        for entity, bank, n in db.execute('SELECT entity, bank, count(*) FROM accounts INDEXED BY account_entity '
+                                          'WHERE dataset=? GROUP BY entity, bank', [dataset]):
+            if entity not in best or n > best[entity][1]:
+                best[entity] = (index[bank], n)
+        primary = [best[e][0] if e in best else -1 for e in entities]
+    payload = np.asarray([len(banks), len(entities)] + counts + primary, dtype='<i4')
+    return payload.tobytes()
