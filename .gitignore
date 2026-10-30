@@ -21,6 +21,8 @@ reports/chapter*_draft.md
 
 # OS
 .DS_Store
+node_modules/
+app/web/dist/
 
 # Compact Large handoff only; unzip locally for the read-only dashboard.
 !data/processed/hi_large_experiment/

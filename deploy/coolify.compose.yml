@@ -1,0 +1,58 @@
+# Build the local image on the target server before deploying this Coolify service.
+services:
+  web:
+    image: money-mule-web:20261030
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: '8765'
+      NEO4J_HTTP_URL: http://neo4j:7474
+      NEO4J_AUTH: neo4j/${SERVICE_PASSWORD_NEO4J}
+      NEO4J_BROWSER_URL: ''
+    volumes:
+      - type: bind
+        source: ${AML_DATA_DIR}/investigation_catalog
+        target: /app/data/processed/investigation_catalog
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${AML_DATA_DIR}/neo4j-metadata
+        target: /app/data/processed/neo4j
+        read_only: true
+        bind:
+          create_host_path: false
+    ports:
+      - '${AML_BIND_IP:-127.0.0.1}:8765:8765'
+    depends_on:
+      neo4j:
+        condition: service_healthy
+    mem_limit: 1g
+    healthcheck:
+      test: ['CMD', 'python', '-c', "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/api/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  neo4j:
+    image: neo4j:5.26-community@sha256:249a1ec6e3c52d82101a5ed33d6ed2b5ed5b0017b21a28c0bfebc335e87fb177
+    restart: unless-stopped
+    environment:
+      NEO4J_AUTH: neo4j/${SERVICE_PASSWORD_NEO4J}
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 1G
+      NEO4J_server_memory_pagecache_size: 1G
+      NEO4J_dbms_usage__report_enabled: 'false'
+    volumes:
+      - type: bind
+        source: ${AML_DATA_DIR}/neo4j-store
+        target: /data
+        bind:
+          create_host_path: false
+    mem_limit: 4g
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q --spider http://localhost:7474 || exit 1']
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 60s

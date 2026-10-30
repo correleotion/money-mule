@@ -6,6 +6,7 @@ money-mule / intermediary accounts in transaction networks.
 - **Concept overview**: [`CONCEPT.md`](CONCEPT.md)
 - **Execution plan** (dataset gate, ablation matrix, metrics, deliverables,
   week-by-week): [`PLAN.md`](PLAN.md)
+- **Team update (2026-10-30)**: [`reports/team_update_2026-10-30.md`](reports/team_update_2026-10-30.md)
 - **Agent/contributor context**: [`CLAUDE.md`](CLAUDE.md)
 
 ## Status
@@ -236,6 +237,99 @@ Thai consolidated tables and recommended next steps:
 
 ## Large results dashboard (local August reference)
 
+### React / Cytoscape investigation workspace
+
+An alternative to Streamlit lives in `app/web/`: a graph-first workspace with a
+searchable review queue, typed Entity/Account/Bank graph, node/edge inspector,
+draggable nodes, zoom/fit, layout and visibility controls, account refocusing,
+observation-window activity table, and JSON export. The home page inventories every Account, Entity and Bank in all locally available
+datasets, with a grouped system graph and a complete searchable, paginated node
+registry. Available sources currently include HI-Small, LI-Small and HI-Large.
+Variants without source files are shown as unavailable. Investigation transfers
+remain restricted to explicitly stated observation windows; no model fitting or
+new test evaluation occurs.
+The known local Small checksum mismatch remains disclosed in the data dialog.
+
+Build the frontend (Node 22.12+ or another Vite-supported version):
+
+```bash
+cd app/web
+npm ci
+npm run build
+```
+
+From the repository root, first build the disk-backed catalog (streaming source
+ownership and bounded observation transfers; allow several minutes and several
+GB of disk space):
+
+```bash
+MPLCONFIGDIR=/tmp/money-mule-mpl .venv/bin/python -m src.visualization.system_catalog --build
+```
+
+The database is gitignored at
+`data/processed/investigation_catalog/catalog.sqlite`. A build is published by
+atomic rename only after all datasets and indexes finish. If a `.building`
+file remains after interruption, inspect/archive it before retrying. Rebuild
+and restart the server when source artifacts change.
+
+Then start the read-only Python server:
+
+```bash
+.venv/bin/python -m src.visualization.investigation_server
+```
+
+Open `http://127.0.0.1:8765`. The first home visualization draws one WebGL point for every indexed source
+node (4,614,111 currently), with no cluster replacement or sampling. Vertices
+are generated from stable primary-key ordinals; clicking uses a GPU ID-picking
+pass and resolves the exact row through `/api/node-at`. Coordinates distribute
+points for inventory browsing, not graph communities, geography or risk. No
+full-system edges are drawn; account relationship edges open in the focused KG.
+Zoomed-out points inevitably overlap when node count exceeds screen pixels.
+WebGL 2 is required; unsupported devices see an error rather than a grouped
+substitute. A separate grouped diagram below is a supplementary navigation tool;
+clicking a dataset/type expands it into its banks and registry. Each bank graph shows
+up to 60 banks, with the full bank count disclosed; all remaining banks and
+nodes are available through registry search/pagination. Account identity is
+(dataset, bank, account), so repeated account numbers never merge across banks
+or datasets. Unobserved/unscored accounts remain in the registry. Investigation
+uses indexed local transfers, with up to 30 direct accounts per graph. Activity shows up to 100 latest focal-account transactions,
+with the total count displayed; amounts retain sender payment currency. Graph
+transfer amounts use train-frozen USD conversion. Clicking a neighboring account
+and choosing the explore action replaces the focal graph rather than merging a
+multi-hop graph. HI-Large uses the independent August observation window (Aug 3–6), with
+existing August seed-mean scores only. Small/LI-Small transfer observations use
+Sep 3–6. LI-Small has no saved ranking scores. Ownership is full-file static
+context, not evidence that every account was active in those windows. Large
+September/Calendar scores are not substituted for August. Medium and LI-Large
+remain unavailable until their source files are provided and indexed.
+
+For frontend development, run `npm run dev` inside `app/web/` alongside the Python
+server; Vite proxies `/api` requests to port 8765. Existing Streamlit entry points
+below remain available.
+
+Local dashboards now have Thai navigation, a shared light theme, summary cards,
+and searchable account selection. The investigation dashboard supports queue CSV
+downloads; the Large dashboard defaults to Calendar validation and can read the
+tracked `reports/hi_large_calendar_evidence/` summaries when local outputs are
+absent. Account queues require the corresponding score NPZ; missing files are
+reported explicitly.
+
+```bash
+.venv/bin/python -m streamlit run app/streamlit_app.py --server.address 127.0.0.1 --server.port 8501
+.venv/bin/python -m streamlit run app/large_dashboard.py --server.address 127.0.0.1 --server.port 8502
+```
+
+Run each command in a separate terminal. These pages use validation results.
+
+In the investigation dashboard, select **เครือข่ายบัญชี** to view the typed
+Knowledge Graph: purple Entity nodes `OWNS` blue Account nodes, Accounts are
+`HELD_AT` green Bank nodes, and orange `TRANSFERRED_TO` edges show transaction
+counts and sender-paid USD. Click a node for details; use +/−/Reset for zoom.
+The account limit selects strongest direct counterparties by observed USD flow,
+with hidden-account counts displayed. Download relations as CSV or the interactive
+graph as a standalone HTML file. This explorer currently uses local HI-Small
+validation data and does not load Large transactions or test snapshots.
+
 The team September run remains authoritative in [reports/hi_large_experiment.md](reports/hi_large_experiment.md)
 (209 validation positives, six sparse cases, threshold <=3). The independent August
 reference has 33 validation positives and threshold <=4; these results are not interchangeable.
@@ -292,3 +386,12 @@ The November 4 test remains reserved: no features, label counts or scores built.
 [Full report](reports/hi_large_calendar.md) ·
 [Reviewable evidence manifest](reports/hi_large_calendar_evidence/manifest.json) ·
 [Execution runbook](docs/hi_large_calendar_runbook.md).
+
+### Dedicated Knowledge Graph tooling (Neo4j)
+
+Neo4j Community + Neo4j Browser now stores the complete local ownership graph
+and frozen observation transfers. Run `.venv/bin/python scripts/start_kg.py`
+with Docker Desktop running. Open http://127.0.0.1:7474/browser/ or use the
+Neo4j panel on the investigation homepage. The dashboard shows actual Neo4j
+relationships above the complete individual-node inventory.
+See [local KG setup, credentials and Cypher examples](docs/local_knowledge_graph.md).

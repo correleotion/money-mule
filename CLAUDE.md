@@ -1910,3 +1910,314 @@ Dataset Gate checks; do not automatically score November or tune on B test.
 Human-audit status text updated to acknowledge the signed 40/40 review without
 altering the numerical protocol. Notebook 03 kernel-crash output, .vscode and
 output/ remain the user's pre-existing changes. No automatic commit/push.
+
+## Local dashboard usability and Large code tests (2026-10-29)
+
+The user requested two tasks: improve the localhost dashboard's usability and
+run Large tests. They explicitly clarified that "test" means the code test suite,
+not a new held-out model evaluation.
+
+### Dashboard usability
+
+- `app/streamlit_app.py`: Thai sidebar navigation across six investigation pages,
+  summary cards, Thai queue column labels, queue CSV download, and partial/exact
+  account-ID search. The account selector shows the first 100 matches in risk
+  order rather than sending all 82,412 IDs to the browser. Only the selected
+  investigation page executes its rendering path.
+- `app/ui.py` and `.streamlit/config.toml`: shared light theme, readable cards,
+  spacing, and an expandable explanation retaining the original disclaimer.
+- `app/large_dashboard.py`: Thai navigation/cards and an overview comparison of
+  seed-mean models. Calendar is the default experiment. If local Calendar
+  metadata is absent, read the tracked `reports/hi_large_calendar_evidence/`
+  summary artifacts. Missing outputs are no longer described as a running job;
+  missing per-account score NPZ is explicitly reported instead of showing a
+  blank queue. Summary availability does not establish local score availability.
+- Local servers were launched and both pages visually checked in Chrome:
+  investigation at `http://127.0.0.1:8501`, Large at `http://127.0.0.1:8502`.
+  These are process-dependent local URLs, not persistent deployments. README
+  records launch commands; run each server in a separate terminal.
+- Streamlit AppTest checked all six investigation pages, exact account search,
+  empty search results and account details. SHAP fitting, network rendering and
+  transaction-load buttons were not triggered in this UI verification.
+
+### Fresh Large code-test execution
+
+Ran the following on this machine on 2026-10-29:
+
+```bash
+MPLCONFIGDIR=/tmp/money-mule-mpl .venv/bin/python -m pytest -q tests/test_hi_large_experiment.py tests/test_hi_large_calendar.py tests/test_hi_large_calendar_data.py tests/test_hi_large_calendar_execution.py tests/test_hi_large_september.py tests/test_hi_large_notebook.py tests/test_calendar_training.py
+```
+
+Result: **24 passed in 23.55 seconds**, four existing warnings (three SHAP
+deprecations and one joblib CPU-core detection fallback). This covers code paths
+including the fixture-scale calendar lifecycle, diagnostics, checkpoint resume,
+preprocessing and SMOTE equivalence; it is not a fresh full-data Large run.
+Additional regression `tests/test_dashboard_ui.py`: **1 passed in 0.92 seconds**,
+covering Calendar summary availability without local per-account scores.
+Evidence and limitations: `reports/large_code_tests_2026-10-29.md`.
+
+No new research model fit or held-out test scoring was requested or performed;
+test fixtures may fit small models as part of code verification. September test
+remains sealed and November test remains reserved. No commit or push performed.
+
+## Typed KG explorer for advisor review (2026-10-30)
+
+The user requested a clearly visible KG in the localhost UI. Replaced the
+Account-only static network image in `app/streamlit_app.py`'s เครือข่ายบัญชี
+page with an offline interactive SVG/HTML explorer, implemented in
+`src/visualization/knowledge_graph.py`. Uses installed NetworkX and Streamlit;
+no new dependency or external JavaScript/CDN. Current scope is **HI-Small
+validation**, not Large. The Large dashboard still displays experiment results.
+
+- Typed `Entity-OWNS->Account`, `Account-HELD_AT->Bank` and
+  `Account-TRANSFERRED_TO->Account` relations, distinct node colors/shapes,
+  full IDs, directional edges, transfer counts and sender-paid USD. Dark outline
+  identifies the selected account, not risk. Entity and Bank names appear on
+  node selection; keyboard Enter/Space also selects a node.
+- Uses the existing observation-window graph and train-frozen FX. Ownership is
+  static synthetic source context, included only for observed displayed
+  accounts. No Patterns, labels, inferred victims, devices or branches enter
+  this graph. Account identity retains bank plus account number; bank IDs are
+  normalized consistently with the existing KG feature loader.
+- One-hop induced graph, default at most 8 accounts including focal, adjustable
+  3–30. Rank direct neighbors by total bidirectional observed USD flow; report
+  displayed/available/omitted counts. This display selection is not risk ranking
+  and is not a complete graph of the entity's accounts. Shared owners/banks are
+  deduplicated. Self-transfers remain excluded by the existing graph builder.
+- Zoom in/out/reset, scroll, node details, relation CSV and standalone HTML
+  downloads. Summary cards are hidden on the KG page to leave more graph space.
+  Uses `st.iframe` rather than deprecated `components.v1.html`.
+- Verified real accounts `805D13150` and `812A09D40` through AppTest. Chrome
+  verified the first account's graph, Entity and Bank detail clicks, zoom to
+  125% and back to 100%. First account has 3 observed accounts, 9 typed nodes
+  and 8 relations. Standalone example:
+  `output/ui-review/knowledge_graph_805D13150.html` (local output, not source).
+- Targeted tests: **6 passed in 1.36s** across `test_knowledge_graph.py`,
+  `test_network_view.py`, `test_kg_features.py`, `test_dashboard_ui.py`. New tests
+  cover typed edges, bank-aware repeated account IDs, display filtering, missing
+  owners, source immutability and HTML/script escaping. This does not constitute
+  a full-model or full-Large-data evaluation. No commit/push performed.
+
+## React + Cytoscape workspace prototype (2026-10-30)
+
+User explicitly requested trying React + Cytoscape as an alternative to Streamlit.
+New frontend: `app/web/` (React, Cytoscape.js, Lucide icons, Vite; npm lockfile).
+New read-only API/static server: `src/visualization/investigation_server.py`,
+Python standard-library HTTP server bound to 127.0.0.1:8765. Run from repo root:
+`.venv/bin/python -m src.visualization.investigation_server`. Build frontend with
+`npm ci` and `npm run build` inside `app/web`. Vite development proxy is configured
+for `/api`; production build is served by Python at the same localhost origin.
+node_modules and frontend dist are ignored; no extra Python dependency.
+
+Features: left searchable queue (60 matches, total counts), central draggable KG,
+right node/edge inspector, zoom/fit/reset highlighting, typed/organic/circle/tree
+layouts, Entity/Bank visibility controls, focal-account refocusing, observed
+transaction activity table and JSON export. Typed KG is the default for clarity.
+Sidebar node selector provides an alternative to clicking the graph canvas.
+About dialog preserves the full original disclaimer, source/cutoff constraints
+and known local Small artifact mismatch. Colors encode node types, not guilt.
+Scores remain ranking scores, never calibrated probabilities. Graph API does
+not expose proxy labels as node roles or features.
+
+Scope: local **HI-Small validation only**; existing raw ledger, accounts and saved
+scores/features. Uses the existing cutoff-safe helpers and typed KG builder;
+does not fit models, load Large or score/reopen any test. Graph limited to 3–30
+direct accounts; available/omitted counts disclosed. Explore-neighbor action
+refocuses a one-hop graph; it does not merge a multi-hop graph. Activity shows
+latest 100 transactions plus total count, in sender payment currency; graph
+flow labels use train-frozen USD. Ledger is loaded lazily and cached; graph
+payload LRU bounded to 24. Requests validate IDs, limits and search length.
+Static paths are confined to the built dist folder. Cold first load takes
+longer; frontend displays loading, empty-search and API error states. Fetches
+abort on changed account/search to avoid stale responses replacing new ones.
+
+Verified: production `npm run build` passes (app ~250 KB, graph ~443 KB minified;
+chunks split without size warnings). Full pytest: **96 passed, 1 skipped,
+5 existing dependency/font/platform warnings in 36.26s**. New API tests cover
+invalid requests before data loading, typed serialization and cutoff exclusion.
+Chrome checked real default account 812A09D40 (8 nodes, 3 transfer links,
+22 activity rows), clicking and dragging an Entity with source-name details,
+layout changes, empty search and exact-ID queue search. No automatic commit/push.
+
+### Banking-tool visual direction (2026-10-30)
+
+User chose a plain, serious banking-tool interface. React workspace now uses
+white/gray/navy, system sans-serif fonts, compact headers, small corner radii,
+flat panels and clearer table text. Removed Trace branding, editorial taglines,
+cream/green styling, serif fonts, gradients, dotted canvas and decorative avatar.
+Product title is now `AML | ตรวจสอบบัญชี`; main controls use Thai labels.
+Transfer edges and their legend are blue; node types still have distinct colors.
+Reduced header heights to provide more graph space. No new data/model behavior.
+
+`npm --prefix app/web run build` passed in 1.21s; `git diff --check` passed.
+HTTP readback confirmed localhost serves the new title and current JS/CSS assets.
+Browser automation host was unavailable and native refresh verification was
+interrupted/timed out, so the latest visual render was not verified this round.
+Do not reuse the earlier screenshot as evidence for this new theme. No new
+full pytest run for this presentation-only change; prior 96-pass run predates it.
+No commit/push performed.
+
+## Complete source-node system overview and multi-dataset explorer (2026-10-30)
+
+User requested all datasets and a home page covering every node, rather than
+only the scored Small account queue. Latest scope supersedes the earlier
+HI-Small-only React notes above.
+
+- Home: `app/web/src/SystemOverview.jsx`. Exact inventory totals, availability
+  cards for all six IBM variants, a grouped system graph (dataset -> node-type
+  groups), expandable dataset/bank overview, and a searchable registry of every
+  Account/Entity/Bank with pagination, bank and entity filters. Groups represent
+  all nodes; the browser does not render millions of individual nodes at once.
+  Dataset bank graphs display the largest 60 banks and disclose the total;
+  every remaining bank is searchable/browsable in the registry.
+- Source index: `src/visualization/system_catalog.py`; gitignored SQLite at
+  `data/processed/investigation_catalog/catalog.sqlite`. Entire ownership CSVs
+  are indexed, including unobserved and unscored accounts. Identity is
+  (dataset, bank, account); Entity/Bank IDs are also dataset-scoped. Ownership
+  inventory is static/full-file context, not a cutoff-safe model feature set.
+- Available exact counts (Account / Entity / Bank): HI-Small
+  518,581 / 166,207 / 30,470; LI-Small 712,688 / 224,931 / 41,815;
+  HI-Large 2,126,855 / 670,231 / 122,333. **4,614,111 total typed nodes**.
+  All account counts were independently checked against source CSV row counts.
+  HI/LI-Medium and LI-Large have no local source files and are explicitly
+  unavailable. Do not invent their node data or reuse scores across datasets.
+- Indexed observation transfers: Small and LI-Small Sep 3-6, 2022:
+  1,379,551 and 1,880,369 rows. Large Aug 3-6: 7,705,416 rows, independently
+  matched to the original saved daily-activity counts. Large reuses the frozen
+  August prepared partitions; each transaction is taken only from its sender
+  hash bucket to avoid duplication across sender/receiver partitions, while
+  preserving distinct transactions with identical contents. Small raw slash
+  timestamps are explicitly normalized before time filtering.
+- Saved scores: Small 82,412 accounts; Large **August** 404,185 accounts, from
+  existing seed-mean vectors. LI-Small and other unscored accounts display no
+  score. Large September and Calendar results are not substituted. No new
+  training, test-label inspection/counting or held-out scoring. Original source
+  data, model artifacts and protected test references are unchanged.
+- APIs `/api/catalog`, `/api/nodes`, `/api/network`; dataset-aware `/api/queue`.
+  Explorer refocuses by both bank and account, retains one-hop display cap,
+  and supports ownership-only views when no observation transfers exist.
+  Main React route now opens the system overview by default, with a home action
+  from the explorer. Explanations distinguish grouping links from real transfers.
+  Existing read-only server remains localhost:8765. README has build/run steps.
+- Important SQLite lessons: score updates explicitly use `account_lookup`.
+  Bank account/entity totals use a single `GROUP BY dataset,bank` primary scan;
+  correlated per-bank DISTINCT subqueries chose a dataset-only entity index and
+  were extremely slow. Regression checks cover both query-plan boundaries.
+  Two initial generated partial indexes were archived after stopping builds;
+  these `.interrupted-*` files are not usable catalogs. The final data/index
+  build's slow counting statement was stopped, `PRAGMA quick_check` returned
+  `ok`, bank totals were recomputed and reconciled to the account total, and
+  only then was the finished database atomically published. Do not expose
+  `.building` or interrupted files as finished data. They remain gitignored.
+- Verification: full pytest **102 passed, 1 skipped, 5 existing warnings in
+  38.91s**; Vite production build passed in 1.34s. Real direct readback covered
+  account graphs in all three datasets. HTTP catalog, Large account KG and
+  LI-Small second-page registry checks passed; LI rows have null scores.
+  Browser automation host is still unavailable; native Chrome showed user
+  activity, so no new UI interaction/visual verification was completed.
+  Build/API checks are not a claim of rendered screenshot verification.
+- No auth/deployment, model retraining, test re-evaluation, commit or push.
+
+### Homepage correction: every individual node (2026-10-30)
+
+- User explicitly wants every node on the FIRST page. The primary canvas now
+  draws all 4,614,111 indexed Account/Entity/Bank nodes from HI-Small, LI-Small
+  and HI-Large using native WebGL 2, one source ordinal per vertex, no sampling
+  or aggregate replacement. Group navigation remains supplementary below it.
+- `AllNodesCanvas.jsx` and `allNodeLayout.js` use stable dataset/kind/source
+  ordinals. GPU picking calls `/api/node-at` to read the exact primary-key row,
+  retaining dataset and bank namespace. Details load on selection.
+- Coordinates distribute the inventory; they are NOT graph communities or
+  risk geometry. Global edges are not rendered; real relationships remain in
+  the selected-account explorer. Zoomed-out points overlap; WebGL 2 required.
+  Picking currently supports at most 16,777,214 nodes; larger inventories need
+  a wider picking ID before use. Missing source datasets remain unavailable.
+- Verification: 103 pytest passed, 1 skipped, 4 warnings (35.79s); two Node
+  ordinal mapping tests passed; production build passed. HTTP last Large Bank
+  ordinal returned 200. Native Chrome visibly rendered the complete canvas;
+  clicking a point resolved HI-Large Account 81D950120 / Bank 72269 and filtered
+  its registry to the exact row. Zoom button changed 100% to 180%. Other GPU
+  devices and context-loss recovery were not tested. No held-out evaluation.
+
+### Dedicated KG tooling: Neo4j (2026-10-30)
+
+- User authorized implementation without further discretionary confirmation.
+  Neo4j Community 5.26.32 runs in Docker container `money-mule-kg`; image digest
+  pinned in `scripts/start_kg.py`. Browser at localhost:7474/browser; Bolt7687;
+  both ports bound 127.0.0.1. This is Neo4j Browser, NOT Bloom Enterprise.
+- `neo4j_catalog.py` streams SQLite inventory into native import CSVs. Native
+  strict import completed in 1m37.827s: **4,614,111 nodes, 17,681,584 edges**,
+  **85,221,654 properties**; no bad-entry skipping. Nodes: Account3,358,124,
+  Entity1,061,369, Bank194,618. Edges: OWNS3,358,124, HELD_AT3,358,124,
+  TRANSFERRED_TO10,965,336. All counts reconciled via live Neo4j queries.
+- Source identity includes dataset and bank for accounts; typed ID spaces avoid
+  entity/bank collisions. Individual duplicate source transfers remain distinct.
+  Ownership is complete; transfer windows remain Small Sep3-6 / Large Aug3-6.
+  No held-out test access, scoring or retraining.
+- `neo4j_service.py` provides fixed parameterized read queries via
+  `/api/kg-preview`. `KnowledgeGraphPanel.jsx` displays actual Neo4j topology
+  on the homepage using existing Cytoscape, and links to the official Browser
+  with a prepared exploration query. Preview caps adjacent accounts at20;
+  complete WebGL source-node canvas remains on the same page below it.
+- Live previews passed for HI-Small (17nodes/18edges), LI-Small(40/43),
+  HI-Large(21/21). Live cross-dataset transfer check returned0. HTTP preview
+  and Neo4j Browser HTML returned200. Full tests105 passed/1 skipped/4 existing
+  warnings in64.27s; Node tests2 passed; frontend build passed1.72s.
+- Latest GUI verification blocked: native Chrome actions timed out twice and
+  browser access host is unavailable. Do not claim latest panel screenshot or
+  Browser login verified. Prior all-node canvas visual verification still stands.
+- Bootstrap credentials are random, mode0600, gitignored in
+  data/processed/neo4j/connection.env; never output their contents. Browser is
+  an admin console with write capability; dashboard uses fixed read queries.
+  Native import success marker is required before reuse; directory existence
+  alone is NOT evidence of a completed import. One initial empty store/container
+  is retained stopped as `money-mule-kg-empty`; active store is `store-full`.
+  Startup never overwrites an existing/incomplete store. See docs/local_knowledge_graph.md.
+
+### Neo4j offline recovery (2026-10-30)
+
+- User saw generic500 on KG panel. Docker daemon socket was absent and
+  Docker Desktop was stopped. Opened Docker Desktop; existing Neo4j restarted
+  via its unless-stopped policy, preserving the imported graph. Restarted the
+  Python server. HI-Small preview returned HTTP200 with35 graph elements.
+- Neo4j transport failures now raise an actionable ConnectionError and the
+  API returns503 instead of the generic data500. Message names Docker Desktop
+  and the startup command; no credentials included. Tests cover offline
+  transport and HTTP503 mapping. Docker Desktop must remain running for KG.
+
+### Coolify deployment preparation (2026-10-30; remote still blocked)
+
+- User asked to deploy this project to homelab through Coolify. No Coolify
+  connector is available. Existing SSH alias targets100.112.153.4; two bounded
+  SSH attempts timed out, as did Tailscale ping. Tailscale reported ReceiveIPv4
+  stopped/relay unavailable; a socket rebind did not restore SSH. Asked for a
+  reachable LAN IP or Coolify URL asynchronously. No remote resource created.
+- Dockerfile, minimal runtime dependencies and Coolify Compose stack prepared.
+  Image `money-mule-web:20261030` builds successfully as nonroot uid10001.
+  HOST/PORT and Neo4j URL/auth/browser-link are configurable; no hardcoded
+  browser localhost link when deployed. Database ports remain internal; web
+  bind defaults127.0.0.1 and can explicitly use the server's Tailscale IP.
+- Portable allowlisted bundle1.19GB at
+  data/processed/homelab-deploy/money-mule-coolify-20261030.tar.gz; SHA256
+  b2afa825bfc80125a5b8cffcce7be221c8cb66fe91125caf2c2406b89a8b7a4c.
+  Includes full SQLite inventory and native Neo4j CSVs; excludes raw data,
+  held-out test artifacts, credentials and live store files. Native architecture
+  image build and fresh-store import happen on target via prepare-server.sh.
+- Local image passed complete4,614,111-node inventory, real Neo4j preview and
+  selected Large account network readback. Targeted13 tests and frontend build
+  passed; Compose config and shell syntax validated. See deploy/README.md for
+  pending actual Coolify creation, initialization, remote checks and rollback.
+- This is prepared, NOT a completed homelab deployment; do not claim a live URL.
+
+### Team handoff / push preparation (2026-10-30)
+
+- User explicitly requested committing/pushing all ready work and a team update.
+  Team-facing summary: reports/team_update_2026-10-30.md, linked from README.
+- Latest full pytest108 passed,1 skipped,4 existing warnings in36.17s; Node2
+  tests passed; frontend production build passed1.32s. Chrome now visibly
+  renders the Neo4j panel without the offline error. This supersedes earlier
+  local panel GUI-unverified notes; Browser admin login remains unverified.
+- Remote main gained capacity-curve assets/script and chapter draft ignore
+  commits. Preserve them while integrating this change. Data, credentials,
+  generated database stores, dependencies and deployment bundle remain ignored.
+  Homelab deployment is still blocked; no new held-out evaluation performed.

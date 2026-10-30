@@ -9,6 +9,7 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from app.ui import page_style, notice
 DISCLAIMER = ('Research prototype using synthetic data and proxy labels. A high score indicates '
               'similarity to simulated suspicious intermediary behavior; it does not establish '
               'that an account or person is a money mule or has committed wrongdoing. Human review is required.')
@@ -35,27 +36,40 @@ def score_queue(path, score_name, k):
 
 def main():
     st.set_page_config(page_title='HI-Large experiment review', layout='wide')
-    st.title('HI-Large · Experiment review')
-    st.warning(DISCLAIMER)
-    selected = st.sidebar.radio('Experiment', ['August validation · completed', 'Calendar · four training snapshots'])
+    page_style()
+    st.title('ผลการทดลอง HI-Large')
+    st.caption('เปรียบเทียบผล · ตรวจสอบบัญชี · ทบทวนหลักฐาน')
+    notice(DISCLAIMER)
+    st.sidebar.title('ชุดการทดลอง')
+    selected = st.sidebar.radio('เลือกผลที่ต้องการดู', ['Calendar · four training snapshots', 'August validation · completed'])
     directory = OLD if selected.startswith('August') else CALENDAR
     st.caption('E3 Random Forest · SMOTE 2,250 · seeds 42 / 43 / 44 · validation only; reserved test untouched')
+    if directory == CALENDAR and not (directory / 'metadata.json').exists():
+        directory = ROOT / 'reports/hi_large_calendar_evidence'
     if not (directory / 'metadata.json').exists():
-        st.info('Calendar experiment is running. Completed August results and the 40-attempt audit are available from the sidebar.')
+        st.info('ยังไม่มีไฟล์ผลของชุดนี้ในเครื่อง กรุณาเลือกชุดอื่นหรือนำเข้าชุดผลลัพธ์ตาม README')
         protocol = ROOT / 'reports/hi_large_calendar_protocol.md'
         if protocol.exists():
             st.markdown(protocol.read_text())
         return
     metadata = json.loads((directory / 'metadata.json').read_text())
-    st.json(metadata.get('config', {}).get('snapshots', {}), expanded=False)
+    with st.expander('ช่วงเวลาข้อมูลและรายละเอียดการทดลอง'):
+        st.json(metadata.get('config', {}).get('snapshots', {}), expanded=False)
     metrics = read_csv(directory, 'validation_metrics.csv')
     best = metrics.loc[metrics.model.str.contains('mean')].iloc[-1]
-    cards = st.columns(3)
-    cards[0].metric('Validation accounts', f"{int(best['rows']):,}")
-    cards[1].metric('Proxy positives', str(int(best.positives)))
-    cards[2].metric('Seed-mean hits @ 100', f"{best.hits_at_100:g}")
-    tabs = st.tabs(['Metrics & uncertainty', 'Ranked accounts', 'Errors & exclusions', 'Human audit · 40', 'Downloads'])
+    cards = st.columns(4)
+    cards[0].metric('บัญชีในชุด Validation', f"{int(best['rows']):,}")
+    cards[1].metric('Proxy positive ทั้งหมด', str(int(best.positives)))
+    cards[2].metric('Proxy positive ใน Top 100', f"{best.hits_at_100:g}")
+    cards[3].metric('Average precision (AP)', f"{best.pr_auc_ap:.4f}")
+    st.caption('AP ใช้เปรียบเทียบคุณภาพการจัดอันดับ ส่วน Top 100 แสดงผลตามกำลังตรวจ 100 บัญชี')
+    tabs = st.tabs(['ภาพรวมผล', 'คิวบัญชี', 'ข้อผิดพลาดและข้อมูลที่ตัดออก', 'ผลตรวจโดยคน · 40 เคส', 'ดาวน์โหลด'])
     with tabs[0]:
+        means = metrics.loc[metrics.model.str.contains('mean')].copy()
+        if len(means) > 1:
+            st.subheader('เปรียบเทียบโมเดล · คะแนนเฉลี่ย 3 seeds')
+            st.bar_chart(means.set_index('model')[['pr_auc_ap']], horizontal=True)
+        st.caption('ดูผลแยก seed และช่วงความไม่แน่นอนในตารางด้านล่าง')
         st.subheader('Validation comparison')
         columns = [c for c in ['model', 'seed', 'rows', 'positives', 'pr_auc_ap', 'hits_at_25', 'hits_at_50', 'hits_at_100', 'recall_at_100'] if c in metrics]
         st.dataframe(metrics[columns], hide_index=True, width='stretch')
@@ -70,6 +84,8 @@ def main():
         st.info('August: every model finds 0 of 33 proxy positives in Top 100; the AP improvement CI crosses zero. This does not meet an improvement claim. See the signed audit checklist in the audit tab.' if directory == OLD else 'Interpret the calendar comparison using its paired confidence interval and all three seeds. A label-shuffle check does not prove absence of leakage.')
     with tabs[1]:
         path = directory / 'validation_scores.npz'
+        if not path.exists():
+            st.info('มีผลสรุปการทดลองแล้ว แต่ยังไม่มีไฟล์คะแนนรายบัญชีบนเครื่องนี้ จึงยังแสดงคิวไม่ได้')
         if path.exists():
             with np.load(path, allow_pickle=False) as values:
                 names = [name for name in values.files if name not in ['account_ids', 'y', 'counts']]
