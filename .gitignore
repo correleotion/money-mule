@@ -17,6 +17,7 @@ data/processed/*
 
 # Report drafts/templates (not for GitHub)
 reports/*.docx
+reports/chapter*_draft.md
 
 # OS
 .DS_Store
