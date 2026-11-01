@@ -81,8 +81,13 @@ def graph_payload(account, limit):
 
 def api_payload(path, params):
     if path == '/api/kg-preview':
-        from src.visualization.neo4j_service import preview
-        return preview(params.get('dataset', ['HI-Small'])[0])
+        dataset = params.get('dataset', ['HI-Small'])[0]
+        try:   # Neo4j when it is running; otherwise the same preview from the local catalog (demo bundle)
+            from src.visualization.neo4j_service import preview
+            return dict(preview(dataset), source='neo4j')
+        except (ConnectionError, FileNotFoundError, ImportError, OSError):
+            from src.visualization.system_catalog import catalog_preview
+            return catalog_preview(dataset)
     if path == '/api/health':
         return {'status': 'ok'}
     if path in ['/api/catalog', '/api/nodes', '/api/network', '/api/node-at'] or (path == '/api/queue' and 'dataset' in params):
@@ -110,6 +115,17 @@ def api_payload(path, params):
             raise ValueError('Account limit must be between 3 and 30')
         return graph_payload(account, limit)
     raise KeyError('API endpoint not found')
+
+
+# mimetypes reads the Windows registry, where .js can be mapped to text/plain; browsers then refuse to run
+# <script type="module">. Fixed types for everything the built frontend uses.
+CONTENT_TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
+                 '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon',
+                 '.woff': 'font/woff', '.woff2': 'font/woff2', '.map': 'application/json'}
+
+
+def content_type_for(path):
+    return CONTENT_TYPES.get(Path(path).suffix.lower()) or mimetypes.guess_type(path)[0] or 'application/octet-stream'
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -152,7 +168,7 @@ class Handler(BaseHTTPRequestHandler):
         if not path.exists():
             self.reply(503, b'Build the frontend: cd app/web && npm install && npm run build', 'text/plain')
             return
-        self.reply(200, path.read_bytes(), mimetypes.guess_type(path)[0] or 'application/octet-stream')
+        self.reply(200, path.read_bytes(), content_type_for(path))
 
     def reply(self, status, body, content_type):
         self.send_response(status)

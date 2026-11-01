@@ -28,3 +28,6 @@ app/web/dist/
 !data/processed/hi_large_experiment/
 data/processed/hi_large_experiment/*
 !data/processed/hi_large_experiment/hi_large_review_pack.zip
+
+# demo bundle runner
+.venv-demo/

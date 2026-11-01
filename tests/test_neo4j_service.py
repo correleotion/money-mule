@@ -58,3 +58,29 @@ def test_container_uses_private_database_url_and_env_credentials(monkeypatch):
         return io.BytesIO(json.dumps({'errors':[],'results':[{'data':[]}]}).encode())
     monkeypatch.setattr(service.urllib.request,'urlopen',respond)
     assert service.query('RETURN $dataset',{'dataset':'HI-Large'})==[]
+
+
+def test_preview_works_for_ownership_only_datasets(tmp_path, monkeypatch):
+    monkeypatch.setattr(service, 'HOME', tmp_path)
+    (tmp_path / 'verified.json').write_text(json.dumps({'Account': 1, 'Entity': 1, 'Bank': 1}))
+    seeds = []
+
+    def query(statement, parameters):
+        if 'RETURN a.bank' in statement:
+            seeds.append('TRANSFERRED_TO' in statement)
+            return [] if 'TRANSFERRED_TO' in statement else [{'row': ['1', 'ABC']}]   # no transfers anywhere
+        if 'AS nodes' in statement:
+            return [{'row': [[{'id': 'e', 'kind': 'Entity', 'label': 'Owner', 'dataset': 'HI-Large'},
+                              {'id': 'a', 'kind': 'Account', 'label': 'ABC', 'dataset': 'HI-Large'},
+                              {'id': 'b', 'kind': 'Bank', 'label': '1', 'dataset': 'HI-Large'}],
+                             [{'source': 'e', 'target': 'a', 'relation': 'OWNS'}, {'source': 'a', 'target': 'b', 'relation': 'HELD_AT'}]]}]
+        return []
+    monkeypatch.setattr(service, 'query', query)
+    result = service.preview('HI-Large')
+    assert seeds == [True, False]                                   # tried transfers first, then any account
+    assert {e['data'].get('relation') for e in result['elements']} >= {'OWNS', 'HELD_AT'}
+    assert result['seed'] == {'bank': '1', 'account': 'ABC'}
+
+    monkeypatch.setattr(service, 'query', lambda *a: [])
+    with pytest.raises(ValueError, match='not imported'):
+        service.preview('HI-Large')

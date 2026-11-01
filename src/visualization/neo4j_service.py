@@ -22,7 +22,7 @@ def query(statement, parameters=None):
     except urllib.error.HTTPError as error:
         raise ConnectionError('Neo4j rejected the connection; check the local database credentials and service logs.') from error
     except (urllib.error.URLError, TimeoutError) as error:
-        raise ConnectionError('Neo4j is offline or not ready. Open Docker Desktop, then run .venv/bin/python scripts/start_kg.py and reload the graph.') from error
+        raise ConnectionError('Neo4j is offline or not ready. Open Docker Desktop, then run `python scripts/start_kg.py` (or `python scripts/run_demo.py --neo4j`) and reload the graph.') from error
     if result['errors']:
         raise RuntimeError('Neo4j graph query failed')
     return result['results'][0]['data']
@@ -33,6 +33,8 @@ def preview(dataset):
         raise ValueError('Unknown dataset')
     manifest = json.loads((HOME/'verified.json').read_text())
     seed = query('MATCH (a:Account {dataset:$dataset})-[:TRANSFERRED_TO]->() RETURN a.bank, a.account LIMIT 1', {'dataset':dataset})
+    if not seed:   # ownership-only dataset (e.g. HI-Large in the demo bundle): any imported account will do
+        seed = query('MATCH (a:Account {dataset:$dataset}) RETURN a.bank, a.account LIMIT 1', {'dataset':dataset})
     if not seed:
         raise ValueError('Dataset is not imported')
     bank, account = seed[0]['row']

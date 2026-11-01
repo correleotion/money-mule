@@ -20,7 +20,7 @@ def export_catalog(database=DATABASE, destination=EXPORT):
     with connect(database) as db:
         def write(name, header, rows):
             count = 0
-            with (destination / name).open('w', newline='') as stream:
+            with (destination / name).open('w', newline='', encoding='utf-8') as stream:
                 writer = csv.writer(stream)
                 writer.writerow(header)
                 for row in rows:

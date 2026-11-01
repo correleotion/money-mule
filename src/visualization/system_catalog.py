@@ -16,10 +16,16 @@ VARIANTS = ['HI-Small', 'LI-Small', 'HI-Medium', 'LI-Medium', 'HI-Large', 'LI-La
 SMALL_WINDOW = {'observation_start':'2022-09-03 00:00:00', 'observation_end':'2022-09-06 23:59:59'}
 
 
+def read_only_uri(path):
+    """SQLite URI for a read-only open. Path.as_uri() percent-encodes spaces, '%', '#', '?' and writes Windows
+    drives as file:///C:/..., which a hand-built 'file:C:\\...' string does not do reliably."""
+    return Path(path).resolve().as_uri() + '?mode=ro'
+
+
 def connect(path=None):
     if not Path(path or DATABASE).exists():
         raise FileNotFoundError('System catalog index is not built yet')
-    db = sqlite3.connect(f'file:{path or DATABASE}?mode=ro', uri=True)
+    db = sqlite3.connect(read_only_uri(path or DATABASE), uri=True)
     db.row_factory = sqlite3.Row
     return db
 
@@ -337,3 +343,26 @@ def bank_layout_bytes(dataset, database=None):
         primary = [best[e][0] if e in best else -1 for e in entities]
     payload = np.asarray([len(banks), len(entities)] + counts + primary, dtype='<i4')
     return payload.tobytes()
+
+
+def catalog_preview(dataset, limit=20):
+    """Knowledge-graph preview from the local catalog; used when Neo4j is not available (e.g. demo bundle).
+
+    Same element format as the Neo4j preview: one seed account with its transfer neighbours (up to ``limit``
+    accounts), their owners (OWNS) and banks (HELD_AT) from the ownership index. The seed prefers an account that
+    has indexed transfers so the preview shows real TRANSFERRED_TO edges.
+    """
+    if dataset not in VARIANTS:
+        raise ValueError('Unknown dataset')
+    with connect() as db:
+        row = db.execute('SELECT fb, fa FROM transfers WHERE dataset=? LIMIT 1', [dataset]).fetchone() \
+            or db.execute('SELECT bank, account FROM accounts WHERE dataset=? LIMIT 1', [dataset]).fetchone()
+        if row is None:
+            raise ValueError('Dataset is not indexed')
+        bank, account = row[0], row[1]
+        totals = {kind: db.execute(f'SELECT count(*) FROM {table}').fetchone()[0]
+                  for kind, table in [('Account', 'accounts'), ('Entity', 'entities'), ('Bank', 'banks')]}
+    network = system_network(dataset, account, bank, limit)
+    return dict(elements=network['elements'], counts=totals, dataset=dataset, seed=dict(bank=bank, account=account),
+                browser_url=None, source='catalog',
+                scope='Preview from the local index (no Neo4j): one seed account, its transfer neighbours, owners and banks.')

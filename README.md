@@ -42,7 +42,7 @@ docs/         data dictionary, feature dictionary, labeling protocol,
               leakage controls, model card
 notebooks/    EDA, data-gate, error-analysis notebooks
 src/          data, labels, features, models, evaluation, visualization
-app/          Streamlit investigation dashboard
+app/          web/ = React investigation workspace (primary); the Streamlit apps are superseded
 tests/        leakage / split / label tests
 reports/      dataset gate, EDA memo, experiment results, final report
 slides/       final presentation
@@ -237,9 +237,50 @@ Thai consolidated tables and recommended next steps:
 
 ## Large results dashboard (local August reference)
 
+### Run the workspace on your own computer (demo bundle, no raw data)
+
+For teammates who only want to *see and use* the workspace. You need **Python 3.11+**, this repository on
+branch `ui/command-center`, and `aml-demo-bundle.zip` from whoever shared it. No raw data, Node, Docker or Neo4j.
+
+```sh
+git clone https://github.com/correleotion/money-mule.git && cd money-mule
+git switch ui/command-center
+# unzip aml-demo-bundle.zip at the repository root (data/ and app/ folders merge into the project)
+python scripts/run_demo.py        # Windows: py scripts/run_demo.py
+```
+
+The script creates `.venv-demo`, installs `deploy/requirements.txt` (first run, needs internet), starts the server
+and opens `http://127.0.0.1:8765`. Stop with Ctrl+C. Use `--port 8766` if the port is busy.
+
+What the demo contains: the complete ownership inventory (all accounts, owners, banks) and saved ranking scores
+of HI-Small, LI-Small and HI-Large, plus observation transfers of HI-Small and LI-Small. HI-Large transfers are not
+included, so HI-Large accounts open as ownership-only. Without Neo4j the home graph panel shows the same kind of preview
+from the local index (titled "ดัชนีในเครื่อง"). Scores are research ranking scores, not probabilities.
+
+**Optional: real Neo4j (Docker).** `python scripts/run_demo.py --neo4j` also imports the catalog into Neo4j and
+starts it (first run: several minutes, about 2.5 GB disk). It checks Docker first and, if Docker is missing, stopped
+or short of memory, prints the reason and carries on without Neo4j. Needs Docker Desktop with about 6 GB or more of
+memory (Windows/WSL2: set `memory=` in `%UserProfile%\.wslconfig`, then `wsl --shutdown`). The Neo4j panel title
+changes from "ดัชนีในเครื่อง" to "Neo4j" when it is running; Neo4j Browser is at `http://127.0.0.1:7474`.
+
+**Windows checklist.** Python 3.12 or 3.13 from python.org (tick "Add to PATH"; 3.11 is the minimum, very new
+releases may lack wheels), about 3 GB free disk (6 GB with Neo4j), internet on the first run, allow the firewall
+prompt for Python. Run from Git Bash, PowerShell or cmd with `py scripts/run_demo.py`. Not yet verified on a real
+Windows machine: please send the full console output if anything fails.
+
+**Do not rebuild the catalog from raw data on another machine.** Raw files alone are not enough:
+`system_catalog --build` also needs the saved HI-Small model outputs
+(`data/processed/tree_uncertainty/seed_averaged_scores.csv`, `HI-Small_validation_all_features_kg.csv`) and, for
+HI-Large, the prepared partitions in `data/interim/hi_large_experiment/`; without them the build stops. Use the
+bundle instead.
+
+**Maintainer: building the bundle** (needs the full catalog and a built frontend on your machine):
+`python scripts/make_demo_bundle.py` writes `data/processed/demo-bundle/aml-demo-bundle.zip` and prints its size and
+SHA-256. Share the zip outside git (it is too large for the repository) and send the checksum with it.
+
 ### React / Cytoscape investigation workspace
 
-An alternative to Streamlit lives in `app/web/`: a graph-first workspace with a
+The primary dashboard lives in `app/web/` (it replaces the two Streamlit apps, which are no longer used): a graph-first workspace with a
 searchable review queue, typed Entity/Account/Bank graph, node/edge inspector,
 draggable nodes, zoom/fit, layout and visibility controls, account refocusing,
 observation-window activity table, and JSON export. The home page inventories every Account, Entity and Bank in all locally available
@@ -304,8 +345,10 @@ September/Calendar scores are not substituted for August. Medium and LI-Large
 remain unavailable until their source files are provided and indexed.
 
 For frontend development, run `npm run dev` inside `app/web/` alongside the Python
-server; Vite proxies `/api` requests to port 8765. Existing Streamlit entry points
-below remain available.
+server; Vite proxies `/api` requests to port 8765. The Streamlit entry points
+below are superseded and kept only for history.
+
+> **Superseded 2026-11-01:** the two Streamlit pages described below are no longer used; use the React workspace above.
 
 Local dashboards now have Thai navigation, a shared light theme, summary cards,
 and searchable account selection. The investigation dashboard supports queue CSV
@@ -339,7 +382,7 @@ calendar extension is reported separately below; it does not re-score the B test
 
 Only the compact review ZIP is tracked, including CSV/NPZ scores, metrics and the unsigned
 40-attempt audit. Full raw transactions, interim caches and feature pickles stay ignored.
-To inspect results after cloning, from the repository root:
+(Superseded 2026-11-01: the Streamlit Large dashboard in this block is no longer used; the review ZIP and `reports/` files remain valid.) To inspect results after cloning, from the repository root:
 
 ```bash
 unzip -n data/processed/hi_large_experiment/hi_large_review_pack.zip -d data/processed/hi_large_experiment

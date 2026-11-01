@@ -22,6 +22,70 @@ and network features. This extends feature engineering; it is not a new
 target, an unsupervised-only project, or a requirement to use a GNN or graph
 database.
 
+## Dashboard decision (2026-11-01, user's instruction)
+
+**Use ONE dashboard: the React workspace** (`app/web/` + `src/visualization/investigation_server.py`, port 8765,
+branch `ui/command-center`). **The two older Streamlit dashboards are not used any more:**
+`app/streamlit_app.py` (Small validation) and `app/large_dashboard.py` (Large results). Do not run, extend,
+fix or demo them, and do not move new features into them. The files stay in the repo for history (not deleted
+unless the user asks); old notes below that mention them describe the past.
+- Run it: build `npm ci && npm run build` in `app/web`, build the catalog
+  (`python -m src.visualization.system_catalog --build`, needs raw data), then
+  `python -m src.visualization.investigation_server`. Teammates without raw data use the demo bundle:
+  `python scripts/make_demo_bundle.py` (maintainer) and `python scripts/run_demo.py` (everyone else);
+  see README "Run the workspace on your own computer".
+- **Friends on Windows use the demo bundle, not a rebuilt catalog.** `system_catalog --build` needs more than raw
+  data (HI-Small: `data/processed/tree_uncertainty/seed_averaged_scores.csv` + `HI-Small_validation_all_features_kg.csv`;
+  HI-Large: `data/interim/hi_large_experiment/` partitions), so it stops on a machine that only has raw files.
+  Optional Neo4j for them: `python scripts/run_demo.py --neo4j` (checks Docker: installed, running, >= 6 GB).
+  Windows is still untested; the two Windows risks found in review (SQLite file URIs, `.js` MIME type, CSV UTF-8) are fixed.
+- The disclaimer rule still applies to the workspace: keep the limitations text verbatim wherever scores are
+  shown (home disclaimer + About dialog) and never present a score as a probability or a confirmed mule.
+- Not yet ported from the old dashboards: SHAP explanations and the Large/Calendar result tabs. If a task needs
+  them, add them to the workspace rather than reviving Streamlit.
+
+## Teammate setup: why the dashboard would not run for them, and what they must do (2026-11-01)
+
+**The problem (verified in the code, not guessed).** git contains code only. The dashboard also needs three things
+that are gitignored and live only on the maintainer's machine:
+1. `data/processed/investigation_catalog/catalog.sqlite` (2.4 GB): **required**, every API call fails without it.
+2. `app/web/dist` (the built web app): **required**, needs Node + `npm run build`.
+3. Neo4j in Docker: **not required.** A teammate's assistant listed it as a blocker; that was wrong. Without Neo4j
+   the graph panel falls back to the local catalog (title "Knowledge Graph · ดัชนีในเครื่อง").
+Also: raw data alone is NOT enough to rebuild the catalog (`system_catalog --build` also reads
+`data/processed/tree_uncertainty/seed_averaged_scores.csv`, `HI-Small_validation_all_features_kg.csv` and, for HI-Large,
+`data/interim/hi_large_experiment/`; it stops without them), and `main` still has the OLD UI, so the teammate must use
+branch `ui/command-center`.
+
+**What was built to fix it:** `scripts/make_demo_bundle.py` (maintainer) makes `aml-demo-bundle.zip` (~270 MB: slim
+catalog with all ownership + saved scores of HI-Small / LI-Small / HI-Large and transfers of HI-Small / LI-Small only,
+plus the built frontend); `scripts/run_demo.py` (teammate) creates `.venv-demo`, installs `deploy/requirements.txt`,
+starts the server and opens the browser; `--neo4j` optionally starts Neo4j (checks Docker first); the catalog
+fallback for the graph panel; Windows fixes (SQLite file URI via `Path.as_uri()`, fixed `.js` MIME type, UTF-8 CSV).
+
+**What the teammate must do (Windows, in order):**
+1. Install Python 3.12 or 3.13 from python.org (tick "Add to PATH"; 3.11 is the minimum). Docker Desktop only if they
+   want real Neo4j (give it >= 6 GB memory: WSL2 `.wslconfig` `memory=`; ~2.5 GB disk extra).
+2. `git clone https://github.com/correleotion/money-mule.git`, `cd money-mule`, `git switch ui/command-center`
+   (already cloned: `git fetch` then `git switch ui/command-center` and `git pull`).
+3. Get `aml-demo-bundle.zip` from the maintainer (too large for git) and unzip it at the repository root so that
+   `data/` and `app/` merge into the project. Check its SHA-256 against the one the maintainer sends.
+4. `py scripts/run_demo.py` (add `--neo4j` for real Neo4j). First run installs packages and needs internet.
+5. Open http://127.0.0.1:8765 (the browser opens by itself; `--port 8766` if the port is busy; Ctrl+C stops it).
+6. If anything fails, send the **whole console output** to the maintainer.
+
+**What the maintainer must do:** share the zip outside git (Drive etc.) with its SHA-256 (printed by the script; the
+2026-11-01 build was `9efd8c3d48ad5ed99688d5920d632dc4250c76f75bbc2b1d84575ecf815fa71e`, rebuilding changes it);
+rebuild the bundle after changing the frontend (`cd app/web && npm run build`, then `python scripts/make_demo_bundle.py`)
+or the catalog; push the branch.
+
+**Status of testing (be honest about it):** verified on macOS with a clean-folder simulation of a teammate (no raw
+data, system Python, bundle unzipped): all APIs 200, UI renders, `--neo4j` imports 4,614,111 nodes / 9,976,168
+relationships in ~49 s, falls back automatically when Neo4j stops and recovers when it returns. **Never run on real
+Windows.** Known unknowns there: Python version (very new releases may lack wheels), firewall/antivirus prompts,
+Docker Desktop memory settings. The old public Cloudflare quick-tunnel link expired ("Tunnel not found"); a new one needs
+`! cloudflared tunnel --url http://127.0.0.1:8765` run by the user (the harness blocks the assistant from opening it).
+
 ## Source of truth for planning
 
 - `CONCEPT.md` — high-level concept explainer (original).
@@ -60,7 +124,7 @@ database.
   `src/features/network.py` owns both Account-to-Account network features
   and typed Entity/Bank Knowledge Graph features, with cutoff-safe graph
   construction.
-- `app/streamlit_app.py` — dashboard stub, already carries the required
+- `app/streamlit_app.py` — **SUPERSEDED (see "Dashboard decision"; not used)** dashboard stub, already carries the required
   limitations disclaimer text (`PLAN.md` Section 14) — keep that text
   verbatim wherever the dashboard surfaces a risk score.
 - `tests/` — data validation, labels/splits, transaction/graph/temporal
@@ -113,7 +177,7 @@ Quickstart.
   Python is externally managed / PEP 668 — do not `pip install` into
   system Python for this project).
 - Dependencies: `pyproject.toml` (pandas, numpy, scikit-learn, lightgbm,
-  networkx, shap, streamlit, pyyaml; dev: pytest).
+  networkx, shap, streamlit, pyyaml; dev: pytest). `streamlit` is only needed by the superseded Streamlit dashboards.
 - Kaggle CLI: installed in `.venv`, credentials at `~/.kaggle/kaggle.json`
   (already present on this machine).
 
@@ -798,7 +862,7 @@ status and next-session sections for active work.
     sit outside the top 100, mainly STACK (22/25) and CYCLE (13/15). SHAP's top feature is
     `recent_vs_earlier_window_change` (label-adjacent behavioral column). New:
     `src/models/e6_label_robustness.py`, `explain_and_errors.py`,
-    `src/visualization/dashboard_data.py`, a working `app/streamlit_app.py` (validation only;
+    `src/visualization/dashboard_data.py`, a working `app/streamlit_app.py` [now superseded, not used] (validation only;
     disclaimer kept verbatim), `reports/explain_and_robustness.md` and a filled
     `reports/final_report.md`. The test set was not touched again.
 
@@ -831,7 +895,7 @@ status and next-session sections for active work.
     - **Reproduced locally (outputs gitignored):** `python -m src.features.kg_tables` and
       `python -m src.models.tree_uncertainty` (about 4 min). Validation numbers match the
       teammate's reports (E3_RF AP 0.0965, hits@100 12). `tree_test_eval` was NOT run.
-      Dashboard: `.venv/Scripts/streamlit run app/streamlit_app.py`.
+      Dashboard: superseded (do not use) `streamlit run app/streamlit_app.py`; use the React workspace (see "Dashboard decision").
     - **Validation alert queue (E3 RF + SMOTE 2,250, 3-seed average; 82,412 accounts, 52
       positives).** Top 20 contains 8 positives (ranks 4, 5, 6, 7, 9, 11, 13, 18). Capacity:
       K=25 -> 8 found (precision 32%, recall 15%); 50 -> 12 (24%, 23%); 100 -> 12; 250 -> 12;
@@ -1242,7 +1306,7 @@ status and next-session sections for active work.
     - **Team decision pending** (message drafted, see "Large test plan: team
       decision pending" below). Nothing about the Large test was run.
 
-52. **Small dashboard review and ideas for friends/teammates (2026-10-29,
+52. [The Streamlit app reviewed here is superseded 2026-11-01.] **Small dashboard review and ideas for friends/teammates (2026-10-29,
     nothing implemented, nothing committed).** `app/streamlit_app.py` (Small,
     validation only) was run locally and its top-10 queue read back from
     `dashboard_data.alert_queue()`.
@@ -1264,9 +1328,8 @@ status and next-session sections for active work.
       happens after the cutoff (e.g. rank 6 forwards on Sep 8), which the model
       cannot see. About 1,657 sparse normal accounts vs 3 sparse positives in
       validation, so 2-3 transactions cannot separate them.
-    - **Dashboard to-do:** (a) add `hide_index=True` at
-      `app/streamlit_app.py:67` to remove the pandas index next to `rank`
-      (cosmetic, one line). (b) A "low data" flag is NOT a to-do: the user
+    - **Dashboard to-do:** (a) OBSOLETE (the Streamlit app is superseded):
+      `hide_index=True` at `app/streamlit_app.py:67`. (b) A "low data" flag is NOT a to-do: the user
       rejected it as a band-aid (item 43); the counts are already shown.
     - **Fix options for sparse false positives** (tried: class weight 5, partly
       helps, items 44; masking 11 columns, worse, item 45). Not yet tried, in
@@ -1392,7 +1455,8 @@ python -m src.models.tree_ablation --stage ablation   # E2/E3/E4a/E4b/E5 (~10 mi
 python -m src.models.tree_ablation --stage tuning     # hyperparameter grid
 python -m src.models.e6_label_robustness    # Option A labels (~6 min)
 python -m src.models.explain_and_errors     # error analysis, SHAP, label shuffle (~4 min)
-streamlit run app/streamlit_app.py          # dashboard, validation snapshot only
+# streamlit run app/streamlit_app.py       # SUPERSEDED, do not use
+python -m src.visualization.investigation_server   # primary dashboard: React workspace on http://127.0.0.1:8765
 python -m src.models.tree_test_eval         # ONE-SHOT test scoring; already used, do not rerun
 ```
 
@@ -1733,6 +1797,8 @@ ZIP with `python -m src.evaluation.hi_large_review`. No test evaluation or retun
 
 ## Team sync and dashboard (2026-10-20)
 
+> **Superseded 2026-11-01:** `app/large_dashboard.py` and the Streamlit tunnel described here are no longer used (see "Dashboard decision"). The team-sync facts below stay valid as history.
+
 User explicitly authorized pull, commit and push this turn, overriding the earlier
 no-commit agreement for this handoff. Pulled six team commits through 6e7f6b9.
 Keep the team's reports/hi_large_experiment.md (September, 209 positives, six sparse
@@ -1913,6 +1979,8 @@ output/ remain the user's pre-existing changes. No automatic commit/push.
 
 ## Local dashboard usability and Large code tests (2026-10-29)
 
+> **Superseded 2026-11-01:** the Streamlit usability work below is no longer used (see "Dashboard decision"). The Large code-test results stay valid.
+
 The user requested two tasks: improve the localhost dashboard's usability and
 run Large tests. They explicitly clarified that "test" means the code test suite,
 not a new held-out model evaluation.
@@ -1962,6 +2030,8 @@ remains sealed and November test remains reserved. No commit or push performed.
 
 ## Typed KG explorer for advisor review (2026-10-30)
 
+> **Superseded 2026-11-01:** this Streamlit KG explorer is replaced by the React workspace (Neo4j graph, 3D bank-centred node view). Kept as history.
+
 The user requested a clearly visible KG in the localhost UI. Replaced the
 Account-only static network image in `app/streamlit_app.py`'s เครือข่ายบัญชี
 page with an offline interactive SVG/HTML explorer, implemented in
@@ -2000,7 +2070,7 @@ validation**, not Large. The Large dashboard still displays experiment results.
 
 ## React + Cytoscape workspace prototype (2026-10-30)
 
-User explicitly requested trying React + Cytoscape as an alternative to Streamlit.
+User explicitly requested trying React + Cytoscape as an alternative to Streamlit; since 2026-11-01 it is the only dashboard in use.
 New frontend: `app/web/` (React, Cytoscape.js, Lucide icons, Vite; npm lockfile).
 New read-only API/static server: `src/visualization/investigation_server.py`,
 Python standard-library HTTP server bound to 127.0.0.1:8765. Run from repo root:
@@ -2221,3 +2291,186 @@ HI-Small-only React notes above.
   commits. Preserve them while integrating this change. Data, credentials,
   generated database stores, dependencies and deployment bundle remain ignored.
   Homelab deployment is still blocked; no new held-out evaluation performed.
+
+### Small sparse diagnosis continuation (2026-10-30)
+
+- User asked for analysis through possible remedies, not dashboard label filtering.
+  New report: reports/small_sparse_review_2026-10-30.md with7-case features,
+  ensemble SHAP, seed scores, population/metrics and provenance in sibling folder.
+  Repro CLI: python -m src.evaluation.small_sparse_review --output-dir <newdir>.
+- Read/refit only train and validation. Current local CSVs have the known Mac
+  MD5s fbb3b496... / facc5a1d..., NOT team reference1c3277f2.../93c3222a...;
+  train-fitted preprocessing reproduces local frozen NPZ within1.4e-14. Refit
+  seeds42/43/44 ensemble reproduces the actual dashboard scores within1.67e-16.
+- Current local baseline AP.097295/hits10012/FP88/sparseFP56/sparseTP3. Do NOT
+  mix this with the older controlled-experiment baseline AP.096537/sparseFP57.
+  Both can be internally consistent; source fingerprint differences alone do
+  not establish the entire cause of score differences.
+- Sparse positives in local validation:801DAF060(rank36),8027EC510(rank6),
+  811BD8570(rank18). They and the three reviewed FP all have ACH1,new-rate1,
+  pass-through0,holding-time missing and out-before-in in the observation window.
+  So excluding sparse / requiring observed in-before-out harms known positives.
+- Sum of three gap-feature ensemble SHAP contributions: FP1/2/3 +.0527/.1503/
+  .0955; sparse TP801DAF060/8027EC510/811BD8570 -.0060/+.0296/+.0227.
+  Hypothesis: test gap-only reliability representation before repeating an
+  eleven-feature mask. Alternative: new cutoff-safe neighbor/2-hop evidence.
+  SHAP describes the model, not causal proof; no remedy candidate was fitted.
+- Train-2 labelSep7 is after validation cutoffSep6. Do not recommend it as a
+  causal forecast fix at the same cutoff; new time design/history is needed.
+- At fixed K100, reducing totalFP requires hits>12. Reducing sparseFP alone
+  with12hits is a composition change. Preserve/report sparseTP3/3; sample3 is
+  too small to claim reliable subgroup generalization. Old Test remains used
+  and was not accessed or scored again. New temporal-evidence tests3 passed.
+- Main artifacts/config/scores unchanged; this continuation has not been pushed.
+
+## CLOSED HANDOFF — sparse false positives (closed 2026-10-30 at the user's request)
+
+**Status: CLOSED, documented as a limitation. Do not start new sparse-FP experiments unless the user reopens it.**
+Closure follows the teammate's original work: `reports/rf_sparse_balance.md` (class weight 5 lowers sparse FP
+57 -> 50, AP unchanged, full success rule not met) and `reports/rf_sparse_features.md` (masking rejected).
+**Reference baseline = the teammate's controlled runs: AP 0.0965, hits@100 12, sparse FP 57.** The local
+re-runs on this Mac (AP 0.0973, sparse FP 56, from Oct 12 feature files whose MD5 differ from the reference)
+and the 7 extra experiments on branch `exp/neighbor-features` are supplementary, comparable only to each other,
+and must not be mixed with the controlled-run numbers. Summary: `reports/sparse_fp_limitation.md`.
+The original handoff below is kept for history.
+
+## (History) ACTIVE HANDOFF — unresolved sparse false positives (2026-10-30)
+
+ผู้ใช้ขอให้บันทึกปัญหาไว้ให้อีก agent ทำต่อ เป้าหมายคือแก้คุณภาพการจัดอันดับ
+ของโมเดลจริง ไม่ใช่ซ่อน label0 บน dashboard หรือเพิ่มเพียงคำเตือนข้อมูลน้อย
+**ยังไม่มีวิธีแก้ที่ผ่านการยืนยัน และห้ามรับประกันว่าแก้ได้เด็ดขาด**
+
+### ปัญหาและ baseline ที่ต้องใช้ให้ถูกชุด
+
+- HI-Small: บัญชี805D13150 /809EC36F0 /80FDBF100 เป็น proxy label0
+  แต่ได้อันดับ1/2/3 มีเพียง3/2/2 external transactions ใน observation window
+- Local validationปัจจุบันมี82,412บัญชี/52positives; Top100ได้12positives
+  และ88false positives โดย56เป็น sparseFP; sparseTPทั้ง3อยู่ในTop100
+  (sparse<=3 external incoming+outgoing transactions)
+- รายงาน controlled experiments เดิมใช้ sparseFP57/AP0.096537 แต่ local
+  dashboardใช้56/AP0.097295 ต้อง freeze hashes/reference ก่อนเทียบ candidate
+  ดู reports/small_md5_check.md และ metadataของ diagnosis ห้ามปนผลสองชุด
+- 3 sparseTP:8027EC510(rank6),811BD8570(rank18),801DAF060(rank36)
+  ลักษณะร่วมกับ3FPคือ ACH100%,new-counterparty100%,pass-through0,
+  holding time missing และเงินออกก่อนเงินเข้าใน window จึงห้ามตัดกลุ่มนี้ทิ้ง
+
+### หลักฐานที่ทำแล้ว / สิ่งที่ยังเป็น hypothesis
+
+- Refitted frozen RF+SMOTE2250 seeds42/43/44 เพื่ออธิบายเท่านั้น คะแนน
+  ensembleตรงกับหน้าเว็บทั้ง82,412บัญชีภายใน1.67e-16; ตรวจ preprocessing
+  parity,ledger counts และSHAP additivityแล้ว
+- Gap(mean/median/min inter-arrival) มีผลรวมSHAPของ3FP +.0527/+.1503/+.0955
+  แต่3 sparseTPอยู่ระหว่าง-.0060ถึง+.0296 เป็นเหตุให้ควรแยกทดลอง reliability
+  ของgap ไม่ใช่หลักฐานเชิงสาเหตุว่าลบgapแล้วจะดีขึ้น
+- ข้อมูลต่อบัญชีน้อยและ trainมีเพียง45positives(7 sparse) เป็นข้อจำกัด
+  แต่ยังไม่ได้แยกพิสูจน์ causal contribution ของแต่ละปัจจัยหรือSMOTE
+- โมเดลทำนาย labelของวันที่8ก.ย.จาก observation3–6ก.ย.; พฤติกรรมส่งต่อ
+  หลังcutoffจึงยังไม่ปรากฏในfeaturesโดยตั้งใจ ไม่ใช่เหตุให้ใส่อนาคตเข้าโมเดล
+
+### วิธีที่ลองแล้ว อย่าทำซ้ำแล้วอ้างว่าเป็นวิธีใหม่
+
+- Same-RF class weight5: sparseFP57→50 แต่hits12/totalFP88เท่าเดิม
+  APไม่ได้ดีขึ้นอย่างมีหลักฐาน เป็นผลบางส่วน ไม่ใช่แก้false alarmsทั้งหมด
+- Mask11features: sparseFP79,hits11,sparseTP2/3; mask+indicator:
+  sparseFP81,hits10,sparseTP2/3 ปฏิเสธทั้งคู่
+- รายงาน: reports/rf_sparse_balance.md, reports/rf_sparse_features.md
+- Entity/Bank KG features เคยมีablationแล้ว incremental gainยังไม่ชัด
+  การเพิ่มNeo4jหรือเปลี่ยนเป็นGNNอย่างเดียวไม่ได้รับประกันว่าคะแนนดีขึ้น
+
+### แนวทางทำต่อที่เสนอ ยังไม่ได้รัน candidate
+
+1. ตรวจ/freeze input family และทำ baseline reproduction ก่อน เลือกว่าจะใช้
+   referenceของทีม หรือlocal supplementary run แยกกันอย่างชัดเจน
+2. เริ่มการทดลองแคบ: reliabilityของgapสามคอลัมน์เท่านั้น เช่น shrinkใน
+   log-spaceเข้าหา train-derived prior ตามจำนวนgap โดยคง ACH/recency/
+   new-counterpartyและบัญชีทุกตัวไว้ กำหนดสูตร/strengthก่อนดูผล ไม่ไล่จูน
+   validationเดิมจนผ่าน นี่เป็นการเปลี่ยนrepresentation ไม่ใช่ข้อมูลใหม่
+3. ทางเพิ่มข้อมูลใหม่: cutoff-safe neighbor activity และtime-respecting
+   2-hop context ที่ยังไม่มีใน6Account graph features ห้ามใช้labelsของคู่ค้า
+   Patterns,typology,Is Launderingหรือธุรกรรมหลังcutoff; ทำE5 ablation
+   สำหรับfeatureที่ใกล้กฎlabelด้วย
+4. เพิ่มpositiveจริงจากอดีตหลายsnapshot/เพิ่มประวัติรายบัญชีได้ แต่ต้อง
+   training label end<=validation scoring cutoff; นับunique accountsด้วย
+   **Train-2เดิม label7ก.ย.อยู่หลังcutoff6ก.ย. จึงมีlook-ahead**
+   ถ้าจะใช้ต้องจัดtime designใหม่ ไม่ใช่พิสูจน์ผลที่cutoffเดิม
+
+### เกณฑ์วัดและขอบเขตงาน
+
+- เป้าหมายลดtotalFPที่งบ100ต้องhits>12; sparseFPลดแต่hits12เท่าเดิม
+  คือสลับองค์ประกอบFP ต้องรายงานแยก ไม่เรียกว่าแก้ปัญหาสำเร็จ
+- รักษา/รายงาน sparseTP3/3 ควบคู่กับ AP,hits@25/50/100,totalFP,sparseFP
+  ทุกseedและensemble; sample3ไม่พอรับรองsubgroup recallในข้อมูลใหม่
+- ใช้ paired bootstrap/per-seed evidence ตามกติกาเดิม และระบุข้อจำกัด
+  training/selection/network/time dependence ของ conditional bootstrap
+- Validationเดิมถูกใช้หลายรอบแล้ว ต้องแยก exploratory gain จากการยืนยัน
+  ด้วยช่วงเวลาใหม่ ห้ามนำSmallTestที่เคยใช้แล้วกลับมาจูนหรือscoreซ้ำ
+- ห้ามเรียงคิวด้วยproxy_label,กรองlabel0ทิ้ง,ตัด sparseทั้งหมด หรือใช้
+  threshold/calibrationอย่างเดียวแล้วอ้างว่าเรียนรู้การจัดอันดับดีขึ้น
+- รอบนี้ไม่มีcandidateแก้ปัญหาใหม่ ไม่มีการเปลี่ยนโมเดลหลัก/config/คะแนน
+  ไม่ได้เปิดหรือscoreTest และยังไม่ได้pushงานdiagnosisต่อเนื่องนี้
+
+### ไฟล์รับงานต่อ
+
+- อ่านก่อน: reports/small_sparse_review_2026-10-30.md
+- หลักฐาน7cases/469SHAP rows/seed scores/metrics/hashes:
+  reports/small_sparse_review_2026-10-30/
+- รูป: reports/figures/small_sparse_gap_shap_2026-10-30.png
+- ทำซ้ำ diagnosis: src/evaluation/small_sparse_review.py
+  `MPLCONFIGDIR=/tmp/money-mule-mpl .venv/bin/python -m src.evaluation.small_sparse_review --output-dir data/processed/small_sparse_review_repeat`
+  ต้องใช้output directoryใหม่; คำสั่งนี้refitโมเดลเดิม ไม่ได้ทดลองวิธีแก้
+- Tests: tests/test_small_sparse_review.py —3passed; real-data reproduction
+  และadditivityผ่านแล้ว ไฟล์diagnosis/report/testsยังอยู่local/uncommitted
+
+## Sparse-FP experiments on branch `exp/neighbor-features` (2026-10-30)
+
+Follow-up to the ACTIVE HANDOFF above. Work is isolated on the branch (`main` stays at
+`00ef0c1`; nothing committed yet). Full tables and reasoning: `reports/sparse_fp_limitation.md`.
+All runs: HI-Small validation only, Small test not loaded, designs and criteria fixed in
+`docs/*_design.md` before results, outputs in separate `data/processed/rf_*` folders.
+Baseline here is the local reproduction (AP 0.0973, hits@100 12, sparse FP 56, sparse TP 3);
+do not mix it with the controlled-run baseline (0.0965 / 57).
+
+| Experiment (module) | Result |
+|---|---|
+| Shrink 3 gap columns, k=5 (`rf_sparse_features --config configs/rf_sparse_gap.yml`) | AP 0.0654, sparse FP 73: worse |
+| One-hop neighbor features, 5 and 4 columns (`rf_neighbor`) | AP 0.107/0.109, intervals cross 0, not every seed; sparse FP 62/54 |
+| SMOTE target 900/450/135 (`rf_smote_level`) | AP up, intervals cross 0; sparse FP rose (64/63/66): multiplier is not the main cause |
+| LightGBM binary / lambdarank (`rf_ranking`) | sparse FP 37/44 but hits 10/11 and AP lower: composition shift |
+| Time-respecting 2-hop, `hop2` / `hop3` (`rf_two_hop`) | hop2 no gain; hop3 AP 0.1367 (+0.0394 [+0.0037, +0.0746], all seeds) but sparse FP 64 |
+
+- **No arm met all pre-registered criteria.** Sparse positives (3) stay found; ranks 1-3
+  false positives stay in the top 7 in every arm.
+- **hop3 signal is narrow and label-adjacent:** `timed_reciprocal_partners` > 0 for 8/52
+  positives (overlapping typologies/BIPARTITE) vs 0.8% of negatives, all already in the Top
+  100 (same 12 hits; they moved up). The 40 missed positives (STACK 23, pure CYCLE 15) do
+  not move. Report only with and without that column; do not claim a new capability.
+- **Why Small cannot add real positives:** data starts Sep 1 and train label Sep 6 is the
+  latest day not after validation's cutoff, so any extra snapshot has look-ahead. A longer
+  window or Large reruns were judged infeasible on this machine (13 GiB disk, 16 GB RAM).
+- **Large Calendar is supporting evidence only:** 4 train snapshots cut sparse FP@100 32 ->
+  12 and raised hits 27 -> 34, but total FP fell only 73 -> 66 (composition shift) and
+  training population, SMOTE multiplier (x10.5 vs x2.7) and calendar coverage changed
+  together. Confirmation needs a new pre-registered period.
+- **Decision (agreed with the user):** document as a limitation, not fixed. Untried: longer
+  observation window, more history with a no-look-ahead time design.
+- **Working-tree notes:** `src/models/rf_sparse_features.py` is the only existing file
+  edited (added the `gap_shrunk` variant; undo with `git checkout main -- <file>`). The
+  user commits themselves; no Co-Authored-By line (their rule), despite the harness hint.
+
+## UI redesign on branch `ui/command-center` (2026-10-30, not committed)
+
+Dark command-center theme for the whole React app (`app/web/src/style.css`, `theme.js`), glowing Cytoscape
+graphs with animated transfer edges, hero home page. "โหนดทั้งหมดในระบบ" (`AllNodesCanvas.jsx`) is now a 3D
+WebGL view you can rotate on X/Y/Z (drag = X/Y, Shift+drag = Z, Alt+drag = pan, sliders, presets).
+- **Layout (option 1, bank-centred):** each bank is a clump; its accounts fill the clump (real membership),
+  the bank node is the centre, an entity sits in a shell around its *primary* bank (the bank holding most of
+  its accounts; 32-38% of entities hold accounts at several banks, so one placement per entity). Datasets are
+  separate balls along X. Where a clump sits inside its ball is a stable pseudo-random position, NOT graph
+  structure. Colour = node type only (blue Account, violet Entity, green Bank), never risk.
+- **Feed:** `GET /api/layout?dataset=` (binary int32, `bank_layout_bytes` in `system_catalog.py`). Account
+  ordinals are ordered by (bank, account), so accounts of bank k are one contiguous run; payload =
+  accounts per bank + primary bank per entity (0.8 / 1.0 / 3.1 MB). Verified: 0 mismatches in 360 random
+  accounts and 360 entities across HI-Small, LI-Small, HI-Large; counts reconcile to catalog totals.
+- Tests: `tests/test_bank_layout.py`, `app/web/src/allNodeLayout.test.js` (7). Restart the server after pulling
+  (`python -m src.visualization.investigation_server`) and `npm run build` in `app/web`; `dist` is gitignored.
+- Not verified: mobile, Shift/Alt drag, auto-spin on weak GPUs (off by default).

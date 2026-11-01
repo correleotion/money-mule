@@ -16,7 +16,10 @@ from src.visualization.neo4j_service import query
 
 HOME = ROOT / 'data/processed/neo4j'
 IMAGE = 'neo4j:5.26-community@sha256:249a1ec6e3c52d82101a5ed33d6ed2b5ed5b0017b21a28c0bfebc335e87fb177'
-NAME = 'money-mule-kg'
+# Defaults are the normal setup. The overrides let a second, isolated copy run next to an existing one (testing).
+NAME = os.environ.get('KG_CONTAINER', 'money-mule-kg')
+HTTP_PORT = os.environ.get('KG_HTTP_PORT', '7474')
+BOLT_PORT = os.environ.get('KG_BOLT_PORT', '7687')
 
 
 def run(*args):
@@ -54,7 +57,7 @@ def main():
         run('docker','start',NAME)
     else:
         run('docker','run','-d','--name',NAME,'--restart=unless-stopped','--memory=4g',
-            '--publish','127.0.0.1:7474:7474','--publish','127.0.0.1:7687:7687',
+            '--publish',f'127.0.0.1:{HTTP_PORT}:7474','--publish',f'127.0.0.1:{BOLT_PORT}:7687',
             '--env-file',str(connection),'-e','NEO4J_server_memory_heap_initial__size=512m',
             '-e','NEO4J_server_memory_heap_max__size=1G','-e','NEO4J_server_memory_pagecache_size=1G',
             '-e','NEO4J_dbms_security_allow__csv__import__from__file__urls=false',
@@ -86,7 +89,7 @@ def main():
         checks[relation] = count
     (HOME/'verified.json').write_text(json.dumps(checks,indent=2))
     print(json.dumps(checks,indent=2))
-    print('KG ready: http://127.0.0.1:7474/browser/ ; local credentials: data/processed/neo4j/connection.env')
+    print(f'KG ready: http://127.0.0.1:{HTTP_PORT}/browser/ ; local credentials: data/processed/neo4j/connection.env')
 
 
 if __name__ == '__main__':
