@@ -1,0 +1,37 @@
+{
+  "scope": "Post-hoc diagnosis only; train and validation; no Test inputs or candidate tuning",
+  "provenance": {
+    "train": {
+      "md5": "fbb3b49633aa5bc66d4d714de28922a6",
+      "matches_reference": false,
+      "npz_sha256": "b5609d8dfda3bc802ecda1e0dd26146310c08abb7ca1d0098ffd7765d6fc617b"
+    },
+    "validation": {
+      "md5": "facc5a1da8d382fc638549c7b8791efd",
+      "matches_reference": false,
+      "npz_sha256": "479d045a7cae0f66c593aeaa2de981e8a3b70a79b9a15bf93f1e46b691884806"
+    }
+  },
+  "raw_csv_reproduces_npz": true,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "stored_ensemble_max_abs_difference": 1.6653345369377348e-16,
+  "explains_stored_queue": true,
+  "mean_shap_base": 0.015671913006263263,
+  "lookalike_group": {
+    "accounts": 27,
+    "positives": 3
+  },
+  "test_evaluated": false,
+  "versions": {
+    "numpy": "2.5.2",
+    "pandas": "3.0.5",
+    "shap": "0.52.0",
+    "scikit-learn": "1.9.0",
+    "imbalanced-learn": "0.14.2"
+  },
+  "stored_scores_sha256": "a4f92f6ca1c1478e3d26871b68c0f5d054399b8b5d68f7f09869a242ab455df6"
+}

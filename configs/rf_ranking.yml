@@ -1,0 +1,17 @@
+# Experiment branch: ranking objective, validation only. Design in docs/ranking_objective_design.md.
+feature_set: transaction_temporal_behavior
+random_forest: {n_estimators: 300, min_samples_leaf: 5, max_features: sqrt}
+lightgbm: {n_estimators: 300, learning_rate: 0.05, num_leaves: 15, min_child_samples: 20,
+           subsample: 0.8, subsample_freq: 1, colsample_bytree: 0.8}
+seeds: [42, 43, 44]
+smote_target_positive_count: 2250
+smote_k_neighbors: 5
+lgbm_binary_positive_weight: 50
+rank_groups: 15
+rank_truncation_level: 100
+sparse_max_transactions: 3
+capacity_k_values: [25, 50, 100]
+bootstrap_repeats: 500
+bootstrap_seed: 42
+reference_sparse_false_positives_at_100: 57
+minimum_hits_at_100: 12

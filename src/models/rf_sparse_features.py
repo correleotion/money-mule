@@ -24,10 +24,24 @@ MASK_COLUMNS = [c for c in FEATURE_SETS['transaction_temporal_behavior']
                 if c.startswith('format_share_')] + [
                     'new_counterparty_rate', 'mean_inter_arrival',
                     'median_inter_arrival', 'min_inter_arrival']
-VARIANTS = ('original', 'masked', 'masked_indicator')
+GAP_COLUMNS = ['mean_inter_arrival', 'median_inter_arrival', 'min_inter_arrival']
+VARIANTS = ('original', 'masked', 'masked_indicator', 'gap_shrunk')
+GAP_PRIOR_STRENGTH = 5  # fixed before any result; not tuned
 
 
-def reliability_features(table, counts, variant, threshold=3):
+def shrink_gaps(values, counts, prior):
+    """Shrink log1p gaps toward the train prior by evidence n = transactions - 1."""
+    n = np.clip(np.asarray(counts, dtype=float) - 1, 0, None)
+    for column in GAP_COLUMNS:
+        logged = np.log1p(values[column].to_numpy(dtype=float))
+        observed = np.where(np.isfinite(logged), logged, 0.)
+        n_valid = np.where(np.isfinite(logged), n, 0.)
+        values[column] = ((n_valid * observed + GAP_PRIOR_STRENGTH * prior[column])
+                          / (n_valid + GAP_PRIOR_STRENGTH))
+    return values
+
+
+def reliability_features(table, counts, variant, threshold=3, prior=None):
     """Copy observation-only features; never remove rows or use labels/IDs."""
     if variant not in VARIANTS:
         raise ValueError('Unknown reliability variant')
@@ -39,7 +53,9 @@ def reliability_features(table, counts, variant, threshold=3):
     if np.isinf(values.to_numpy(dtype=float)).any():
         raise ValueError('Infinite feature values')
     sparse = counts <= threshold
-    if variant != 'original':
+    if variant == 'gap_shrunk':
+        return shrink_gaps(values, counts, prior)
+    if variant in ('masked', 'masked_indicator'):
         values.loc[sparse, MASK_COLUMNS] = np.nan
     if variant == 'masked_indicator':
         values['sparse_account_indicator'] = sparse.astype(float)
@@ -48,7 +64,11 @@ def reliability_features(table, counts, variant, threshold=3):
 
 def prepare_variant(tables, counts, variant, threshold=3):
     """Fit medians/scaling on train; validation contributes no fitted statistics."""
-    values = {s: reliability_features(tables[s], counts[s], variant, threshold)
+    prior = None
+    if variant == 'gap_shrunk':  # train-only prior; validation contributes nothing
+        prior = {c: float(np.nanmedian(np.log1p(pd.to_numeric(tables['train'][c]))))
+                 for c in GAP_COLUMNS}
+    values = {s: reliability_features(tables[s], counts[s], variant, threshold, prior)
               for s in ('train', 'validation')}
     pipeline = make_pipeline(SimpleImputer(strategy='median', keep_empty_features=True),
                              StandardScaler())
@@ -63,8 +83,9 @@ def run(config_path, input_dir, output_dir):
     config = yaml.safe_load(Path(config_path).read_text(encoding='utf-8'))
     if config['feature_set'] != 'transaction_temporal_behavior':
         raise ValueError('This experiment requires E3 features')
-    if config['variants'] != list(VARIANTS) or 100 not in config['capacity_k_values']:
-        raise ValueError('Expected original and two predeclared feature variants, K=100')
+    if (config['variants'][0] != 'original' or not set(config['variants']) <= set(VARIANTS)
+            or 100 not in config['capacity_k_values']):
+        raise ValueError('Expected original first, predeclared variants only, K=100')
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
     inputs, tables, counts, hashes = {}, {}, {}, {}
