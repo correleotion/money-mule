@@ -1,0 +1,140 @@
+{
+  "variant": "HI-Large",
+  "mode": "experiment",
+  "snapshots": {
+    "train": {
+      "observation_start": "2022-09-01 00:00:00",
+      "observation_end": "2022-09-04 23:59:59",
+      "embargo_date": "2022-09-05",
+      "label_start": "2022-09-06 00:00:00",
+      "label_end": "2022-09-06 23:59:59"
+    },
+    "validation": {
+      "observation_start": "2022-09-03 00:00:00",
+      "observation_end": "2022-09-06 23:59:59",
+      "embargo_date": "2022-09-07",
+      "label_start": "2022-09-08 00:00:00",
+      "label_end": "2022-09-08 23:59:59"
+    }
+  },
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "rf": {
+    "random_forest": {
+      "n_estimators": 300,
+      "min_samples_leaf": 5,
+      "max_features": "sqrt"
+    }
+  },
+  "target_positives": 2250,
+  "k_neighbors": 5,
+  "bootstrap_repeats": 500,
+  "capacity_k": [
+    25,
+    50,
+    100
+  ],
+  "sparse_threshold": 3,
+  "feature_names": [
+    "inbound_txn_count",
+    "inbound_total",
+    "inbound_mean",
+    "inbound_median",
+    "inbound_max",
+    "inbound_std",
+    "inbound_p25",
+    "inbound_p75",
+    "inbound_p90",
+    "outbound_txn_count",
+    "outbound_total",
+    "outbound_mean",
+    "outbound_median",
+    "outbound_max",
+    "outbound_std",
+    "outbound_p25",
+    "outbound_p75",
+    "outbound_p90",
+    "net_flow",
+    "abs_total_flow",
+    "in_out_amount_ratio",
+    "format_share_ach",
+    "format_share_cheque",
+    "format_share_cash",
+    "format_share_credit_card",
+    "format_share_wire",
+    "format_share_bitcoin",
+    "format_share_reinvestment",
+    "currency_count",
+    "cross_currency_share",
+    "rounded_amount_share",
+    "amount_concentration",
+    "self_transfer_count",
+    "txn_per_hour",
+    "txn_per_day",
+    "max_txn_10min",
+    "max_txn_1h",
+    "max_txn_24h",
+    "mean_inter_arrival",
+    "median_inter_arrival",
+    "min_inter_arrival",
+    "burstiness",
+    "active_hours_share",
+    "active_days_share",
+    "night_share",
+    "weekend_share",
+    "recency_inbound",
+    "recency_outbound",
+    "time_of_day_entropy",
+    "recent_vs_earlier_window_change",
+    "inflow_outflow_ratio",
+    "pass_through_ratio",
+    "holding_time_median",
+    "holding_time_p25",
+    "holding_time_p75",
+    "holding_time_p90",
+    "forwarded_within_10min",
+    "forwarded_within_1h",
+    "forwarded_within_24h",
+    "retained_amount_share",
+    "fan_in_to_fan_out_indicator",
+    "balance_proxy_volatility",
+    "new_counterparty_rate",
+    "counterparty_churn",
+    "dormancy_to_burst_indicator",
+    "near_equal_split_indicator",
+    "consolidation_indicator"
+  ],
+  "test_evaluated": false,
+  "positive_rule": "Option E (B without self transfers)",
+  "date_alignment": "Same September calendar windows; Large begins in August",
+  "versions": {
+    "sklearn": "1.9.1",
+    "imblearn": "0.14.2",
+    "numpy": "2.5.4"
+  },
+  "inputs": {
+    "HI-Large_Trans.csv": {
+      "bytes": 17052760651,
+      "sha256": "d13635e297c64673826217631fb88d635c4f506052e1bde833895eda2a65c3f2"
+    },
+    "HI-Large_Patterns.txt": {
+      "bytes": 13994808,
+      "sha256": "fbe0425b5fc48a6cb27d93d5efeca25df3c9a79a6f4e2b450b43c7dc8b19b203"
+    }
+  },
+  "raw_rows": 179702229,
+  "raw_accounts": 2099541,
+  "ambiguous_accounts": 16496,
+  "attempts": 16467,
+  "status": "experiment_complete",
+  "review_top_0_1_percent_k": 298,
+  "notes": [
+    "Exploratory validation only; no test scoring",
+    "Cross-dataset differences confound population, prevalence, calendar phase and size",
+    "Not a completed Large human audit or a causal training-size experiment",
+    "Within-Large bootstrap conditions on frozen scores; unadjusted exploratory comparisons"
+  ]
+}
