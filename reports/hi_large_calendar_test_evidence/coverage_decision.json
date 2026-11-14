@@ -1,0 +1,21 @@
+{
+  "authorized_date_bangkok": "2026-11-15",
+  "recorded_at_utc": "2026-11-14T17:05:21.768026+00:00",
+  "authorization": "User explicitly selected: ประเมินต่อและเปิดเผยข้อจำกัด (แนะนำ)",
+  "proceed_on_retained_cohort": true,
+  "protocol_sha256": "28e928b1f18c1b2b2bc27aeca9b5c5660ed3017d74f82f158ea27fedc2a50cf1",
+  "runner_before_sha256": "351ef781b6b935bba867114ad3d88912f0d9d61a1b048d8a0c3afacc1e48aeb9",
+  "runner_after_sha256": "51f19435630d108849613a89c1865f1173d2ab07753ac16a9d5374c5f790d254",
+  "amendment_sha256": "9a2c1ffa9530ef34d0cd9256f7840eca5c8a9b2dbb5b85594ee130764e4515c4",
+  "population": {
+    "rows": 397717,
+    "positives": 197,
+    "excluded_eligible_rows": 2127,
+    "excluded_eligible_positives": 1
+  },
+  "excluded_positive_ids": [
+    "81792A440"
+  ],
+  "zero_positive_loss_gate_met": false,
+  "model_or_cohort_changed": false
+}

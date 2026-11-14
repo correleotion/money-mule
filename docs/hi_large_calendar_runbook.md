@@ -1,5 +1,11 @@
 # HI-Large Plan C execution
 
+Historical validation workflow below. The separate November holdout was evaluated
+on 2026-11-15 using the saved models after an explicit coverage decision; see
+[test results](../reports/hi_large_calendar_test.md) and
+[coverage decision](hi_large_calendar_test_coverage_decision.md). The November
+test is now used. Original validation artifacts retain their historical status.
+
 Poom authorized C on 2026-10-27 after completing B. The October 20 protocol
 and `configs/hi_large_calendar.yml` remain the design. Compare one versus four
 train snapshots on the same October 10 validation, not B versus C scores.

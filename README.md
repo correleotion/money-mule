@@ -381,7 +381,17 @@ sparse positives retrieved rise from 2/13 to 4/13 (C threshold <=4).
 Adding snapshots also changes recency, negative counts, repeated accounts and the
 SMOTE multiplier; this does not isolate the effect of positive count or establish
 SMOTE superiority over plain RF. B uses a different cohort and sparse threshold.
-The November 4 test remains reserved: no features, label counts or scores built.
+At validation completion, the November 4 test remained reserved. Its separate
+evaluation completed on November 15 after Poom explicitly authorized proceeding
+despite one excluded eligible proxy positive (197 retained / 198 before exclusion).
+On 397,717 retained accounts, four versus single training snapshots gives AP
+0.150122 versus 0.110177, difference +0.039945 [0.019328, 0.059675], and hits@100
+32 versus 27. All three seed pairs improve. The no-positive-loss coverage gate
+remains failed; the result applies only to the retained cohort, not all accounts.
+See the [November test report](reports/hi_large_calendar_test.md),
+[pre-test coverage review](reports/hi_large_calendar_test_pretest.md), and
+[authorized coverage decision](docs/hi_large_calendar_test_coverage_decision.md).
+No refitting or test-driven tuning was performed. This test is now used.
 
 [Full report](reports/hi_large_calendar.md) ·
 [Reviewable evidence manifest](reports/hi_large_calendar_evidence/manifest.json) ·

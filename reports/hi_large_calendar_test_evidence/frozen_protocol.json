@@ -1,0 +1,137 @@
+{
+  "config": {
+    "dataset": "HI-Large",
+    "transaction_bytes": 17052760651,
+    "snapshots": {
+      "train": {
+        "observation_start": "2022-08-31 00:00:00",
+        "observation_end": "2022-09-03 23:59:59",
+        "label_start": "2022-09-05 00:00:00",
+        "label_end": "2022-09-05 23:59:59"
+      },
+      "train_2": {
+        "observation_start": "2022-09-07 00:00:00",
+        "observation_end": "2022-09-10 23:59:59",
+        "label_start": "2022-09-12 00:00:00",
+        "label_end": "2022-09-12 23:59:59"
+      },
+      "train_3": {
+        "observation_start": "2022-09-14 00:00:00",
+        "observation_end": "2022-09-17 23:59:59",
+        "label_start": "2022-09-19 00:00:00",
+        "label_end": "2022-09-19 23:59:59"
+      },
+      "train_4": {
+        "observation_start": "2022-09-21 00:00:00",
+        "observation_end": "2022-09-24 23:59:59",
+        "label_start": "2022-09-26 00:00:00",
+        "label_end": "2022-09-26 23:59:59"
+      },
+      "validation": {
+        "observation_start": "2022-10-05 00:00:00",
+        "observation_end": "2022-10-08 23:59:59",
+        "label_start": "2022-10-10 00:00:00",
+        "label_end": "2022-10-10 23:59:59"
+      }
+    },
+    "train_names": [
+      "train",
+      "train_2",
+      "train_3",
+      "train_4"
+    ],
+    "reserved_test": {
+      "observation_start": "2022-10-30 00:00:00",
+      "observation_end": "2022-11-02 23:59:59",
+      "label_start": "2022-11-04 00:00:00",
+      "label_end": "2022-11-04 23:59:59"
+    },
+    "feature_set": "transaction_temporal_behavior",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "smote_target": 2250,
+    "random_repeats": 200,
+    "review_k": 100,
+    "sparse_max_external_transactions": 4,
+    "partitions": 64,
+    "random_forest": {
+      "n_estimators": 300,
+      "min_samples_leaf": 5,
+      "max_features": "sqrt"
+    }
+  },
+  "hashes": {
+    "configs\\hi_large_calendar.yml": "24a5409c729708efa6c2d2c4ea4843289cf8d3315d279432bd351bd7c2bb4b15",
+    "docs\\hi_large_calendar_test_protocol.md": "40250e7079e505765a5dae1d864f4864cb896043de1d3284418a75f7790a739b",
+    "C:\\Users\\Poom\\OneDrive - Thammasat University\\DSI314\\money-mule\\src\\models\\hi_large_calendar_test.py": "351ef781b6b935bba867114ad3d88912f0d9d61a1b048d8a0c3afacc1e48aeb9",
+    "data\\processed\\hi_large_calendar\\metadata.json": "070475e7775a220baa3f1dbc06cca82defd62bf4c83328502ca046a493ede362",
+    "data\\processed\\hi_large_calendar\\validation_scores.npz": "a40b30e684306fcc6e15bdd2f930d6bd9dd758642e60198d3cde0a4092e6e293",
+    "data\\processed\\hi_large_calendar\\features_complete.json": "79ac1a023f5a16bf23ca5e1ea1519acde6fc088538d620b6a7486e953e5785be",
+    "data\\processed\\hi_large_calendar\\runtime_versions.json": "03d696fb2348cafd7e942ad6e62a0d9c5a61058bb09391a73259989bb51a3a8f",
+    "data\\processed\\hi_large_calendar\\train_fx_rates.csv": "2548b9ae0b98e611cf643115c7c3a424b394e342eacef0b1e2fcc28cc5d0d565",
+    "data\\interim\\hi_large_calendar\\qualification_cache.joblib": "dfa924d0eaf6217333c9033a5d420d93481f742ad4619b4303032831ee69be1d",
+    "data\\raw\\HI-Large_Patterns.txt": "fbe0425b5fc48a6cb27d93d5efeca25df3c9a79a6f4e2b450b43c7dc8b19b203",
+    "src\\features\\transaction.py": "ce1b23bb35b1474a62ac0801a221b27c2faa062e673eed5bff3a5fe3a757b2f1",
+    "src\\features\\temporal_behavior.py": "6a708ec8e128ddb5aa8c2e54fb13f7573bcf438dd1f6e3824ed440ea258515cc",
+    "src\\labels\\snapshot.py": "8a0b21c1c2a5e2d13def03c8d2e79edcd62e97ca4e5e239b2152128cb49baeef",
+    "src\\labels\\build_proxy.py": "f5992b010c5befb81a1345b2c163a78ad7a8be2e7ca543ad6f32f020736c6a25",
+    "src\\data\\parse_patterns.py": "cbb3f7fc5ff9898263465473fbce6fe709b3b5c0d580e9a58cedd7aac27594ed",
+    "src\\data\\currency.py": "1c7197860c33976c5bd50fd0c2f4294f7a431c1b11770a1af20ee8d37f55d8c4",
+    "src\\models\\calendar_training.py": "9c68d82f57c97711844b62549a303fd629c82b5e539fe4f0b907bec01b0e0534",
+    "src\\evaluation\\metrics.py": "231b0745768d16a2843b61ac753e7f76c8746e67a5a3b568791eb202706fcdf6",
+    "src\\models\\hi_large_calendar_data.py": "0a315fcc0c0e21e151eedc79a99e8a9abd11ffee5f5e4c9bd599e5367725f56d",
+    "src\\models\\hi_large_september.py": "4911c317ba6cd9e90ee80bfa0cfaf04d7ad506f9a177314c3be7767a62fbba2c",
+    "data\\interim\\hi_large_calendar\\inputs_single\\preprocessing.joblib": "40688eeec3919db349f61a1fa2ba02a25f8183e70a170bd13a696fe8426ea048",
+    "data\\interim\\hi_large_calendar\\inputs_single\\complete.json": "e433bac44251c52d454cc0404766f2a7469307ddeb2a3e0cc422bb3423304e07",
+    "data\\interim\\hi_large_calendar\\inputs_single\\V.npy": "eccbb3e0e9d6227a45ca44d2863a090c27e0781f7c1f133b47ca32416ea50683",
+    "data\\interim\\hi_large_calendar\\models\\single_42.joblib": "ea3a1a20afeec6a9d0a46295bbbd442563e4745191bf3187bfe11427706a0780",
+    "data\\processed\\hi_large_calendar\\seed_scores\\single_42.json": "f29a6e92ad0b815780ad68816a47b3bfebb15d9be1a61b524e372b1e7db9eebf",
+    "data\\processed\\hi_large_calendar\\seed_scores\\single_42.npz": "c5fd151e6b8c00c1b9edae44751807f51554faff0feae0a2970fc1cbbeec03f0",
+    "data\\interim\\hi_large_calendar\\models\\single_43.joblib": "4ceec49393f0a0011cc54aec45cda27e7094b27eb5c313ae02ef8bf5a1206a25",
+    "data\\processed\\hi_large_calendar\\seed_scores\\single_43.json": "df765a4c2db432b27f92e584e902abc6b19592f04ba0036160eb0cf2dd8a85e3",
+    "data\\processed\\hi_large_calendar\\seed_scores\\single_43.npz": "56c50f4c308cb150f3bb7ef859690ac7fa977971b3a6b44340d34f43f6f0d72a",
+    "data\\interim\\hi_large_calendar\\models\\single_44.joblib": "22e929a0efc5457d865a955e927ac92c78189ca67b13ef8da365ae70528b9c58",
+    "data\\processed\\hi_large_calendar\\seed_scores\\single_44.json": "763fd980817982915ad4120e9f86adb520a9f45d123d446da354b066d1055f1c",
+    "data\\processed\\hi_large_calendar\\seed_scores\\single_44.npz": "e3e86c2072d479d24856fbde4e413afe100f360de375a39938ca63491796090d",
+    "data\\interim\\hi_large_calendar\\inputs_four\\preprocessing.joblib": "59a80c4da085efde41d51b4e50406af610dff76920a90325d654f2dd1b3ccab0",
+    "data\\interim\\hi_large_calendar\\inputs_four\\complete.json": "e628b892dca91c0a7856bd844f56fc90e53ef338987ae68192c94ed6e59722d2",
+    "data\\interim\\hi_large_calendar\\inputs_four\\V.npy": "10d9602c19669087dcbdc02dd4b979d3ec868dc31bb6ae90d0a7ef8721fdc5cd",
+    "data\\interim\\hi_large_calendar\\models\\four_42.joblib": "f0d8be188e177b59fa6cfb7cdac93c2af8a1163c7c8b35a2673ac0002d96f990",
+    "data\\processed\\hi_large_calendar\\seed_scores\\four_42.json": "883a064ebebf90caf10bace9687feb75da594f02a93f458f73f101522cace9dd",
+    "data\\processed\\hi_large_calendar\\seed_scores\\four_42.npz": "b2bc1ce88d68de710b1d5de79d0d25d034f417e7db772338a625dc68a0c04115",
+    "data\\interim\\hi_large_calendar\\models\\four_43.joblib": "bd0168b8132f945d49381f0473de729d08a4f64d85f56fe7736b5acb8cf0e4a1",
+    "data\\processed\\hi_large_calendar\\seed_scores\\four_43.json": "33c270762f30be7699b6b3b7dd480198ae7e0091165fd57714034fa4bbe44440",
+    "data\\processed\\hi_large_calendar\\seed_scores\\four_43.npz": "797ed027a3dcdc4e3c044ea1338c853f1f2aa2c122f5de19da59884e8d269976",
+    "data\\interim\\hi_large_calendar\\models\\four_44.joblib": "4d099f945f78bdae96179103117f90e17194555f6d79cd159b35479305f6d6d6",
+    "data\\processed\\hi_large_calendar\\seed_scores\\four_44.json": "4a8558ab12e0f9db9a8e91a28f388096d1acd8c1477ddc46f519c9a8221dfc35",
+    "data\\processed\\hi_large_calendar\\seed_scores\\four_44.npz": "4710aca5540a23868b59daf0de433c093ed6459ae5aa1bd91b1fbb98bf5efa0f"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "sklearn": "1.9.1",
+    "imblearn": "0.14.2",
+    "pyarrow": "25.0.1"
+  },
+  "extraction": {
+    "dataset": "HI-Large",
+    "transaction_bytes": 17052760651,
+    "partitions": 64,
+    "snapshots": {
+      "test": {
+        "observation_start": "2022-10-30 00:00:00",
+        "observation_end": "2022-11-02 23:59:59",
+        "label_start": "2022-11-04 00:00:00",
+        "label_end": "2022-11-04 23:59:59"
+      }
+    }
+  },
+  "primary": "four_mean minus single_mean AP; 500 paired stratified account draws, seed 42",
+  "improvement_rule": "lower 95% AP difference > 0 and all paired seeds improve",
+  "frozen_at_utc": "2026-11-14T16:19:41.036419+00:00",
+  "authorization": "User requested Calendar test in this conversation"
+}

@@ -182,11 +182,62 @@ Account bootstrap conditions on fixed models and class counts, excluding trainin
 selection and graph/time uncertainty. Sparse definitions and validation cohorts
 differ from B, so B/C AP values must not be read as a paired gain.
 
-November 4 test (observations Oct 30-Nov 2) remains reserved: no feature table,
-label-count inspection or scoring. Next, freeze a separate November evaluation
-plan and complete the remaining Dataset Gate checks before any test evaluation.
+At completion of this validation experiment, the November 4 test (observations
+Oct 30-Nov 2) remained reserved. In a separately authorized November 14 preparation,
+all six saved models reproduced validation, and test features were prepared.
+Scoring initially stopped before prediction because account-number ambiguity
+exclusion loses one otherwise eligible proxy positive: 197 are retained from 198
+before exclusion. On November 15, Poom explicitly authorized proceeding on this
+retained cohort with disclosure; the subsequent test is reported in Section 14.
+The no-positive-loss gate remains unmet. See the
+[pre-test coverage review](hi_large_calendar_test_pretest.md).
 No Large Dataset Gate 10/10 claim is made.
 
 Details: [Plan C report](hi_large_calendar.md),
 [evidence manifest](hi_large_calendar_evidence/manifest.json), and
 [runbook](../docs/hi_large_calendar_runbook.md).
+
+## 14. HI-Large Calendar November test (2026-11-15)
+
+Observation Oct 30-Nov 2, embargo Nov 3, labels Nov 4, 2022. The six saved
+Calendar models (single/four snapshots, seeds 42/43/44) and their original
+train-only median/scaling and first-train FX were used without refitting,
+test resampling or tuning. Each original validation vector was reproduced
+before test extraction, to absolute tolerance 1e-12.
+
+| Common November test | Single snapshot | Four snapshots |
+|---|---:|---:|
+| AP of seed-averaged account scores | 0.110177 | 0.150122 |
+| Hits@25 / 50 / 100 | 17 / 21 / 27 | 22 / 26 / 32 |
+| Precision@100 | 27% | 32% |
+| Recall@100 | 13.71% | 16.24% |
+| Lift@100 | 545.09 | 646.04 |
+| Sparse positives retrieved@100 | 2/12 | 3/12 |
+| Sparse false positives@100 | 70 | 49 |
+
+The retained test contains 397,717 account-number rows / 197 proxy positives.
+Four-minus-single AP is +0.039945, conditional paired-bootstrap 95% interval
+[0.019328, 0.059675]; every seed improves, meeting the frozen AP comparison
+criterion. Hits@100 gain is +5 [2,11]. Rule B has AP 0.001500 and no hits@100;
+200 random rankings average AP 0.000516 and 0.035 hits@100.
+
+**The zero-positive-loss data gate did not pass.** Ambiguity exclusion removes
+2,127 otherwise eligible rows, including one of 198 candidate positives. Number
+81792A440 occurs at banks 125957 and 211096 and qualifies through SCATTER-GATHER.
+Poom authorized evaluating the unchanged retained cohort after that audit and
+before any November predictions. This is a disclosed coverage exception, not a
+claim that the gate passed or the excluded population is unimportant.
+
+Results support adding these snapshots on this retained synthetic proxy test.
+They do not isolate positive count or establish SMOTE superiority: both arms
+use SMOTE, and time coverage, repeated accounts, negatives and oversampling
+multiplier also differ. The model still misses 165/197 positives at 100 reviews
+and 9/12 sparse positives. Conditional account bootstrap fixes models/class
+counts and omits training/selection and graph/time uncertainty. Accounts can
+repeat across time; labels are synthetic proxies, not confirmed mules. The
+November test is now used and must not support further tuning as an untouched
+holdout. Small, September and Calendar validation outputs remain unchanged.
+
+Details: [test report](hi_large_calendar_test.md),
+[evidence manifest](hi_large_calendar_test_evidence/manifest.json), and
+[coverage decision](../docs/hi_large_calendar_test_coverage_decision.md).
