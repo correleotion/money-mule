@@ -1,0 +1,30 @@
+# Coolify "Docker Compose (empty)" service: the investigation workspace only (no Neo4j).
+# The graph panel then uses the local catalog ("Knowledge Graph · ดัชนีในเครื่อง"). Full stack with Neo4j: coolify.compose.yml.
+# Build the image on the server first (see deploy/README.md), then set AML_DATA_DIR to the absolute host path that
+# contains investigation_catalog/catalog.sqlite (the demo bundle's catalog). The port is bound to 127.0.0.1 on purpose;
+# expose it with `tailscale funnel` or a Coolify domain, never by publishing 0.0.0.0.
+services:
+  web:
+    image: money-mule-web:20261101
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: '8765'
+      NEO4J_BROWSER_URL: ''
+    volumes:
+      - type: bind
+        source: ${AML_DATA_DIR}/investigation_catalog
+        target: /app/data/processed/investigation_catalog
+        read_only: true
+        bind:
+          create_host_path: false
+    ports:
+      - '127.0.0.1:8765:8765'
+    mem_limit: 1536m
+    healthcheck:
+      test: ['CMD', 'python', '-c', "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/api/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
