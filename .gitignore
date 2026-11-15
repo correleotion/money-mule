@@ -18,6 +18,7 @@ data/processed/*
 # Report drafts/templates (not for GitHub)
 reports/*.docx
 reports/chapter*_draft.md
+reports/references_apa7.md
 
 # OS
 .DS_Store

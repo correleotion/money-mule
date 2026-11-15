@@ -1,0 +1,22 @@
+{
+  "rows": 179702229,
+  "observation_rows": 9035781,
+  "raw_sha256": "d13635e297c64673826217631fb88d635c4f506052e1bde833895eda2a65c3f2",
+  "preparation_config": {
+    "dataset": "HI-Large",
+    "transaction_bytes": 17052760651,
+    "snapshots": {
+      "test": {
+        "label_end": "2022-11-04 23:59:59",
+        "label_start": "2022-11-04 00:00:00",
+        "observation_end": "2022-11-02 23:59:59",
+        "observation_start": "2022-10-30 00:00:00"
+      }
+    },
+    "partitions": 64
+  },
+  "bank_account_pairs": 2126855,
+  "audit_pack_sha256": "92f5c44ed3797d5075c8207ce4174317c99b05341db03cea2e96d063515506a8",
+  "reader": "Native exact-date extraction + Arrow observation validation; full-source audit reused only after exact SHA256 match",
+  "identity_source": "Ownership bank/account pairs; ambiguous set exactly matches the full-raw audit"
+}

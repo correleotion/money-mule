@@ -1,0 +1,18 @@
+{
+  "scored_at_utc": "2026-11-14T17:08:02.693425+00:00",
+  "test_evaluated": true,
+  "coverage_decision_sha256": "9525bf78ed36f44646fcbfd15778afe4a1b53d7bf2bd0c6c8b8d563531bbcb8d",
+  "zero_positive_loss_gate_met": false,
+  "model_refitted": false,
+  "features_sha256": "ae015c8588464f2303cd04568a029758c81c5c4d7b4a831a11c54a223bce48e3",
+  "scores_sha256": "8680d6af8877e3bb5802885b91bfb9d8af8baa06f176ae41d385e78b89b6dd3c",
+  "protocol_sha256": "28e928b1f18c1b2b2bc27aeca9b5c5660ed3017d74f82f158ea27fedc2a50cf1",
+  "runtime": {
+    "python": "3.12.4",
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "sklearn": "1.9.1",
+    "imblearn": "0.14.2",
+    "pyarrow": "25.0.1"
+  }
+}

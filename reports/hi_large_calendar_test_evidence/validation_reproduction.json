@@ -1,0 +1,30 @@
+{
+  "frozen_protocol_sha256": "28e928b1f18c1b2b2bc27aeca9b5c5660ed3017d74f82f158ea27fedc2a50cf1",
+  "checked_at_utc": "2026-11-14T16:20:04.227824+00:00",
+  "checks": [
+    {
+      "model": "single_42",
+      "max_absolute_error": 1.1102230246251565e-16
+    },
+    {
+      "model": "single_43",
+      "max_absolute_error": 1.3877787807814457e-17
+    },
+    {
+      "model": "single_44",
+      "max_absolute_error": 2.220446049250313e-16
+    },
+    {
+      "model": "four_42",
+      "max_absolute_error": 1.1102230246251565e-16
+    },
+    {
+      "model": "four_43",
+      "max_absolute_error": 1.1102230246251565e-16
+    },
+    {
+      "model": "four_44",
+      "max_absolute_error": 1.1102230246251565e-16
+    }
+  ]
+}

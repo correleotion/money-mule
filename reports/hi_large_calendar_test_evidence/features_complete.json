@@ -1,0 +1,12 @@
+{
+  "rows": 397717,
+  "positives": 197,
+  "negatives": 397520,
+  "feature_count": 67,
+  "sparse_positives": 12,
+  "excluded_eligible_rows": 2127,
+  "excluded_eligible_positives": 1,
+  "feature_sha256": "ae015c8588464f2303cd04568a029758c81c5c4d7b4a831a11c54a223bce48e3",
+  "protocol_sha256": "28e928b1f18c1b2b2bc27aeca9b5c5660ed3017d74f82f158ea27fedc2a50cf1",
+  "built_at_utc": "2026-11-14T17:06:37.744041+00:00"
+}

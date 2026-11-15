@@ -1,3 +1,12 @@
 # Keep evidence hashes stable across Windows and Unix checkouts.
 /reports/hi_large_calendar_evidence/* text eol=lf
 /reports/hi_large_calendar.md text eol=lf
+
+# November holdout evidence records hashes of the original bytes, including CRLF.
+# Preserve those bytes rather than rewriting the frozen provenance chain.
+/reports/hi_large_calendar_test_evidence/* -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+
+# These new source documents are also referenced by byte hashes in that evidence.
+/src/models/hi_large_calendar_test.py text eol=lf
+/docs/hi_large_calendar_test_protocol.md text eol=lf
+/docs/hi_large_calendar_test_coverage_decision.md text eol=lf

@@ -1,0 +1,86 @@
+{
+  "bootstrap_comparison.csv": {
+    "bytes": 2097,
+    "sha256": "8f0b0a8a77e886f014bc467dd8aa629f30045adbadcd422e5cff177ddacd8bda"
+  },
+  "bootstrap_draws.csv": {
+    "bytes": 267917,
+    "sha256": "1f513fcd6b560003c4646d2c0406aaacb603a541d0e3f5f5b1a4958531e7220b"
+  },
+  "bootstrap_intervals.csv": {
+    "bytes": 2176,
+    "sha256": "32e849da78c586167bce14c440ee0ee62e4e12aac978f113e3940399e400ef07"
+  },
+  "bootstrap_vs_ruleB.csv": {
+    "bytes": 972,
+    "sha256": "63c6e1c9bc54afbc0b8921b42cd90555999d82b30e862844ac06636748b95dec"
+  },
+  "coverage_decision.json": {
+    "bytes": 941,
+    "sha256": "9525bf78ed36f44646fcbfd15778afe4a1b53d7bf2bd0c6c8b8d563531bbcb8d"
+  },
+  "diagnostics_complete.json": {
+    "bytes": 184,
+    "sha256": "494d9bc1423285fae562af7e6162569cc004a4391200485e6adb2022d76b071b"
+  },
+  "excluded_positive_bank_identities.csv": {
+    "bytes": 50,
+    "sha256": "979884d96016dfb7c61314e6e4cfabbc718214a38e071ec3a4a6c03a49483b8c"
+  },
+  "excluded_positive_observation.csv": {
+    "bytes": 4128,
+    "sha256": "7c13447018809e96a13cf74f8a78f53917ec88809eee314260e9434fc6ca9129"
+  },
+  "excluded_positive_pattern_rows.csv": {
+    "bytes": 444,
+    "sha256": "3a6bdf762ce47901a0347e99d002f3e70cc51a737594a80cb63b6573618df12d"
+  },
+  "excluded_positive_qualification_events.csv": {
+    "bytes": 97,
+    "sha256": "62a75911d625c3b6170e5778c9007ce8c7de08d869a4b1b1ce1d3ce050603a93"
+  },
+  "exclusion_audit.json": {
+    "bytes": 1041,
+    "sha256": "0cfcb2f2f882e297a0c7a57b1c8a0318d9611bb94d69ac7de955046e271da446"
+  },
+  "features_complete.json": {
+    "bytes": 424,
+    "sha256": "7c8ef34abb53a247a1c52633adbc7308a38231148bc0b1fed31a4691c815d2ae"
+  },
+  "frozen_protocol.json": {
+    "bytes": 8468,
+    "sha256": "28e928b1f18c1b2b2bc27aeca9b5c5660ed3017d74f82f158ea27fedc2a50cf1"
+  },
+  "population_summary.csv": {
+    "bytes": 140,
+    "sha256": "1da5f23aef245dc92a427379ae15df6d52b0020d3676c46b1c940b1be326f6cb"
+  },
+  "prepared.json": {
+    "bytes": 875,
+    "sha256": "27a00003db65ebe2091b5645036035062b0af2b1083d2c43b71f2a966c88357a"
+  },
+  "runner_before_coverage_decision.py": {
+    "bytes": 22479,
+    "sha256": "351ef781b6b935bba867114ad3d88912f0d9d61a1b048d8a0c3afacc1e48aeb9"
+  },
+  "stage_timings.csv": {
+    "bytes": 211,
+    "sha256": "4bf606fac6233a173feff8f4b148974d53f5869c00e46158f9ffbbe22eeeac11"
+  },
+  "test_metrics.csv": {
+    "bytes": 3114,
+    "sha256": "30a35eaf160f8a4aad23efb8ce7f84fc3bf0816feea2e937bdb53b1e5dc61685"
+  },
+  "test_scored.json": {
+    "bytes": 693,
+    "sha256": "37a2c773e582740817ba10dedafeb05f2f5a57d3a0a77c35ec415b742d731ab3"
+  },
+  "validation_reproduction.json": {
+    "bytes": 746,
+    "sha256": "9567caada8d419fcbe235bcd6f728f24a3917827845ff3d36d761ce9e3b62072"
+  },
+  "verification.json": {
+    "bytes": 6437,
+    "sha256": "a5dc6973de03cc47d1c8ac66135917e96aae2ddd1c6dfd695ad663d5abb2b3cd"
+  }
+}

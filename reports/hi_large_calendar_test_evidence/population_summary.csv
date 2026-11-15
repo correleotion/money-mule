@@ -1,0 +1,2 @@
+rows,positives,negatives,feature_count,sparse_positives,excluded_eligible_rows,excluded_eligible_positives
+397717,197,397520,67,12,2127,1

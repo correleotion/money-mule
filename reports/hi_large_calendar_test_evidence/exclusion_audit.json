@@ -1,0 +1,36 @@
+{
+  "status": "STOPPED_BEFORE_TEST_SCORING",
+  "account_id": "81792A440",
+  "frozen_protocol_sha256": "28e928b1f18c1b2b2bc27aeca9b5c5660ed3017d74f82f158ea27fedc2a50cf1",
+  "retained_rows": 397717,
+  "retained_positives": 197,
+  "excluded_eligible_rows": 2127,
+  "excluded_eligible_positives": 1,
+  "positive_loss_fraction": 0.005050505050505051,
+  "bank_identities": [
+    {
+      "bank": "125957",
+      "account": "81792A440"
+    },
+    {
+      "bank": "211096",
+      "account": "81792A440"
+    }
+  ],
+  "observation_by_bank": [
+    {
+      "bank": "125957",
+      "inbound": 18,
+      "outbound": 18
+    },
+    {
+      "bank": "211096",
+      "inbound": 1,
+      "outbound": 0
+    }
+  ],
+  "observation_rows": 44,
+  "pattern_rows": 2,
+  "test_scored": false,
+  "note": "No model predictions, AP or ranking were opened for November. Original account-number ambiguity rule retained. The zero-positive-exclusion gate failed; any decision to score the retained cohort must explicitly disclose this loss."
+}
