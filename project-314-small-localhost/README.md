@@ -16,7 +16,19 @@ python3 serve.py
 
 บน Windows ใช้ `py -3 serve.py` หรือ `python serve.py`
 
-ถ้า port 8765 ถูกใช้งาน ให้รัน `python serve.py --port 8766` แล้วเข้า http://localhost:8766/
+ถ้า port 8765 ถูกใช้งาน ให้รัน `python3 serve.py --port 8766` แล้วเข้า http://localhost:8766/
+
+### เปิดจาก iPad / มือถือ ใน Wi-Fi เดียวกัน
+
+บน Mac:
+
+```bash
+python3 serve.py --lan
+```
+
+เทอร์มินัลจะพิมพ์ URL เช่น `http://192.168.1.23:8765/` เปิดลิงก์นั้นบน iPad  
+iPad กับ Mac ต้องอยู่ Wi-Fi เดียวกัน ห้ามใช้ `localhost` บน iPad เพราะหมายถึงตัว iPad เอง  
+ถ้าต่อไม่ได้ ให้ดู Firewall ของ macOS ว่าอนุญาต Python หรือไม่
 
 ## สิ่งที่เพื่อนต้องรู้
 
