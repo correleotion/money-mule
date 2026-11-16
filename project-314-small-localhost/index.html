@@ -12,110 +12,63 @@
 <body>
 <aside class="sidebar">
  <a class="brand" href="#quality"><span class="brand-symbol">m<span>·</span></span><div>MONAD <small>DATA WORKSPACE</small></div></a>
- <div class="workspace"><span class="workspace-icon">314</span><div>Project 314<small>Money Mule Research</small></div><span class="muted">⌄</span></div>
- <div class="side-label">WORKSPACE</div>
- <button class="side-nav" data-view="overview"><span>◫</span> Platform overview</button>
+ <div class="workspace"><span class="workspace-icon">314</span><div>Project 314<small>Money Mule Research</small></div></div>
  <div class="side-label sources-label">DATA SOURCES <span>1</span></div>
  <button class="source active" data-source="actual"><span class="file-icon">▤</span><div>money_mule<small>HI-Small · full-file audit</small></div><span class="source-dot"></span></button>
  <div class="sidebar-bottom"><div class="engine-mark">◈</div><b>Audit every transformation</b><p>Monad + SquishyEngine<br>Adapted from tutorial v1.0</p><a href="https://colab.research.google.com/drive/14G6zU5S_TweC5DnVfmsszEYauQDUEoUj?usp=sharing" target="_blank" rel="noreferrer">Open tutorial ↗</a></div>
  <div class="user"><span>314</span><div>Data Quality Project<small>IBM AMLworld · synthetic data</small></div></div>
 </aside>
 <div class="app">
- <header class="topbar"><div><span class="muted">Workspace</span><span class="slash">/</span><span>Data sources</span><span class="slash">/</span><b id="crumb">money_mule</b></div><select id="dataset-select" aria-label="Select dataset"><option value="actual">HI-Small · full-file quality audit</option></select></header>
+ <header class="topbar"><div><span class="muted">Workspace</span><span class="slash">/</span><span>Data sources</span><span class="slash">/</span><b id="crumb">money_mule</b></div></header>
  <main>
- <div class="page-heading"><div class="title-group"><span class="dataset-icon">▤</span><div><div class="eyebrow">PROJECT 314 / QUALITY OBSERVABILITY</div><h1 id="dataset-title">money_mule</h1><p>Clean output from <b>Monad + SquishyEngine</b> · step-by-step, traceable transformations</p></div></div><div class="heading-actions"><button class="button" id="import-button">↥ Import run</button><input hidden type="file" accept="application/json,.json" id="import-file"><button class="button button-primary" id="export-report">↓ Export report</button></div></div>
+ <div class="page-heading"><div class="title-group"><span class="dataset-icon">▤</span><div><div class="eyebrow">PROJECT 314 / QUALITY OBSERVABILITY</div><h1 id="dataset-title">money_mule</h1><p>Clean output from <b>Monad + SquishyEngine</b> · step-by-step, traceable transformations</p></div></div><div class="heading-actions"><button class="button button-primary" id="export-report">↓ Export report</button></div></div>
  <div class="meta-strip"><span class="run-dot"></span><span>Completed run</span><span class="meta-divider"></span><span id="run-time"></span><span class="meta-divider"></span><span id="record-count"></span><span class="meta-divider"></span><span>11 notebook columns</span></div>
- <nav class="tabs" aria-label="Dataset sections"><button data-view="overview">Overview</button><button data-view="schema">Schema</button><button data-view="preview">Preview</button><button class="active" data-view="quality">Quality Report</button><button data-view="lineage">Lineage</button></nav>
+ <nav class="tabs" aria-label="Dataset sections"><button class="active" data-view="quality">Quality Report</button><button data-view="schema">Schema</button></nav>
  <div id="notice" role="status"></div>
  <section id="quality-view" class="view">
   <div class="scope-note" id="scope-note"></div>
   <div class="stats" id="stats"></div>
   <div class="quality-layout">
    <div class="main-panels">
-    <section class="panel trend-panel"><div class="panel-heading"><div><div class="section-kicker" id="trend-kicker">FULL-FILE RESULT</div><h2 id="trend-title">Result by column</h2><p id="trend-subtitle">รอบเดียวทั้งไฟล์ ไม่ได้แยกตามวันของธุรกรรม</p></div><div class="range-wrap"><button class="button small-button" id="date-button">▦ <span id="date-label">Source date</span> ⌄</button><div class="date-popover" id="date-popover" hidden><label>From<input type="date" id="date-from"></label><label>To<input type="date" id="date-to"></label><button class="button button-primary" id="apply-date">Apply date range</button><button class="text-button" id="reset-date">Reset</button></div></div></div>
-     <div class="chart-controls"><div class="segmented" aria-label="Metric denominator"><button class="active" data-metric="cells">Final cells</button><button data-metric="steps">Execution events</button><button data-metric="volume">Source volume</button></div><label>Column <select id="column-filter" aria-label="Filter quality report by output column"></select></label><label id="batch-label">Batch <select id="batch-filter" aria-label="Filter quality report by batch"></select></label></div>
+    <section class="panel trend-panel"><div class="panel-heading"><div><div class="section-kicker" id="trend-kicker">FULL-FILE RESULT</div><h2 id="trend-title">Result by column</h2><p id="trend-subtitle">รอบเดียวทั้งไฟล์ ไม่ได้แยกตามวันของธุรกรรม</p></div></div>
+     <div class="chart-controls"><div class="segmented" aria-label="Metric denominator"><button class="active" data-metric="cells">Final cells</button><button data-metric="steps">Execution events</button></div><label>Column <select id="column-filter" aria-label="Filter quality report by output column"></select></label></div>
      <div id="trend-chart" class="chart" aria-live="polite"></div><div class="chart-bottom"><span id="chart-denominator"></span><div id="chart-legend" class="legend"></div></div><div id="selection-note" class="selection-note"></div>
     </section>
-    <div class="lower-panels">
-     <section class="panel"><div class="panel-heading"><div><div class="section-kicker">ACTION REQUIRED</div><h2>Top issues <span class="count-pill" id="issue-count">0</span></h2></div><span class="tiny muted">Final failed cells</span></div><div class="table-wrap"><table><thead><tr><th>Column / example</th><th class="number">Cells</th><th>Issue</th></tr></thead><tbody id="issues-body"></tbody></table></div><div class="panel-foot">Parser failures ที่กู้คืนได้ไม่ถูกนับเป็น final failed cells</div></section>
-     <section class="panel recommendations"><div class="panel-heading"><div><div class="section-kicker">NEXT BEST ACTIONS</div><h2><span class="purple">✧</span> Rule recommendations</h2></div></div><div id="recommendations"></div><div class="panel-foot">ข้อเสนอจากกฎที่ตรวจพบ · ไม่ใช่ผล AI หรือค่าความมั่นใจ</div></section>
-    </div>
+    <section class="panel"><div class="panel-heading"><div><div class="section-kicker">ACTION REQUIRED</div><h2>Top issues <span class="count-pill" id="issue-count">0</span></h2></div><span class="tiny muted">Final failed cells</span></div><div class="table-wrap"><table><thead><tr><th>Column / example</th><th class="number">Cells</th><th>Issue</th></tr></thead><tbody id="issues-body"></tbody></table></div><div class="panel-foot">Parser failures ที่กู้คืนได้ไม่ถูกนับเป็น final failed cells</div></section>
     <section class="panel context-panel"><div><h2>Context is part of data quality</h2><p id="context-text"></p></div><span class="context-tag">OBSERVATION ≠ ERROR</span></section>
    </div>
-   <aside class="panel execution-panel"><div class="panel-heading"><div><div class="section-kicker">PIPELINE AUDIT</div><h2>Execution steps</h2></div><span class="live-tag">LOGGED</span></div><div class="legend execution-legend"><span><i class="passed"></i>Pass</span><span><i class="failed"></i>Fail</span><span><i class="skipped"></i>Skip</span></div><div id="execution-steps"></div><div class="panel-foot">แต่ละแถบ = ผลของ step นั้น รวม skipped ในตัวหาร · คลิกเพื่อกรองคอลัมน์ในตารางด้านล่าง</div></aside>
+   <aside class="panel execution-panel"><div class="panel-heading"><div><div class="section-kicker">PIPELINE AUDIT</div><h2>Execution steps</h2></div><span class="live-tag">LOGGED</span></div><div class="legend execution-legend"><span><i class="passed"></i>Pass</span><span><i class="failed"></i>Fail</span><span><i class="skipped"></i>Skip</span></div><div id="execution-steps"></div><div class="panel-foot">แต่ละแถบ = ผลของ step นั้น รวม skipped ในตัวหาร · คลิกเพื่อกรองคอลัมน์</div></aside>
   </div>
-  <section class="panel audit-panel"><div class="panel-heading"><div><div class="section-kicker">FOLLOW THE VALUE</div><h2 id="trace-title">Rule counts</h2><p id="trace-note">ชุดนี้ไม่มี trace รายแถว ตารางคือจำนวนครั้งที่แต่ละกฎถูกบันทึก</p></div><label id="trace-picker">Source row <select id="trace-row" aria-label="Select source row for audit trace"></select></label></div><div id="trace-values"></div><div class="table-wrap"><table><thead><tr><th>Output column</th><th>Step</th><th>Rule</th><th>Status</th><th>Result</th></tr></thead><tbody id="trace-body"></tbody></table></div></section>
  </section>
- <section id="overview-view" class="view" hidden><div class="section-intro"><div class="section-kicker">DATASET OVERVIEW</div><h2>A quality layer for Money Mule research</h2><p>ตรวจและแปลงข้อมูลก่อนสร้าง features และจัดลำดับบัญชีที่ควรตรวจสอบ</p></div><div id="overview-content"></div></section>
  <section id="schema-view" class="view" hidden><div class="section-intro"><div class="section-kicker">COLUMN CONTRACTS</div><h2>Schema & transformation rules</h2><p>11 คอลัมน์ดิบ ตรวจในคอลัมน์เดิมด้วยกฎของ notebook ไม่ได้เพิ่มคอลัมน์</p></div><section class="panel table-wrap"><table><thead><tr><th>Source</th><th>Output</th><th>Type</th><th>Ordered pipeline</th></tr></thead><tbody id="schema-body"></tbody></table></section></section>
- <section id="preview-view" class="view" hidden><div class="section-intro"><div class="section-kicker" id="preview-kicker">COLUMN RESULTS</div><h2 id="preview-title">What this run checked</h2><p id="preview-note">ชุดนี้เก็บผลรวมทั้งไฟล์ ไม่มีแถวตัวอย่าง จึงไม่แสดง before/after, account key หรือ USD</p></div><section class="panel table-wrap"><table><thead id="preview-head"></thead><tbody id="preview-body"></tbody></table></section></section>
- <section id="lineage-view" class="view" hidden><div class="section-intro"><div class="section-kicker">DATA PROVENANCE</div><h2>Lineage & reproducibility</h2><p>ติดตามข้อมูลตั้งแต่ไฟล์ต้นฉบับถึงผลสรุปบนแดชบอร์ด</p></div><div id="lineage-content"></div></section>
  <footer><span>PROJECT 314 · MONEY MULE DATA QUALITY</span><span>ผลตรวจข้อมูลจำลองเพื่อการศึกษา · คะแนนความเสี่ยงไม่ยืนยันการกระทำผิด</span></footer>
  </main>
-</div><script>window.MULE_REPORT={"schema_version":1,"datasets":[{"id":"actual","title":"HI-Small · full-file quality audit","is_fixture":false,"full_cell_audit":true,"source_notebook":"12_hi_small_quality_report.ipynb","rows":5078345,"raw_columns":11,"target_columns":11,"batch_size":5078345,"generated_at":"2026-11-15T21:26:25.519742+07:00","scope":"Full-file schema and value validation using the same RULES loaded by 12_hi_small_quality_report.ipynb","engine":"Monad + SquishyEngine (HI-Small notebook rules)","config":[{"source":"Timestamp","target":"Timestamp","type":"datetime","rules":["must_exist","parse_timestamp"]},{"source":"From Bank","target":"From Bank","type":"string","rules":["must_exist"]},{"source":"From Account","target":"From Account","type":"string","rules":["must_exist"]},{"source":"To Bank","target":"To Bank","type":"string","rules":["must_exist"]},{"source":"To Account","target":"To Account","type":"string","rules":["must_exist"]},{"source":"Amount Received","target":"Amount Received","type":"float","rules":["must_exist","parse_amount"]},{"source":"Receiving Currency","target":"Receiving Currency","type":"string","rules":["must_exist","known_currency"]},{"source":"Amount Paid","target":"Amount Paid","type":"float","rules":["must_exist","parse_amount"]},{"source":"Payment Currency","target":"Payment Currency","type":"string","rules":["must_exist","known_currency"]},{"source":"Payment Format","target":"Payment Format","type":"string","rules":["must_exist","known_payment_format"]},{"source":"Is Laundering","target":"Is Laundering","type":"string","rules":["must_exist","binary_label"]}],"batches":[{"batch":1,"label":"Full file","source_date":"2026-11-15","rows":5078345,"success_rows":5078345,"critical_success_rows":5078345,"self_transfers":0,"column_counts":[{"col":"Timestamp","success":5078345,"dirty":0},{"col":"From Bank","success":5078345,"dirty":0},{"col":"From Account","success":5078345,"dirty":0},{"col":"To Bank","success":5078345,"dirty":0},{"col":"To Account","success":5078345,"dirty":0},{"col":"Amount Received","success":5078345,"dirty":0},{"col":"Receiving Currency","success":5078345,"dirty":0},{"col":"Amount Paid","success":5078345,"dirty":0},{"col":"Payment Currency","success":5078345,"dirty":0},{"col":"Payment Format","success":5078345,"dirty":0},{"col":"Is Laundering","success":5078345,"dirty":0}],"steps":[{"col":"Timestamp","step":1,"role":"must_exist","status":"passed","count":5078345},{"col":"Timestamp","step":2,"role":"parse_timestamp","status":"passed","count":5078345},{"col":"From Bank","step":1,"role":"must_exist","status":"passed","count":5078345},{"col":"From Account","step":1,"role":"must_exist","status":"passed","count":5078345},{"col":"To Bank","step":1,"role":"must_exist","status":"passed","count":5078345},{"col":"To Account","step":1,"role":"must_exist","status":"passed","count":5078345},{"col":"Amount Received","step":1,"role":"must_exist","status":"passed","count":5078345},{"col":"Amount Received","step":2,"role":"parse_amount","status":"passed","count":5078345},{"col":"Receiving Currency","step":1,"role":"must_exist","status":"passed","count":5078345},{"col":"Receiving Currency","step":2,"role":"known_currency","status":"passed","count":5078345},{"col":"Amount Paid","step":1,"role":"must_exist","status":"passed","count":5078345},{"col":"Amount Paid","step":2,"role":"parse_amount","status":"passed","count":5078345},{"col":"Payment Currency","step":1,"role":"must_exist","status":"passed","count":5078345},{"col":"Payment Currency","step":2,"role":"known_currency","status":"passed","count":5078345},{"col":"Payment Format","step":1,"role":"must_exist","status":"passed","count":5078345},{"col":"Payment Format","step":2,"role":"known_payment_format","status":"passed","count":5078345},{"col":"Is Laundering","step":1,"role":"must_exist","status":"passed","count":5078345},{"col":"Is Laundering","step":2,"role":"binary_label","status":"passed","count":5078345}],"issues":[],"traces":[],"preview":[]}],"lineage":["HI-Small_Trans.csv","11 notebook RULES","chunked full-file audit","quality Parquet tables","Project 314 dashboard"],"success_rows":5078345,"critical_success_rows":5078345,"self_transfers":0,"total_cells":55861795,"passed_cells":55861795,"dirty_cells":0,"run_date":"2026-11-15","report_command":"python -m src.data.hi_small_quality --output data/interim/hi_small_quality/run-01","files":{"execution_steps.parquet":"60025510b9d605107adad1b752c706328f1d7e7f033354bc78aa205ada87f1ba","quality_summary.parquet":"c108bc93f4f361882d7a61de57c25b6dc6cb168d01b92346438e983422bd79f0","top_issues.parquet":"bf5cd8055a450f93472d7c26b55a3a6430997c7d9013a77977f9e52373920f82"}}]};</script><script>(()=>{'use strict';
+</div>
+<script>window.MULE_REPORT={"schema_version":1,"datasets":[{"id":"actual","title":"HI-Small · full-file quality audit","is_fixture":false,"full_cell_audit":true,"source_notebook":"12_hi_small_quality_report.ipynb","rows":5078345,"raw_columns":11,"target_columns":11,"batch_size":5078345,"generated_at":"2026-11-15T21:26:25.519742+07:00","scope":"Full-file schema and value validation using the same RULES loaded by 12_hi_small_quality_report.ipynb","engine":"Monad + SquishyEngine (HI-Small notebook rules)","config":[{"source":"Timestamp","target":"Timestamp","type":"datetime","rules":["must_exist","parse_timestamp"]},{"source":"From Bank","target":"From Bank","type":"string","rules":["must_exist"]},{"source":"From Account","target":"From Account","type":"string","rules":["must_exist"]},{"source":"To Bank","target":"To Bank","type":"string","rules":["must_exist"]},{"source":"To Account","target":"To Account","type":"string","rules":["must_exist"]},{"source":"Amount Received","target":"Amount Received","type":"float","rules":["must_exist","parse_amount"]},{"source":"Receiving Currency","target":"Receiving Currency","type":"string","rules":["must_exist","known_currency"]},{"source":"Amount Paid","target":"Amount Paid","type":"float","rules":["must_exist","parse_amount"]},{"source":"Payment Currency","target":"Payment Currency","type":"string","rules":["must_exist","known_currency"]},{"source":"Payment Format","target":"Payment Format","type":"string","rules":["must_exist","known_payment_format"]},{"source":"Is Laundering","target":"Is Laundering","type":"string","rules":["must_exist","binary_label"]}],"batches":[{"batch":1,"label":"Full file","source_date":"2026-11-15","rows":5078345,"success_rows":5078345,"critical_success_rows":5078345,"self_transfers":0,"column_counts":[{"col":"Timestamp","success":5078345,"dirty":0},{"col":"From Bank","success":5078345,"dirty":0},{"col":"From Account","success":5078345,"dirty":0},{"col":"To Bank","success":5078345,"dirty":0},{"col":"To Account","success":5078345,"dirty":0},{"col":"Amount Received","success":5078345,"dirty":0},{"col":"Receiving Currency","success":5078345,"dirty":0},{"col":"Amount Paid","success":5078345,"dirty":0},{"col":"Payment Currency","success":5078345,"dirty":0},{"col":"Payment Format","success":5078345,"dirty":0},{"col":"Is Laundering","success":5078345,"dirty":0}],"steps":[{"col":"Timestamp","step":1,"role":"must_exist","status":"passed","count":5078345},{"col":"Timestamp","step":2,"role":"parse_timestamp","status":"passed","count":5078345},{"col":"From Bank","step":1,"role":"must_exist","status":"passed","count":5078345},{"col":"From Account","step":1,"role":"must_exist","status":"passed","count":5078345},{"col":"To Bank","step":1,"role":"must_exist","status":"passed","count":5078345},{"col":"To Account","step":1,"role":"must_exist","status":"passed","count":5078345},{"col":"Amount Received","step":1,"role":"must_exist","status":"passed","count":5078345},{"col":"Amount Received","step":2,"role":"parse_amount","status":"passed","count":5078345},{"col":"Receiving Currency","step":1,"role":"must_exist","status":"passed","count":5078345},{"col":"Receiving Currency","step":2,"role":"known_currency","status":"passed","count":5078345},{"col":"Amount Paid","step":1,"role":"must_exist","status":"passed","count":5078345},{"col":"Amount Paid","step":2,"role":"parse_amount","status":"passed","count":5078345},{"col":"Payment Currency","step":1,"role":"must_exist","status":"passed","count":5078345},{"col":"Payment Currency","step":2,"role":"known_currency","status":"passed","count":5078345},{"col":"Payment Format","step":1,"role":"must_exist","status":"passed","count":5078345},{"col":"Payment Format","step":2,"role":"known_payment_format","status":"passed","count":5078345},{"col":"Is Laundering","step":1,"role":"must_exist","status":"passed","count":5078345},{"col":"Is Laundering","step":2,"role":"binary_label","status":"passed","count":5078345}],"issues":[],"traces":[],"preview":[]}],"lineage":["HI-Small_Trans.csv","11 notebook RULES","chunked full-file audit","quality Parquet tables","Project 314 dashboard"],"success_rows":5078345,"critical_success_rows":5078345,"self_transfers":0,"total_cells":55861795,"passed_cells":55861795,"dirty_cells":0,"run_date":"2026-11-15","report_command":"python -m src.data.hi_small_quality --output data/interim/hi_small_quality/run-01","files":{"execution_steps.parquet":"60025510b9d605107adad1b752c706328f1d7e7f033354bc78aa205ada87f1ba","quality_summary.parquet":"c108bc93f4f361882d7a61de57c25b6dc6cb168d01b92346438e983422bd79f0","top_issues.parquet":"bf5cd8055a450f93472d7c26b55a3a6430997c7d9013a77977f9e52373920f82"}}]};</script><script>(()=>{'use strict';
 let bundle=window.MULE_REPORT;
-const state={dataset:'actual',batch:'all',col:'all',metric:'cells',view:'quality',trace:null,dateFrom:'',dateTo:'',expanded:false};
+const state={dataset:'actual',col:'all',metric:'cells',view:'quality',expanded:true};
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n).toLocaleString('en-US');
 const pct=(n,d,digits=3)=>d?(100*n/d).toFixed(digits)+'%':'—';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num=n=>Number(n)||0;
-const ds=()=>bundle.datasets.find(d=>d.id===state.dataset)||bundle.datasets[0];
-const human=c=>c.replace(/^clean_/,'').replaceAll('_',' ');
 const tag=(status,label=status)=>`<span class="badge ${esc(status)}">${esc(label)}</span>`;
 const datasetName=d=>d.is_fixture?'qa_test_fixture':'money_mule';
-const sourceDate=d=>(d.timestamp_min||'').slice(0,10);
-function batches(d,ignoreBatch=false){
- const day=sourceDate(d);
- if(d.is_fixture&&((state.dateFrom&&day<state.dateFrom)||(state.dateTo&&day>state.dateTo)))return [];
- return d.batches.filter(b=>(!state.dateFrom||!b.source_date||b.source_date>=state.dateFrom)&&(!state.dateTo||!b.source_date||b.source_date<=state.dateTo)&&(ignoreBatch||state.batch==='all'||String(b.batch)===state.batch));
-}
+const ds=()=>bundle.datasets.find(d=>d.id===state.dataset)||bundle.datasets[0];
 function aggregate(list){
- const a={rows:0,successRows:0,criticalRows:0,self:0,cells:0,success:0,dirty:0,steps:[],issues:[],columns:[]};
+ const a={rows:0,successRows:0,cells:0,success:0,dirty:0,steps:[],issues:[],columns:[]};
  const columns=new Map(),steps=new Map(),issues=new Map();
  for(const b of list){
-  a.rows+=b.rows;a.successRows+=b.success_rows;a.criticalRows+=b.critical_success_rows;a.self+=b.self_transfers;
+  a.rows+=b.rows;a.successRows+=b.success_rows;
   for(const c of b.column_counts){if(state.col!=='all'&&c.col!==state.col)continue;const prev=columns.get(c.col)||{col:c.col,success:0,dirty:0};prev.success+=c.success;prev.dirty+=c.dirty;columns.set(c.col,prev)}
   for(const s of b.steps){if(state.col!=='all'&&s.col!==state.col)continue;const k=[s.col,s.step,s.role,s.status].join('|');const p=steps.get(k)||{...s,count:0};p.count+=s.count;steps.set(k,p)}
-  for(const issue of b.issues){if(state.col!=='all'&&issue.col!==state.col)continue;const k=[issue.col,issue.raw,issue.details].join('|');const p=issues.get(k)||{...issue,count:0,example_rows:[]};p.count+=issue.count;p.example_rows.push(...issue.example_rows);issues.set(k,p)}
+  for(const issue of b.issues){if(state.col!=='all'&&issue.col!==state.col)continue;const k=[issue.col,issue.raw,issue.details].join('|');const p=issues.get(k)||{...issue,count:0};p.count+=issue.count;issues.set(k,p)}
  }
  a.columns=[...columns.values()];a.steps=[...steps.values()];a.issues=[...issues.values()].sort((x,y)=>y.count-x.count);a.success=a.columns.reduce((s,c)=>s+c.success,0);a.dirty=a.columns.reduce((s,c)=>s+c.dirty,0);a.cells=a.success+a.dirty;
  return a;
 }
-function setDataset(id){state.dataset=id;state.batch='all';state.col='all';state.trace=null;state.dateFrom='';state.dateTo='';state.expanded=false;render()}
-function hasBatchSeries(d){return d.batches.length>1}
-function hasDailyVolume(d){return !!d.full_source_daily_counts&&Object.keys(d.full_source_daily_counts).length>1&&hasBatchSeries(d)}
-function syncRange(d){
- const wrap=document.querySelector('.range-wrap');
- if(!hasBatchSeries(d)){state.dateFrom='';state.dateTo='';$('date-popover').hidden=true;wrap.hidden=true;return}
- wrap.hidden=false;
- $('date-from').value=state.dateFrom;
- $('date-to').value=state.dateTo;
- $('date-label').textContent=(state.dateFrom||state.dateTo)?`${state.dateFrom||'…'} – ${state.dateTo||'…'}`:'All batches';
-}
-function setView(view){state.view=['overview','schema','preview','quality','lineage'].includes(view)?view:'quality';document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==state.view+'-view');document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===state.view));history.replaceState(null,'','#'+state.view)}
-function render(){
- const d=ds();
- $('dataset-title').textContent=datasetName(d);$('crumb').textContent=datasetName(d);$('run-time').textContent=new Date(d.generated_at).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});$('record-count').textContent=fmt(d.rows)+' source rows';
- document.querySelectorAll('[data-source]').forEach(b=>b.classList.toggle('active',b.dataset.source===d.id));
- $('dataset-select').innerHTML=bundle.datasets.map(x=>`<option value="${esc(x.id)}">${esc(x.is_fixture?'QA fixture · 8 test rows':x.title)}</option>`).join('');$('dataset-select').value=d.id;
- $('scope-note').classList.toggle('fixture-note',d.is_fixture);
- $('scope-note').innerHTML=d.is_fixture?'<span>△</span><span><b>QA TEST FIXTURE</b></span>':`<span>ⓘ</span><span><b>FULL-FILE QUALITY AUDIT</b> อ้างอิง ${esc(d.source_notebook)} · ตรวจ ${fmt(d.rows)} ธุรกรรม × ${fmt(d.target_columns)} คอลัมน์ด้วยกฎชุดเดียวกับ notebook</span>`;
- $('column-filter').innerHTML='<option value="all">All output columns</option>'+d.config.map(c=>`<option value="${esc(c.target)}">${esc(c.target)}</option>`).join('');$('column-filter').value=state.col;
- $('batch-filter').innerHTML='<option value="all">Full report</option>'+d.batches.map(b=>`<option value="${b.batch}">${esc(b.label||b.source_date||('Batch '+b.batch))}</option>`).join('');$('batch-filter').value=state.batch;
- $('batch-label').hidden=!hasBatchSeries(d);
- document.querySelector('[data-metric="volume"]').hidden=!hasDailyVolume(d);
- if(state.metric==='volume'&&!hasDailyVolume(d))state.metric='cells';
- syncRange(d);
- const active=batches(d),a=aggregate(active);
- const metrics=[['Rows inspected',fmt(a.rows),'Full HI-Small file','▤'],['Final cell success',pct(a.success,a.cells),`${fmt(a.success)} / ${fmt(a.cells)} checked values`,'✓'],['Final dirty cells',fmt(a.dirty),'One terminal result per row × column','!'],['Columns checked',fmt(d.target_columns),'Notebook RULES configuration','◈']];
- $('stats').innerHTML=metrics.map(([label,value,note,mark])=>`<div class="stat"><span class="stat-mark">${mark}</span><div class="stat-label">${label}</div><div class="stat-value">${value}</div><div class="stat-note">${note}</div></div>`).join('');
- renderChart(d);renderIssues(a);renderRecommendations(a,d);renderSteps(a);renderTrace(d,active);renderOther(d);
- $('context-text').textContent=`ผลนี้ตรวจ required values, timestamp, non-negative finite amounts, currency, payment format และ binary label ตาม ${d.source_notebook} · ไม่ได้วัดความแม่นยำโมเดล และไม่ได้ตรวจ duplicate, cross-file joins หรือความจริงของ label`;
- setView(state.view);
-}
+function setView(view){state.view=['quality','schema'].includes(view)?view:'quality';document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==state.view+'-view');document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===state.view));history.replaceState(null,'','#'+state.view)}
 function renderColumnBars(d){
- const a=aggregate(batches(d)),view=state.metric,colors={success:'#18bb86',dirty:'#f15b76',passed:'#18bb86',failed:'#f15b76',skipped:'#c9ced9'};
+ const a=aggregate(d.batches),view=state.metric,colors={success:'#18bb86',dirty:'#f15b76',passed:'#18bb86',failed:'#f15b76',skipped:'#c9ced9'};
  let items;
  if(view==='cells'){
   items=a.columns.map(c=>({label:c.col,parts:[{k:'success',n:c.success},{k:'dirty',n:c.dirty}]}));
@@ -144,134 +97,43 @@ function renderColumnBars(d){
  const same=a.dirty===0&&failedEvents===0?' · ทุกกฎผ่าน จึงเป็น 100% ทั้งสองมุมมอง':'';
  $('selection-note').textContent=`Full-file report · ${fmt(a.success)} success / ${fmt(a.dirty)} dirty cells · ${state.col==='all'?fmt(d.target_columns)+' notebook columns':state.col} · ไม่ใช่ความแม่นยำของโมเดล${same}`;
 }
-function renderChart(d){
- const list=batches(d,true),view=state.metric,daily=hasBatchSeries(d);
- $('trend-kicker').textContent=daily?'QUALITY OVER TIME':'FULL-FILE RESULT';
- $('trend-title').textContent=daily?'Data quality trend':'Result by column';
- $('trend-subtitle').textContent=daily?'คลิกจุดบนกราฟเพื่อเลือกชุดที่ต้องการดู':'รอบเดียวทั้งไฟล์ ไม่ได้แยกตามวันของธุรกรรม';
- document.querySelectorAll('[data-metric]').forEach(b=>b.classList.toggle('active',b.dataset.metric===view));
- if(!daily&&view!=='volume'){renderColumnBars(d);return}
- if(view==='volume'){renderVolume(d,list);return}
- const names=view==='cells'?['Success','Dirty']:['Passed','Failed attempts','Skipped'];const colors=['#18bb86','#f15b76','#c9ced9'];
- $('chart-legend').innerHTML=names.map((n,i)=>`<span><i style="background:${colors[i]}"></i>${n}</span>`).join('');
- $('chart-denominator').textContent=view==='cells'?'% of final checked cells · full-file report':'% of logged step events · full-file report';
- if(!list.length){$('trend-chart').innerHTML='<div class="empty">ไม่มีข้อมูลในช่วงวันที่เลือก</div>';$('selection-note').textContent='เปลี่ยนช่วงวันที่เพื่อกลับไปดูข้อมูล';return}
- const points=list.map(b=>{const a=aggregate([b]);if(view==='cells')return [a.success/a.cells*100,a.dirty/a.cells*100];const n=a.steps.reduce((s,x)=>s+x.count,0);return ['passed','failed','skipped'].map(k=>a.steps.filter(x=>x.status===k).reduce((s,x)=>s+x.count,0)/n*100)});
- const W=720,H=242,L=42,R=18,T=17,B=34,x=i=>L+(list.length===1?(W-L-R)/2:i*(W-L-R)/(list.length-1)),y=v=>T+(100-v)*(H-T-B)/100;
- let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(view==='cells'?'Final cell quality':'Logged execution status')} percentages across ${list.length} report runs"><title>HI-Small full-file quality report</title>`;
- for(const v of [0,25,50,75,100])svg+=`<line x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}" stroke="#edf0f6"/><text x="${L-10}" y="${y(v)+3}" text-anchor="end">${v}</text>`;
- list.forEach((b,i)=>{if(state.batch===String(b.batch))svg+=`<rect x="${x(i)-12}" y="${T-5}" width="24" height="${H-T-B+10}" fill="#f0ebff" rx="5"/>`;svg+=`<text x="${x(i)}" y="${H-12}" text-anchor="middle">${esc(b.label||b.source_date||('Run '+b.batch))}</text>`});
- names.forEach((name,j)=>{svg+=`<polyline points="${points.map((p,i)=>`${x(i)},${y(p[j])}`).join(' ')}" fill="none" stroke="${colors[j]}" stroke-width="2.4"/>`;list.forEach((b,i)=>{svg+=`<circle class="point" tabindex="0" role="button" aria-label="Batch ${b.batch}, ${name} ${points[i][j].toFixed(4)} percent" data-batch-point="${b.batch}" cx="${x(i)}" cy="${y(points[i][j])}" r="4" fill="${colors[j]}"><title>Batch ${b.batch} · ${name}: ${points[i][j].toFixed(4)}%</title></circle>`})});
- $('trend-chart').innerHTML=svg+'</svg>';
- const choose=b=>{state.batch=state.batch===b?'all':b;state.trace=null;render()};
- $('trend-chart').querySelectorAll('[data-batch-point]').forEach(p=>{p.addEventListener('click',()=>choose(p.dataset.batchPoint));p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(p.dataset.batchPoint)}})});
- const a=aggregate(batches(d));
- $('selection-note').textContent=`Full-file report · ${fmt(a.success)} success / ${fmt(a.dirty)} dirty cells · ${state.col==='all'?fmt(d.target_columns)+' notebook columns':state.col} · ไม่ใช่ความแม่นยำของโมเดล`;
-}
-function renderVolume(d,list){
- $('chart-denominator').textContent='Transactions per source day · whole-file scan (not audit sample)';
- $('chart-legend').innerHTML='<span><i style="background:#7046e8"></i>Source transactions</span>';
- if(!d.full_source_daily_counts){$('trend-chart').innerHTML='<div class="empty">Notebook report does not contain daily source-volume counts</div>';$('selection-note').textContent='ผล full-file ชุดนี้สรุปตาม run ไม่ได้แยกตามวันของธุรกรรม';return}
- if(!list.length){$('trend-chart').innerHTML='<div class="empty">ไม่มีข้อมูลในช่วงวันที่เลือก</div>';$('selection-note').textContent='เปลี่ยนช่วงวันที่เพื่อกลับไปดูข้อมูล';return}
- const W=720,H=242,L=52,R=18,T=17,B=34,max=Math.max(...list.map(b=>d.full_source_daily_counts[b.source_date]||0)),x=i=>L+(list.length===1?(W-L-R)/2:i*(W-L-R)/(list.length-1)),y=v=>T+(1-v/max)*(H-T-B);
- let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Full HI-Small transaction counts by source day"><title>Daily source volume across the full Small file</title>`;
- for(let j=0;j<=4;j++){const value=max*j/4;svg+=`<line x1="${L}" y1="${y(value)}" x2="${W-R}" y2="${y(value)}" stroke="#edf0f6"/><text x="${L-9}" y="${y(value)+3}" text-anchor="end">${value>=1000000?(value/1000000).toFixed(1)+'m':Math.round(value/1000)+'k'}</text>`}
- svg+=`<polyline points="${list.map((b,i)=>`${x(i)},${y(d.full_source_daily_counts[b.source_date]||0)}`).join(' ')}" fill="none" stroke="#7046e8" stroke-width="2.5"/>`;
- list.forEach((b,i)=>{const count=d.full_source_daily_counts[b.source_date]||0;svg+=`<circle class="point" tabindex="0" role="button" aria-label="${b.source_date}: ${count} source transactions" data-batch-point="${b.batch}" cx="${x(i)}" cy="${y(count)}" r="4" fill="#7046e8"><title>${b.source_date} · ${fmt(count)} source transactions · ${fmt(b.rows)} audited</title></circle><text x="${x(i)}" y="${H-12}" text-anchor="middle">${b.source_date.slice(8)}</text>`});
- $('trend-chart').innerHTML=svg+'</svg>';$('selection-note').textContent='เดือนกันยายน 2022 · ปริมาณช่วงท้ายลดลงมาก ไม่ควรตีความ data-check pass สูงว่าไม่มี distribution shift';
- $('trend-chart').querySelectorAll('[data-batch-point]').forEach(p=>{const pick=()=>{state.batch=state.batch===p.dataset.batchPoint?'all':p.dataset.batchPoint;state.trace=null;render()};p.addEventListener('click',pick);p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}})});
-}
 function renderIssues(a){
  $('issue-count').textContent=a.issues.length;
- $('issues-body').innerHTML=a.issues.length?a.issues.slice(0,6).map((i,idx)=>`<tr><td><button class="text-button issue-name" data-issue="${idx}" style="text-align:left;margin:0;padding:0">${esc(i.col)}</button><small>${esc(i.raw.length>42?i.raw.slice(0,42)+'…':i.raw)}</small></td><td class="number">${fmt(i.count)}</td><td>${tag('dirty',i.details.includes('USD')?'FX unresolved':'Invalid value')}</td></tr>`).join(''):'<tr><td colspan="3"><div class="empty"><span class="empty-check">✓</span>No final failed cells in this selection</div></td></tr>';
- $('issues-body').querySelectorAll('[data-issue]').forEach(b=>b.addEventListener('click',()=>{const issue=a.issues[Number(b.dataset.issue)];state.trace=String(issue.example_rows[0]);state.col=issue.col;render();$('trace-body').scrollIntoView({block:'center',behavior:'smooth'})}));
-}
-function renderRecommendations(a,d){
- const recommendations=[];
- if(a.issues.some(i=>i.details.includes('USD')))recommendations.push(['P1','Resolve FX coverage','แยกรายการที่ไม่มีอัตรา USD จาก feature ยอดเงิน · เมื่อฝึกโมเดลให้ fit FX เฉพาะ Train แล้ว freeze']);
- if(a.issues.some(i=>!i.details.includes('USD')))recommendations.push(['P1','Review final dirty values','ตรวจค่าเดิมและเหตุผลใน audit trace · กักแถวที่ critical field ไม่ผ่าน โดยไม่เติมค่าหรือเดา identity']);
- recommendations.push(['P1','Keep bank + account identity','เก็บเลข 0 นำหน้า · ใช้ composite key และ audit joins / labels ให้ตรงกัน']);
- if(!d.is_fixture)recommendations.push(['P2','Keep the claim bounded','100% หมายถึงผ่านกฎ 11 คอลัมน์เท่านั้น ไม่ได้ยืนยัน duplicate, joins, label truth หรือ model quality']);
- else recommendations.push(['TEST','Verify fallback behavior','ค่า ISO และ 1,000 ควรถูกกู้คืนได้ แม้ parser แรกจะ failed']);
- $('recommendations').innerHTML=recommendations.slice(0,3).map(([p,t,desc])=>`<div class="recommendation"><span class="priority">${p}</span><div><h3>${t}</h3><p>${desc}</p></div></div>`).join('');
+ $('issues-body').innerHTML=a.issues.length?a.issues.slice(0,6).map(i=>`<tr><td class="issue-name">${esc(i.col)}<small>${esc(i.raw.length>42?i.raw.slice(0,42)+'…':i.raw)}</small></td><td class="number">${fmt(i.count)}</td><td>${tag('dirty',i.details.includes('USD')?'FX unresolved':'Invalid value')}</td></tr>`).join(''):'<tr><td colspan="3"><div class="empty"><span class="empty-check">✓</span>No final failed cells in this selection</div></td></tr>';
 }
 function renderSteps(a){
- let cols=state.col==='all'?ds().config.slice(0,3).map(x=>x.target):[state.col];
- if(state.expanded)cols=a.columns.map(x=>x.col);
+ let cols=state.col==='all'?(state.expanded?a.columns.map(x=>x.col):ds().config.slice(0,3).map(x=>x.target)):[state.col];
  $('execution-steps').innerHTML=cols.map(col=>{
   const steps=a.steps.filter(x=>x.col===col);const map=new Map();
   for(const s of steps){const key=s.step+'|'+s.role;const p=map.get(key)||{role:s.role,step:s.step,passed:0,failed:0,skipped:0};p[s.status]+=s.count;map.set(key,p)}
   return `<div class="step-card"><h3>${esc(col.toUpperCase())}</h3>${[...map.values()].sort((x,y)=>x.step-y.step).map(s=>{const total=s.passed+s.failed+s.skipped;return `<button class="step-row" data-trace-col="${esc(col)}" aria-label="${esc(col+' '+s.role)}: ${s.passed} passed, ${s.failed} failed, ${s.skipped} skipped"><span class="step-name ${s.failed?'has-fail':''}">${esc(s.role)}</span><span class="step-bar" title="${fmt(s.passed)} pass / ${fmt(s.failed)} fail / ${fmt(s.skipped)} skip">${['passed','failed','skipped'].map(k=>`<span class="${k}" style="width:${total?100*s[k]/total:0}%"></span>`).join('')}</span></button>`}).join('')}<div class="step-total">${fmt(a.rows)} source rows · ${fmt(steps.reduce((s,x)=>s+x.count,0))} logged events</div></div>`;
- }).join('')+`<button class="text-button" id="expand-steps" style="margin:0 20px 15px">${state.expanded?'Show key columns':'Show all '+ds().target_columns+' columns'} ${state.expanded?'−':'+'}</button>`;
- $('expand-steps').addEventListener('click',()=>{state.expanded=!state.expanded;renderSteps(a)});
- $('execution-steps').querySelectorAll('[data-trace-col]').forEach(b=>b.addEventListener('click',()=>{state.col=b.dataset.traceCol;render();$('trace-values').scrollIntoView({block:'center',behavior:'smooth'})}));
+ }).join('')+(state.col==='all'?`<button class="text-button" id="expand-steps" style="margin:0 20px 15px">${state.expanded?'Show key columns':'Show all '+ds().target_columns+' columns'} ${state.expanded?'−':'+'}</button>`:'');
+ const expand=$('expand-steps');
+ if(expand)expand.addEventListener('click',()=>{state.expanded=!state.expanded;renderSteps(a)});
+ $('execution-steps').querySelectorAll('[data-trace-col]').forEach(b=>b.addEventListener('click',()=>{state.col=b.dataset.traceCol;$('column-filter').value=state.col;render()}));
 }
-function renderTrace(d,active){
- const traces=active.flatMap(b=>b.traces);
- if(!traces.length){
-  $('trace-picker').hidden=true;
-  $('trace-title').textContent='Rule counts';
-  $('trace-note').textContent='ชุดนี้ไม่มี audit trace รายแถว มีเฉพาะจำนวน passed, failed และ skipped ของแต่ละกฎ';
-  const rows=aggregate(active).steps.slice().sort((x,y)=>x.col.localeCompare(y.col)||x.step-y.step||x.status.localeCompare(y.status));
-  $('trace-values').innerHTML='';
-  $('trace-body').innerHTML=rows.length?rows.map(s=>`<tr><td class="issue-name">${esc(s.col)}</td><td>${s.step}</td><td class="schema-rules">${esc(s.role)}</td><td>${tag(s.status)}</td><td>${fmt(s.count)} rows</td></tr>`).join(''):'<tr><td colspan="5" class="empty">ไม่มีขั้นตอนในช่วงที่เลือก</td></tr>';
-  return;
- }
- $('trace-picker').hidden=false;
- $('trace-title').textContent='Cell execution trace';
- $('trace-note').textContent='ตัวอย่างเส้นทางค่าจาก log ของชุดที่เลือก';
- const prior=state.trace;
- state.trace=traces.some(t=>String(t.row)===prior)?prior:(traces[0]?String(traces[0].row):null);
- $('trace-row').innerHTML=traces.map(t=>`<option value="${t.row}">Row ${t.row}</option>`).join('');
- if(state.trace)$('trace-row').value=state.trace;
- const trace=traces.find(t=>String(t.row)===state.trace);
- if(!trace){$('trace-values').innerHTML='';$('trace-body').innerHTML='<tr><td colspan="5" class="empty">ไม่มี trace ในชุดที่เลือก</td></tr>';return}
- const raw=trace.raw;
- $('trace-values').innerHTML=`<div class="trace-values"><b>Source row ${trace.row}</b> · ${esc(raw.timestamp)} · ${esc(raw.from_bank)}:${esc(raw.from_account)} → ${esc(raw.to_bank)}:${esc(raw.to_account)} · ${esc(raw.amount_paid)} ${esc(raw.payment_currency)}</div>`;
- const logs=trace.logs.filter(l=>state.col==='all'||state.col===l.col);
- $('trace-body').innerHTML=logs.map(l=>`<tr><td class="issue-name">${esc(l.col)}</td><td>${l.step}</td><td class="schema-rules">${esc(l.role)}</td><td>${tag(l.status)}</td><td><div class="trace-value">${esc(l.value)}</div>${l.details?`<div class="trace-detail">${esc(l.details)}</div>`:''}</td></tr>`).join('');
-}
-function renderPreview(d){
- const rows=d.batches.flatMap(b=>b.preview);
- if(rows.length){
-  $('preview-kicker').textContent='BEFORE & AFTER';
-  $('preview-title').textContent='Transformed data preview';
-  $('preview-note').textContent='ค่าตัวอย่างจากผลรันจริง · ค่าว่างจากการแปลงไม่สำเร็จแสดงเป็น NULL';
-  $('preview-head').innerHTML='<tr><th>Source row</th><th>Raw timestamp</th><th>Clean timestamp</th><th>Account key</th><th>Amount paid</th><th>Paid USD</th><th>Row result</th></tr>';
-  $('preview-body').innerHTML=rows.map(r=>`<tr><td>${esc(r.source_row)}</td><td>${esc(r.timestamp||'NULL')}</td><td>${esc(r.clean_timestamp||'NULL')}</td><td>${esc(r.from_account_key||'NULL')}</td><td>${esc(r.amount_paid)} <small>${esc(r.payment_currency)}</small></td><td>${r.amount_paid_usd==null?tag('dirty','NULL'):esc(Number(r.amount_paid_usd).toLocaleString('en-US',{maximumFractionDigits:4}))}</td><td>${tag(r.row_status)}</td></tr>`).join('');
-  return;
- }
- $('preview-kicker').textContent='COLUMN RESULTS';
- $('preview-title').textContent='What this run checked';
- $('preview-note').textContent='ชุดนี้เก็บผลรวมทั้งไฟล์ ไม่มีแถวตัวอย่าง จึงไม่แสดง before/after, account key หรือ USD';
- const rules=new Map(d.config.map(c=>[c.target,c.rules]));
- const columns=aggregate(d.batches).columns;
- $('preview-head').innerHTML='<tr><th>Column</th><th class="number">Passed</th><th class="number">Failed</th><th>Rules</th></tr>';
- $('preview-body').innerHTML=columns.map(c=>`<tr><td>${esc(c.col)}</td><td class="number">${fmt(c.success)}</td><td class="number">${fmt(c.dirty)}</td><td class="schema-rules">${(rules.get(c.col)||[]).map(esc).join(' → ')}</td></tr>`).join('');
-}
-function renderOther(d){
+function render(){
+ const d=ds();
+ $('dataset-title').textContent=datasetName(d);$('crumb').textContent=datasetName(d);$('run-time').textContent=new Date(d.generated_at).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});$('record-count').textContent=fmt(d.rows)+' source rows';
+ $('scope-note').classList.toggle('fixture-note',!!d.is_fixture);
+ $('scope-note').innerHTML=d.is_fixture?'<span>△</span><span><b>QA TEST FIXTURE</b></span>':`<span>ⓘ</span><span><b>FULL-FILE QUALITY AUDIT</b> อ้างอิง ${esc(d.source_notebook)} · ตรวจ ${fmt(d.rows)} ธุรกรรม × ${fmt(d.target_columns)} คอลัมน์ด้วยกฎชุดเดียวกับ notebook</span>`;
+ $('column-filter').innerHTML='<option value="all">All output columns</option>'+d.config.map(c=>`<option value="${esc(c.target)}">${esc(c.target)}</option>`).join('');$('column-filter').value=state.col;
+ document.querySelectorAll('[data-metric]').forEach(b=>b.classList.toggle('active',b.dataset.metric===state.metric));
+ const a=aggregate(d.batches);
+ const metrics=[['Rows inspected',fmt(a.rows),'Full HI-Small file','▤'],['Final cell success',pct(a.success,a.cells),`${fmt(a.success)} / ${fmt(a.cells)} checked values`,'✓'],['Final dirty cells',fmt(a.dirty),'One terminal result per row × column','!'],['Columns checked',fmt(d.target_columns),'Notebook RULES configuration','◈']];
+ $('stats').innerHTML=metrics.map(([label,value,note,mark])=>`<div class="stat"><span class="stat-mark">${mark}</span><div class="stat-label">${label}</div><div class="stat-value">${value}</div><div class="stat-note">${note}</div></div>`).join('');
+ renderColumnBars(d);renderIssues(a);renderSteps(a);
  $('schema-body').innerHTML=d.config.map(s=>`<tr><td>${esc(s.source)}</td><td>${esc(s.target)}</td><td>${tag('',s.type)}</td><td class="schema-rules">${s.rules.map(esc).join(' → ')}</td></tr>`).join('');
- renderPreview(d);
- $('overview-content').innerHTML=`<div class="overview-grid"><section class="panel info-card"><span class="info-icon">◈</span><h3>Monad · cell-level audit</h3><p>Validator ไม่ผ่านจะหยุดเซลล์นั้น Transformer สำเร็จจะคืนค่าที่แปลงแล้ว และทุกขั้นถูกรวมเป็น execution counts</p></section><section class="panel info-card"><span class="info-icon">▦</span><h3>Full-file runner</h3><p>อ่าน CSV เป็น chunk และรันกฎเดียวกับ notebook กับค่าที่ไม่ซ้ำ ก่อนถ่วงกลับด้วยจำนวนจริงเพื่อลดหน่วยความจำ</p></section><section class="panel info-card"><span class="info-icon">▤</span><h3>${fmt(d.rows)} source rows</h3><p>${esc(d.scope)}<br><br>ตรวจ ${fmt(d.target_columns)} คอลัมน์ รวม ${fmt(d.total_cells)} ค่า</p></section></div><section class="panel overview-details"><h2>What this dashboard measures</h2><p>Final cell success = ค่าที่ผ่านกฎสุดท้าย / ค่า row × column ที่ตรวจทั้งหมด<br>Execution events = จำนวน passed, failed และ skipped ของแต่ละ rule<br>Top Issues = terminal failure แยกตามคอลัมน์ กฎ และเหตุผล</p><p><b>ขอบเขต:</b> เป็น schema/value quality audit ไม่ใช่ผลโมเดลหรือหลักฐานว่า label ถูกต้องตามโลกจริง</p></section>`;
- $('lineage-content').innerHTML=`<section class="panel"><div class="lineage">${d.lineage.map((n,i)=>`${i?'<span class="lineage-arrow">→</span>':''}<div class="lineage-node"><span>0${i+1}</span>${esc(n)}</div>`).join('')}</div></section><section class="panel overview-details"><h2>Reproduce this run</h2><p>Notebook source: <b>${esc(d.source_notebook)}</b></p><pre class="code-block">${esc(d.report_command)}\npython scripts/build_project_314_localhost.py</pre><p>คำสั่งแรกสร้างผล Parquet แบบ full-file ด้วยกฎเดียวกับ notebook คำสั่งที่สองฝังผลลงเว็บนี้</p><p>อ้างอิง <a target="_blank" rel="noreferrer" href="${TUTORIAL_URL}">Monad and SquishyEngine v1.0 ↗</a></p><details><summary>Output SHA256 fingerprints</summary><pre class="code-block">${esc(Object.entries(d.files||{}).map(([k,v])=>k+'\n'+v).join('\n\n'))}</pre></details></section>`;
+ $('context-text').textContent=`ผลนี้ตรวจ required values, timestamp, non-negative finite amounts, currency, payment format และ binary label ตาม ${d.source_notebook} · ไม่ได้วัดความแม่นยำโมเดล และไม่ได้ตรวจ duplicate, cross-file joins หรือความจริงของ label`;
+ setView(state.view);
 }
-const TUTORIAL_URL='https://colab.research.google.com/drive/14G6zU5S_TweC5DnVfmsszEYauQDUEoUj?usp=sharing';
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
-document.querySelectorAll('[data-source]').forEach(b=>b.addEventListener('click',()=>setDataset(b.dataset.source)));
-$('dataset-select').addEventListener('change',e=>setDataset(e.target.value));
 $('column-filter').addEventListener('change',e=>{state.col=e.target.value;render()});
-$('batch-filter').addEventListener('change',e=>{state.batch=e.target.value;state.trace=null;render()});
 document.querySelectorAll('[data-metric]').forEach(b=>b.addEventListener('click',()=>{state.metric=b.dataset.metric;render()}));
-$('trace-row').addEventListener('change',e=>{state.trace=e.target.value;renderTrace(ds(),batches(ds()))});
-$('date-button').addEventListener('click',()=>{$('date-popover').hidden=!$('date-popover').hidden});
-$('apply-date').addEventListener('click',()=>{const from=$('date-from').value,to=$('date-to').value;if(from&&to&&from>to){$('notice').textContent='วันที่เริ่มต้นต้องไม่เกินวันที่สิ้นสุด';return}state.dateFrom=from;state.dateTo=to;$('date-popover').hidden=true;$('notice').textContent='';render()});
-$('reset-date').addEventListener('click',()=>{state.dateFrom='';state.dateTo='';$('date-popover').hidden=true;render()});
 function download(name,text){const u=URL.createObjectURL(new Blob([text],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 $('export-report').addEventListener('click',()=>download('money-mule-'+ds().id+'-report.json',JSON.stringify({schema_version:1,datasets:[ds()]},null,2)));
-$('import-button').addEventListener('click',()=>$('import-file').click());
-$('import-file').addEventListener('change',async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>10000000)throw Error('ไฟล์ใหญ่เกิน 10 MB');const data=JSON.parse(await file.text());if(data.schema_version!==1||!Array.isArray(data.datasets)||!data.datasets.length)throw Error('เลือก report จาก Project 314 เวอร์ชันนี้');for(const d of data.datasets){if(d.full_cell_audit!==true||d.source_notebook!=='12_hi_small_quality_report.ipynb'||typeof d.id!=='string'||!Array.isArray(d.batches)||!Array.isArray(d.config)||d.config.length!==11||!Number.isSafeInteger(d.rows)||d.rows<1)throw Error('Report ไม่ได้อ้างอิง HI-Small notebook ปัจจุบัน');for(const b of d.batches){if(!Array.isArray(b.steps)||!Array.isArray(b.column_counts)||!Array.isArray(b.issues)||!Array.isArray(b.traces)||!Array.isArray(b.preview))throw Error('Invalid batch schema')}}bundle=data;state.dataset=data.datasets[0].id;state.batch='all';state.col='all';state.trace=null;state.dateFrom='';state.dateTo='';$('notice').textContent='Imported full-file notebook report แล้ว';render()}catch(err){$('notice').textContent='Import ไม่สำเร็จ: '+err.message}finally{e.target.value=''}});
-state.view=location.hash.slice(1)||'quality';
-if(!bundle?.datasets?.length){$('notice').textContent='ไม่พบผลรัน pipeline กรุณาสร้าง data.js หรือ Import dashboard_report.json';return}
+state.view=['quality','schema'].includes(location.hash.slice(1))?location.hash.slice(1):'quality';
+if(!bundle?.datasets?.length){$('notice').textContent='ไม่พบผลรัน pipeline';return}
 render();
 })();
 </script></body></html>

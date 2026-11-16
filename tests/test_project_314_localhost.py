@@ -27,10 +27,17 @@ def test_dashboard_copy_matches_the_full_file_report():
 
     assert "13 คอลัมน์" not in html
     assert "ไม่ได้เพิ่มคอลัมน์" in html
-    assert "คลิกจุดบนกราฟเพื่อดูรายละเอียดของแต่ละวัน" not in html
     assert "ไม่ได้แยกตามวันของธุรกรรม" in html
-    assert "$('date-from').value=state.dateFrom" in html
-    assert "ไม่มี audit trace รายแถว" in html
+    assert 'data-view="quality"' in html
+    assert 'data-view="schema"' in html
+    assert 'data-view="overview"' not in html
+    assert 'data-view="preview"' not in html
+    assert 'data-view="lineage"' not in html
+    assert "Import run" not in html
+    assert "Source volume" not in html
+    assert "Rule recommendations" not in html
+    assert "id=\"date-button\"" not in html
+    assert "id=\"trace-body\"" not in html
 
 
 def test_refresh_replaces_only_the_embedded_payload(tmp_path):
