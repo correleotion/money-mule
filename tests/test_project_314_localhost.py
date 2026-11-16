@@ -22,6 +22,17 @@ def test_dashboard_dataset_matches_notebook_report():
     assert len(dataset["config"]) == 11
 
 
+def test_dashboard_copy_matches_the_full_file_report():
+    html = (ROOT / "project-314-small-localhost" / "index.html").read_text(encoding="utf-8")
+
+    assert "13 คอลัมน์" not in html
+    assert "ไม่ได้เพิ่มคอลัมน์" in html
+    assert "คลิกจุดบนกราฟเพื่อดูรายละเอียดของแต่ละวัน" not in html
+    assert "ไม่ได้แยกตามวันของธุรกรรม" in html
+    assert "$('date-from').value=state.dateFrom" in html
+    assert "ไม่มี audit trace รายแถว" in html
+
+
 def test_refresh_replaces_only_the_embedded_payload(tmp_path):
     html = tmp_path / "index.html"
     html.write_text("before<script>window.MULE_REPORT={};</script><script>after", encoding="utf-8")
