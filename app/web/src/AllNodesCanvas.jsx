@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Plus, Minus, Focus, LoaderCircle, ArrowUpRight, Info, Play, Pause} from 'lucide-react';
+import {Plus, Minus, Focus, LoaderCircle, ArrowUpRight, Info} from 'lucide-react';
 import {nodeRanges, nodeAddress, datasetBalls, bankTexels, parseLayout, vertexBanks, rotationMatrix, rotate, PERSPECTIVE_DISTANCE} from './allNodeLayout.js';
 
 // One vertex per source node. Each node reads its bank's clump (centre + radius) from a texture:
@@ -53,8 +53,8 @@ precision highp float;
 in vec4 vColor;
 out vec4 color;
 void main() { if (distance(gl_PointCoord, vec2(0.5)) > 0.5) discard; color = vColor; }`;
-const COLORS = {Account: [.30, .64, 1.0], Entity: [.69, .55, 1.0], Bank: [.18, .88, .66]};
-const CSS_COLORS = {Account: '#4da3ff', Entity: '#b18cff', Bank: '#2fe0a8'};
+const COLORS = {Account: [.96, .96, .96], Entity: [.66, .66, .66], Bank: [.4, .4, .4]};
+const CSS_COLORS = {Account: '#f5f5f5', Entity: '#a8a8a8', Bank: '#666666'};
 const HOME = {rx: -20, ry: 28, rz: 0};
 const fmtNumber = n => new Intl.NumberFormat('en-US').format(n);
 
@@ -69,7 +69,7 @@ export default function AllNodesCanvas({catalog, onExplore, onSelect}) {
   const canvasRef = useRef(null), controls = useRef(null), labelRefs = useRef([]), viewport = useRef(null);
   const [error, setError] = useState(''), [selected, setSelected] = useState(null), [busy, setBusy] = useState(false);
   const [zoom, setZoom] = useState(100), [drawn, setDrawn] = useState(0), [angles, setAngles] = useState(HOME);
-  const [auto, setAuto] = useState(false), [clusters, setClusters] = useState([]), [layouts, setLayouts] = useState(null);
+  const [clusters, setClusters] = useState([]), [layouts, setLayouts] = useState(null);
   const callbacks = useRef({onExplore, onSelect}); callbacks.current = {onExplore, onSelect};
 
   useEffect(() => {   // real account -> bank membership for every available dataset
@@ -90,8 +90,8 @@ export default function AllNodesCanvas({catalog, onExplore, onSelect}) {
     if (total > 16777214) { setError('จำนวนโหนดเกินช่วงรหัสเลือกของ renderer นี้'); return; }
     const canvas = canvasRef.current, gl = canvas.getContext('webgl2', {antialias: false, alpha: false, preserveDrawingBuffer: false});
     if (!gl) { setError('อุปกรณ์นี้เปิด WebGL 2 ไม่ได้ จึงยังวาดทุกโหนดพร้อมกันไม่ได้ กรุณาใช้ Chrome ที่เปิด hardware acceleration'); return; }
-    let program, vertex, fragment, frame, texture, depth, vao, vbo, bankTexture, observer, raf = 0, drag = null, requestController = null, spin = 0;
-    const view = {...HOME, zoom: 1, x: 0, y: 0, auto: false};
+    let program, vertex, fragment, frame, texture, depth, vao, vbo, bankTexture, observer, raf = 0, drag = null, requestController = null;
+    const view = {...HOME, zoom: 1, x: 0, y: 0};
     try {
       vertex = compile(gl, gl.VERTEX_SHADER, VERTEX); fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
       program = gl.createProgram(); gl.attachShader(program, vertex); gl.attachShader(program, fragment); gl.linkProgram(program);
@@ -114,7 +114,7 @@ export default function AllNodesCanvas({catalog, onExplore, onSelect}) {
         const {glColumnMajor} = rotationMatrix(view.rx, view.ry, view.rz);
         gl.bindFramebuffer(gl.FRAMEBUFFER, picking ? frame : null); gl.viewport(0, 0, canvas.width, canvas.height);
         if (picking) { gl.disable(gl.BLEND); gl.disable(gl.DITHER); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.clearColor(0, 0, 0, 0); }
-        else { gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.enable(gl.DITHER); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.clearColor(.0196, .0353, .0706, 1); }
+        else { gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.enable(gl.DITHER); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 1); }
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(program);
         gl.uniformMatrix3fv(uniforms.uRot, false, glColumnMajor);
         gl.uniform1f(uniforms.uZoom, view.zoom); gl.uniform2f(uniforms.uPan, view.x, view.y);
@@ -143,7 +143,6 @@ export default function AllNodesCanvas({catalog, onExplore, onSelect}) {
       }
       function render() { draw(false); placeLabels(); setZoom(Math.round(view.zoom * 100)); setAngles({rx: Math.round(view.rx), ry: Math.round(view.ry), rz: Math.round(view.rz)}); }
       function schedule() { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); }
-      function tick() { if (!view.auto) return; view.ry = wrap180(view.ry + .35); render(); spin = requestAnimationFrame(tick); }
       function resize() {
         const rect = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
         canvas.width = Math.max(1, Math.round(rect.width * dpr)); canvas.height = Math.max(1, Math.round(rect.height * dpr));
@@ -161,10 +160,9 @@ export default function AllNodesCanvas({catalog, onExplore, onSelect}) {
         const next = Math.max(.5, Math.min(600, view.zoom * factor)), ratio = next / view.zoom;
         view.x = ux - (ux - view.x) * ratio; view.y = uy - (uy - view.y) * ratio; view.zoom = next; schedule();
       }
-      const stopSpin = () => { if (view.auto) { view.auto = false; setAuto(false); } };
       function wheel(event) { event.preventDefault(); const rect = canvas.getBoundingClientRect(); scale(Math.exp(-event.deltaY * .0015), event.clientX - rect.left, event.clientY - rect.top); }
       function down(event) {
-        event.preventDefault(); canvas.setPointerCapture(event.pointerId); canvas.focus(); stopSpin();
+        event.preventDefault(); canvas.setPointerCapture(event.pointerId); canvas.focus();
         drag = {x: event.clientX, y: event.clientY, originX: event.clientX, originY: event.clientY, moved: false, mode: event.altKey ? 'pan' : (event.shiftKey || event.button === 2) ? 'roll' : 'orbit'};
       }
       function move(event) {
@@ -209,10 +207,9 @@ export default function AllNodesCanvas({catalog, onExplore, onSelect}) {
         reset: () => { Object.assign(view, HOME, {zoom: 1, x: 0, y: 0}); schedule(); },
         setAngle: (axis, value) => { view[axis] = wrap180(value); schedule(); },
         preset: (rx, ry, rz = 0) => { view.rx = rx; view.ry = ry; view.rz = rz; schedule(); },
-        toggleAuto: () => { view.auto = !view.auto; setAuto(view.auto); cancelAnimationFrame(spin); if (view.auto) spin = requestAnimationFrame(tick); },
       };
       return () => {
-        requestController?.abort(); observer.disconnect(); cancelAnimationFrame(raf); cancelAnimationFrame(spin); view.auto = false;
+        requestController?.abort(); observer.disconnect(); cancelAnimationFrame(raf);
         canvas.removeEventListener('wheel', wheel); canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move);
         canvas.removeEventListener('pointerup', up); canvas.removeEventListener('keydown', key); canvas.removeEventListener('contextmenu', noMenu); canvas.removeEventListener('webglcontextlost', lost);
         gl.deleteTexture(texture); gl.deleteTexture(bankTexture); gl.deleteBuffer(vbo); gl.deleteVertexArray(vao); gl.deleteRenderbuffer(depth); gl.deleteFramebuffer(frame); gl.deleteProgram(program); gl.deleteShader(vertex); gl.deleteShader(fragment); controls.current = null;
@@ -226,11 +223,11 @@ export default function AllNodesCanvas({catalog, onExplore, onSelect}) {
 
   // Axis gizmo: rotated unit vectors, same rotation as the scene.
   const {rows} = rotationMatrix(angles.rx, angles.ry, angles.rz);
-  const axes = [['X', [1, 0, 0], '#ff7a8a', 'ชุดข้อมูล'], ['Y', [0, 1, 0], '#7dff9d', 'Entity→Account→Bank'], ['Z', [0, 0, 1], '#6db8ff', 'ความลึก']].map(([name, v, color, hint]) => {
+  const axes = [['X', [1, 0, 0], '#ffffff', 'ชุดข้อมูล'], ['Y', [0, 1, 0], '#aaaaaa', 'Entity→Account→Bank'], ['Z', [0, 0, 1], '#666666', 'ความลึก']].map(([name, v, color, hint]) => {
     const p = rotate(rows, v); return {name, color, hint, x: 40 + p[0] * 30, y: 40 - p[1] * 30, depth: p[2]};
   });
   return <section className="all-nodes-panel">
-    <header className="all-nodes-header"><div><h2>โหนดทั้งหมดในระบบ · มุมมอง 3 มิติ</h2><p>1 จุด = 1 โหนดต้นทาง · วาดครบ {fmtNumber(drawn)} โหนด · ไม่มีโหนดกลุ่ม / ไม่สุ่มตัดตัวอย่าง</p></div>
+    <header className="all-nodes-header"><div><h2>โหนดใน HI-Small</h2><p>1 จุด = 1 โหนดต้นทาง · วาดครบ {fmtNumber(drawn)} โหนด · ไม่สุ่มตัดตัวอย่าง</p></div>
       <div className="all-nodes-types"><span><i style={{background: CSS_COLORS.Account, color: CSS_COLORS.Account}}/>Account</span><span><i style={{background: CSS_COLORS.Entity, color: CSS_COLORS.Entity}}/>Entity</span><span><i style={{background: CSS_COLORS.Bank, color: CSS_COLORS.Bank}}/>Bank</span></div></header>
     <div className="all-nodes-viewport" ref={viewport}>
       <canvas ref={canvasRef} tabIndex={0} role="img" aria-label="โหนดต้นทางทั้งหมดแบบ 3 มิติ ลากเพื่อหมุน Shift ลากเพื่อหมุนแกน Z ล้อเมาส์เพื่อซูม คลิกจุดเพื่อดูโหนดจริง หรือใช้แถบเลื่อน X Y Z"/>
@@ -239,8 +236,7 @@ export default function AllNodesCanvas({catalog, onExplore, onSelect}) {
       <div className="rotation-panel" role="group" aria-label="หมุนมุมมองตามแกน">
         <svg className="axis-gizmo" viewBox="0 0 80 80" aria-hidden="true">{[...axes].sort((a, b) => a.depth - b.depth).map(a => <g key={a.name}><line x1="40" y1="40" x2={a.x} y2={a.y} stroke={a.color} strokeWidth="2" strokeLinecap="round" opacity={.55 + .45 * (a.depth + 1) / 2}/><text x={a.x + (a.x >= 40 ? 3 : -9)} y={a.y + 3} fill={a.color} fontSize="10" fontWeight="700">{a.name}</text></g>)}</svg>
         {[['rx', 'X'], ['ry', 'Y'], ['rz', 'Z']].map(([axis, name]) => <label key={axis}><span>{name}</span><input type="range" min="-180" max="180" step="1" value={angles[axis]} onChange={event => controls.current?.setAngle(axis, Number(event.target.value))} aria-label={`หมุนรอบแกน ${name}`}/><output>{angles[axis]}°</output></label>)}
-        <div className="rotation-presets"><button onClick={() => controls.current?.preset(0, 0)}>หน้า</button><button onClick={() => controls.current?.preset(90, 0)}>บน</button><button onClick={() => controls.current?.preset(0, 90)}>ข้าง</button><button onClick={() => controls.current?.reset()}>รีเซ็ต</button>
-          <button className={auto ? 'on' : ''} aria-pressed={auto} onClick={() => controls.current?.toggleAuto()}>{auto ? <Pause size={12}/> : <Play size={12}/>}หมุนเอง</button></div>
+        <div className="rotation-presets"><button onClick={() => controls.current?.preset(0, 0)}>หน้า</button><button onClick={() => controls.current?.preset(90, 0)}>บน</button><button onClick={() => controls.current?.preset(0, 90)}>ข้าง</button><button onClick={() => controls.current?.reset()}>รีเซ็ต</button></div>
       </div>
       <div className="zoom-controls"><button aria-label="ซูมโหนดทั้งหมดเข้า" onClick={() => controls.current?.zoomIn()}><Plus size={17}/></button><span>{zoom}%</span><button aria-label="ซูมโหนดทั้งหมดออก" onClick={() => controls.current?.zoomOut()}><Minus size={17}/></button><button aria-label="แสดงโหนดทั้งหมดพอดีจอ" onClick={() => controls.current?.reset()}><Focus size={17}/></button></div>
       {catalog && !layouts && !error && <div className="point-inspector"><LoaderCircle className="spin" size={17}/> กำลังเตรียมผังธนาคาร…</div>}
@@ -248,6 +244,6 @@ export default function AllNodesCanvas({catalog, onExplore, onSelect}) {
       {selected && <div className="point-inspector"><b>{selected.kind} · {selected.label}</b><span>{selected.dataset}{selected.bank ? ` · Bank ${selected.bank}` : ''}</span>{selected.name && <span>{selected.name}</span>}{selected.kind === 'Account' && <button className="primary-button" onClick={() => callbacks.current.onExplore(selected.dataset, selected.account, selected.bank)}>เปิดเครือข่ายบัญชี<ArrowUpRight size={15}/></button>}</div>}
       {error && <div className="system-error all-nodes-error"><Info size={18}/><span>{error}</span></div>}
     </div>
-    <footer>การจัดวาง: 1 ก้อนเล็ก = 1 ธนาคาร · จุดสีเขียวสว่างตรงกลางคือธนาคาร · จุดสีน้ำเงินรอบๆ คือบัญชีที่เปิดที่ธนาคารนั้น (ข้อมูลจริง) · จุดสีม่วงคือเจ้าของบัญชีที่วางไว้ใกล้ธนาคารที่เขามีบัญชีมากที่สุด (32–38% ของเจ้าของมีบัญชีหลายธนาคาร จึงแสดงเพียงธนาคารเดียวต่อรายในภาพนี้) · ชุดข้อมูลแยกเป็นลูกบอลตามแกน X · ตำแหน่งของแต่ละธนาคารภายในลูกบอลเป็นการกระจายคงที่ ไม่ใช่ community หรือโครงสร้างกราฟ และไม่ใช่ระดับความเสี่ยง · เส้นความสัมพันธ์จริงเปิดดูเมื่อเลือกบัญชี</footer>
+    <footer>การจัดวาง: 1 กลุ่ม = 1 ธนาคาร · ขาว = Account · เทาอ่อน = Entity · เทาเข้ม = Bank · ตำแหน่งใช้แสดงทะเบียน ไม่ใช่ community หรือระดับความเสี่ยง · เส้นความสัมพันธ์จริงเปิดดูเมื่อเลือกบัญชี</footer>
   </section>;
 }
