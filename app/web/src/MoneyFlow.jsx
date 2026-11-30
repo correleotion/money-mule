@@ -18,7 +18,7 @@ export default function MoneyFlow({elements, focal}) {
     <svg viewBox="0 0 900 500" preserveAspectRatio="xMidYMid meet">
       {incoming.map((flow,index)=><g key={flow.id} className="flow-in"><path className="flow-band" style={{strokeWidth:width(flow.usd)}} d={`M190 ${inY[index]} C310 ${inY[index]},330 250,420 250`}/><text x="180" y={inY[index]-8} textAnchor="end">{labels.get(flow.account)}</text><text className="flow-value" x="180" y={inY[index]+10} textAnchor="end">{dollars(flow.usd)} · {flow.count} ครั้ง</text></g>)}
       {outgoing.map((flow,index)=><g key={flow.id} className="flow-out"><path className="flow-band" style={{strokeWidth:width(flow.usd)}} d={`M480 250 C570 250,590 ${outY[index]},710 ${outY[index]}`}/><text x="720" y={outY[index]-8}>{labels.get(flow.account)}</text><text className="flow-value" x="720" y={outY[index]+10}>{dollars(flow.usd)} · {flow.count} ครั้ง</text></g>)}
-      <g className="flow-focus"><rect x="395" y="218" width="110" height="64" rx="12"/><text x="450" y="246" textAnchor="middle">บัญชีที่เลือก</text><text x="450" y="266" textAnchor="middle">{focal.label}</text></g>
+      <g className="flow-focus"><rect x="395" y="218" width="110" height="64"/><text x="450" y="246" textAnchor="middle">บัญชีที่เลือก</text><text x="450" y="266" textAnchor="middle">{focal.label}</text></g>
       <text className="flow-column" x="70" y="30">เงินเข้า</text><text className="flow-column" x="830" y="30" textAnchor="end">เงินออก</text>
     </svg>
     <div className="flow-note">ความหนาเส้น = ยอดเงินรวม USD · แสดงสูงสุด 8 คู่บัญชีต่อทิศทาง</div>

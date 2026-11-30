@@ -90,8 +90,8 @@ def api_payload(path, params):
             return catalog_preview(dataset)
     if path == '/api/health':
         return {'status': 'ok'}
-    if path in ['/api/catalog', '/api/nodes', '/api/network', '/api/node-at'] or (path == '/api/queue' and 'dataset' in params):
-        from src.visualization.system_catalog import catalog, node_rows, system_network, node_at
+    if path in ['/api/catalog', '/api/nodes', '/api/network', '/api/node-at', '/api/bank-flows'] or (path == '/api/queue' and 'dataset' in params):
+        from src.visualization.system_catalog import bank_flows, catalog, node_rows, system_network, node_at
         if path == '/api/catalog':
             return catalog()
         dataset = params.get('dataset', ['HI-Small'])[0]
@@ -99,6 +99,8 @@ def api_payload(path, params):
             return node_at(dataset, params.get('kind', ['Account'])[0], int(params.get('ordinal', ['0'])[0]))
         if path == '/api/network':
             return system_network(dataset, params.get('account', [''])[0], params.get('bank', [''])[0], int(params.get('limit', ['12'])[0]))
+        if path == '/api/bank-flows':
+            return bank_flows(dataset, int(params.get('limit', ['20'])[0]))
         return node_rows(dataset, params.get('kind', ['Account'])[0], params.get('q', [''])[0],
                          params.get('bank', [''])[0], int(params.get('offset', ['0'])[0]), int(params.get('limit', ['40'])[0]), params.get('entity', [''])[0])
     if path == '/api/queue':

@@ -304,6 +304,31 @@ def system_network(dataset,account,bank='',limit=12):
     return dict(elements=elements,coverage=coverage,account=account,bank=bank,transactions=transactions,transaction_count=len(own),dataset=dataset,split=meta['cohort'],model=meta['model'],ownership_only=own.empty)
 
 
+@lru_cache(maxsize=12)
+def bank_flows(dataset, limit=20, database=None):
+    """Largest bank-to-bank flows across the indexed observation window."""
+    if dataset not in VARIANTS or not 1 <= limit <= 50:
+        raise ValueError('Invalid bank-flow request')
+    with connect(database) as db:
+        rows = db.execute('''
+            SELECT t.fb source, sb.name source_name, t.tb target, tb.name target_name,
+                   count(*) txn_count, sum(t.usd) total_usd
+            FROM transfers t
+            JOIN banks sb ON sb.dataset=t.dataset AND sb.bank=t.fb
+            JOIN banks tb ON tb.dataset=t.dataset AND tb.bank=t.tb
+            WHERE t.dataset=?
+            GROUP BY t.fb,t.tb
+            ORDER BY total_usd DESC,t.fb,t.tb
+            LIMIT ?
+        ''', [dataset, limit]).fetchall()
+        metadata = db.execute('SELECT value FROM metadata WHERE dataset=?', [dataset]).fetchone()
+    if metadata is None:
+        raise ValueError('Dataset not indexed')
+    meta = json.loads(metadata['value'])
+    return dict(dataset=dataset, flows=[dict(row) for row in rows], displayed=len(rows),
+                transaction_count=meta['transfers'], snapshot=meta['snapshot'])
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--build',action='store_true');args=parser.parse_args()
     if args.build:build()

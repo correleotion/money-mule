@@ -44,12 +44,12 @@ export function graphStyle({compact = false, plain = false} = {}) {
       'text-wrap': 'wrap', 'text-valign': compact ? 'bottom' : 'center', 'text-halign': 'center',
       'text-margin-y': compact ? 7 : 0, color: COLORS.text, 'text-outline-width': 3, 'text-outline-color': '#000000',
       'background-color': '#111111', 'background-opacity': 1, 'border-width': 2, 'border-color': COLORS.account,
-      width: 104 * s, height: 54 * s, shape: 'round-rectangle'}},
+      width: 104 * s, height: 54 * s, shape: 'rectangle'}},
     {selector: 'node[kind="Entity"]', style: {
-      'background-color': '#0c0c0c', 'border-color': COLORS.entity, shape: compact ? 'diamond' : 'round-hexagon',
+      'background-color': '#0c0c0c', 'border-color': COLORS.entity, shape: compact ? 'diamond' : 'hexagon',
       width: 110 * s, height: 60 * s}},
     {selector: 'node[kind="Bank"]', style: {
-      'background-color': '#080808', 'border-color': COLORS.bank, shape: compact ? 'rectangle' : 'round-rectangle',
+      'background-color': '#080808', 'border-color': COLORS.bank, shape: 'rectangle',
       width: 98 * s, height: 54 * s}},
     {selector: 'node[kind="Dataset"]', style: {
       'background-color': '#111111', 'border-color': COLORS.transfer, width: 118 * s, height: 58 * s}},

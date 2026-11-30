@@ -54,6 +54,12 @@ def test_bank_identity_duplicate_transfers_and_ownership_only(database):
     assert all('score' not in n['data'] or n['data']['score'] is None for n in unobserved['elements'])
 
 
+def test_bank_flows_aggregate_the_whole_observation_window(database):
+    result=catalog.bank_flows('HI-Small',database=str(database))
+    assert result['transaction_count']==2
+    assert result['flows']==[dict(source='1',source_name='Bank 1',target='2',target_name='Bank 2',txn_count=2,total_usd=10)]
+
+
 def test_large_partition_dedup_keeps_identical_real_rows(tmp_path,monkeypatch):
     from src.models.hi_large_experiment import bucket
     import yaml
