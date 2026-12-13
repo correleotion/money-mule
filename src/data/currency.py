@@ -54,6 +54,10 @@ def add_usd_amounts(transactions: pd.DataFrame, rates: pd.Series) -> pd.DataFram
     if missing:
         raise ValueError(f"No USD rate for currencies: {sorted(missing)}")
     result = transactions.copy()
+    if result.empty:
+        result["Amount Paid USD"] = pd.Series(index=result.index, dtype=float)
+        result["Amount Received USD"] = pd.Series(index=result.index, dtype=float)
+        return result
     result["Amount Paid USD"] = result["Amount Paid"].astype(float) * result[
         "Payment Currency"
     ].map(rates)
